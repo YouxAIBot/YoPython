@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../services/api_client.dart';
+import '../../services/sound_service.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
@@ -10,7 +11,7 @@ import '../onboarding/welcome_screen.dart';
 
 /// Layar pembuka: animasi logo "YoPython, Welcome" sambil mengecek login.
 /// Sudah login -> Home. Belum -> Welcome. Tidak ada internet -> layar offline.
-/// Suara pembuka ditambahkan di S3 bersama suara benar/salah.
+/// Suara "YoPython, Welcome" diputar bersama animasi (bisa dimatikan di Profil).
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -26,6 +27,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   @override
   void initState() {
     super.initState();
+    SoundService.instance.play(Sfx.welcome);
     _boot();
   }
 

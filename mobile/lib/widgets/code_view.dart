@@ -87,10 +87,11 @@ class CodeBlock extends StatelessWidget {
   }
 }
 
-/// Kotak "Output" hijau di kartu materi.
+/// Kotak output hijau: "Output" di kartu materi, "Target output" di bawah soal.
 class OutputBox extends StatelessWidget {
   final String output;
-  const OutputBox(this.output, {super.key});
+  final String label;
+  const OutputBox(this.output, {super.key, this.label = 'Output'});
 
   @override
   Widget build(BuildContext context) => Container(
@@ -103,7 +104,7 @@ class OutputBox extends StatelessWidget {
         const Padding(
           padding: EdgeInsets.only(top: 2),
           child: Text(
-            'Output',
+            label,
             style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.posInk),
           ),
         ),
@@ -112,4 +113,4 @@ class OutputBox extends StatelessWidget {
       ],
     ),
   );
-}
+}

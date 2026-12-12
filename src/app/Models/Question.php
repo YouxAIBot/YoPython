@@ -21,7 +21,7 @@ class Question extends Model
 
     protected $fillable = [
         'status',
-        'lesson_id', 'slug', 'sort', 'type', 'prompt', 'correct_note',
+        'lesson_id', 'slug', 'sort', 'type', 'prompt', 'target_output', 'correct_note',
         'code', 'choices', 'correct_index', 'wrong_notes', 'bug_line',
         'fixed_top', 'bank', 'answer', 'wrong_note',
     ];

@@ -361,7 +361,23 @@ it('materi asli valid, dimulai dari Pengenalan, dan bisa dipasang di atas materi
         }
     }
 
+    expect(App\Models\Question::where('type', 'output')->whereNotNull('target_output')->count())->toBe(0)
+        ->and(App\Models\Question::where('type', '!=', 'output')->whereNotNull('target_output')->count())->toBeGreaterThan(20);
+
     $h = registerPlayer('baru@email.com');
     $this->getJson('/api/curriculum', $h)->assertJsonPath('current_lesson', 'u1l1')
         ->assertJsonPath('units.0.title', 'Pengenalan');
+});
+
+it('mengirim target output di bawah soal, kecuali soal prediksi output', function () {
+    App\Models\Question::where('slug', 'u2l1q1')->update(['target_output' => '12']);
+    // Walau admin keliru mengisi target di soal prediksi output, server tidak mengirimnya (isinya = kunci jawaban).
+    App\Models\Question::where('slug', 'u2l1q4')->update(['target_output' => 'bocoran']);
+
+    $h = registerPlayer();
+    $questions = collect($this->postJson('/api/lessons/u2l1/start', [], $h)->assertCreated()->json('questions'))->keyBy('id');
+
+    expect($questions['u2l1q1']['target_output'])->toBe('12')
+        ->and($questions['u2l1q4'])->not->toHaveKey('target_output')
+        ->and($questions['u2l1q2'])->not->toHaveKey('target_output'); // kosong = tidak dikirim
 });

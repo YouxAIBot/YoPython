@@ -52,6 +52,10 @@ class QuestionResource extends Resource
                 ->helperText('Dibuat otomatis, dipakai aplikasi sebagai ID.'),
             Forms\Components\TextInput::make('prompt')
                 ->label('Pertanyaan')->required()->columnSpanFull(),
+            Forms\Components\Textarea::make('target_output')
+                ->label('Target output')->rows(2)->columnSpanFull()
+                ->helperText('Hasil yang muncul kalau kodenya benar. Tampil di bawah soal. Kosongkan kalau tidak perlu.')
+                ->hidden(fn (Get $get) => $get('type') === 'output'),
             Forms\Components\Textarea::make('correct_note')
                 ->label('Penjelasan saat benar')->required()->columnSpanFull(),
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/api_models.dart';
 import '../../services/api_client.dart';
+import '../../services/sound_service.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
@@ -176,6 +177,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
         const SizedBox(height: 14),
+        CardBox(
+          child: ValueListenableBuilder<bool>(
+            valueListenable: SoundService.instance.muted,
+            builder: (context, muted, _) => Row(
+              children: [
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Suara', style: AppText.h2),
+                      Text('Bunyi jawaban benar/salah dan suara pembuka', style: AppText.small),
+                    ],
+                  ),
+                ),
+                Switch(value: !muted, onChanged: (on) => SoundService.instance.setMuted(!on)),
+              ],
+            ),
+          ),
+        ),        const SizedBox(height: 14),
         CardBox(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

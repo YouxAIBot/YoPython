@@ -47,7 +47,8 @@ class LessonIntro {
 sealed class Question {
   final String id;
   final String prompt; // judul soal, contoh: "Apa yang dicetak kode ini?"
-  const Question({required this.id, required this.prompt});
+  final String? targetOutput; // hasil yang muncul kalau kodenya benar (tidak ada di soal prediksi output)
+  const Question({required this.id, required this.prompt, this.targetOutput});
 
   String get kindLabel;
 }
@@ -60,6 +61,7 @@ class ParsonsQuestion extends Question {
   const ParsonsQuestion({
     required super.id,
     required super.prompt,
+    super.targetOutput,
     required this.fixedTop,
     required this.bank,
     required this.answerLength,
@@ -73,12 +75,24 @@ class ParsonsQuestion extends Question {
 sealed class ChoiceQuestion extends Question {
   final List<String> code;
   final List<String> choices;
-  const ChoiceQuestion({required super.id, required super.prompt, required this.code, required this.choices});
+  const ChoiceQuestion({
+    required super.id,
+    required super.prompt,
+    super.targetOutput,
+    required this.code,
+    required this.choices,
+  });
 }
 
 /// Isi bagian kosong. Baris kode memakai `___` untuk kotak kosong.
 class FillQuestion extends ChoiceQuestion {
-  const FillQuestion({required super.id, required super.prompt, required super.code, required super.choices});
+  const FillQuestion({
+    required super.id,
+    required super.prompt,
+    super.targetOutput,
+    required super.code,
+    required super.choices,
+  });
 
   @override
   String get kindLabel => 'Isi bagian kosong';
@@ -86,7 +100,13 @@ class FillQuestion extends ChoiceQuestion {
 
 /// Temukan bug (dua langkah, PRD §6): ketuk baris yang salah, lalu pilih perbaikannya.
 class SpotBugQuestion extends ChoiceQuestion {
-  const SpotBugQuestion({required super.id, required super.prompt, required super.code, required super.choices});
+  const SpotBugQuestion({
+    required super.id,
+    required super.prompt,
+    super.targetOutput,
+    required super.code,
+    required super.choices,
+  });
 
   @override
   String get kindLabel => 'Temukan bug';

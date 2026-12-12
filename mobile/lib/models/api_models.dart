@@ -112,19 +112,33 @@ Lesson lessonFromJson(Map<String, dynamic> j) {
 Question questionFromJson(Map<String, dynamic> j) {
   final id = j['id'] as String;
   final prompt = j['prompt'] as String;
+  final target = j['target_output'] as String?;
   switch (j['type']) {
     case 'parsons':
       return ParsonsQuestion(
         id: id,
         prompt: prompt,
+        targetOutput: target,
         fixedTop: _strings(j['fixed_top']),
         bank: _strings(j['bank']),
         answerLength: j['answer_length'] as int,
       );
     case 'fill':
-      return FillQuestion(id: id, prompt: prompt, code: _strings(j['code']), choices: _strings(j['choices']));
+      return FillQuestion(
+        id: id,
+        prompt: prompt,
+        targetOutput: target,
+        code: _strings(j['code']),
+        choices: _strings(j['choices']),
+      );
     case 'spot_bug':
-      return SpotBugQuestion(id: id, prompt: prompt, code: _strings(j['code']), choices: _strings(j['choices']));
+      return SpotBugQuestion(
+        id: id,
+        prompt: prompt,
+        targetOutput: target,
+        code: _strings(j['code']),
+        choices: _strings(j['choices']),
+      );
     default:
       return OutputQuestion(id: id, prompt: prompt, code: _strings(j['code']), choices: _strings(j['choices']));
   }

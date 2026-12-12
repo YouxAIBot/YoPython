@@ -161,6 +161,11 @@ class GameService
             'prompt' => $q->prompt,
         ];
 
+        // Soal prediksi output tidak boleh membawa target output: isinya sama dengan kunci jawaban (NFR-13).
+        if ($q->type !== 'output' && filled($q->target_output)) {
+            $base['target_output'] = $q->target_output;
+        }
+
         if ($q->type === 'parsons') {
             return $base + [
                 'fixed_top' => $this->lines($q->fixed_top),

@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../../models/api_models.dart';
 import '../../models/models.dart';
 import '../../services/api_client.dart';
+import '../../services/sound_service.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/code_view.dart';
 import '../../widgets/common.dart';
 import '../../widgets/states.dart';
 import 'no_hearts_screen.dart';
@@ -91,6 +93,7 @@ class _QuizScreenState extends State<QuizScreen> {
         order: answer.order,
       );
       if (!mounted) return;
+      SoundService.instance.play(result.correct ? Sfx.correct : Sfx.wrong);
       firstTry.putIfAbsent(q.id, () => AnswerResult(q, result.correct, answer.text));
       if (result.retryLater) queue.add(q); // muncul lagi di akhir sesi
       setState(() {
@@ -232,6 +235,10 @@ class _QuizScreenState extends State<QuizScreen> {
                 solution: c?.solution,
                 onChanged: (a) => setState(() => answer = a),
               ),
+              if (q.targetOutput case final target?) ...[
+                const SizedBox(height: 16),
+                OutputBox(target, label: 'Target output'),
+              ],
             ],
           ),
         ),
