@@ -8,6 +8,7 @@ use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class UnitResource extends Resource
@@ -29,6 +30,11 @@ class UnitResource extends Resource
                 ->unique(ignoreRecord: true),
             Forms\Components\TextInput::make('title')
                 ->label('Judul')->required()->maxLength(255),
+            Forms\Components\Select::make('status')
+                ->label('Status')
+                ->options(Unit::STATUSES)
+                ->default('draft')->required()
+                ->helperText('Hanya yang berstatus Terbit yang tampil di aplikasi.'),
         ]);
     }
 
@@ -39,8 +45,18 @@ class UnitResource extends Resource
                 Tables\Columns\TextColumn::make('number')->label('Unit')->sortable(),
                 Tables\Columns\TextColumn::make('title')->label('Judul')->searchable(),
                 Tables\Columns\TextColumn::make('lessons_count')->counts('lessons')->label('Jumlah lesson'),
+                Tables\Columns\TextColumn::make('status')->label('Status')->badge()
+                    ->formatStateUsing(fn (string $state) => Unit::STATUSES[$state] ?? $state)
+                    ->color(fn (string $state) => match ($state) {
+                        'published' => 'success',
+                        'review' => 'warning',
+                        default => 'gray',
+                    }),
             ])
             ->defaultSort('number')
+            ->filters([
+                SelectFilter::make('status')->label('Status')->options(Unit::STATUSES),
+            ])
             ->actions([
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\DeleteAction::make(),

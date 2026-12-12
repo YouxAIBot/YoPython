@@ -25,7 +25,7 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', Password::min(8)],
-            'daily_target' => ['nullable', 'integer', 'min:1', 'max:10'],
+            'daily_target' => ['nullable', 'integer', 'in:10,20,50'], // XP per hari (FR-U-02)
             'device_name' => ['nullable', 'string', 'max:100'],
         ]);
 
@@ -33,7 +33,7 @@ class AuthController extends Controller
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => Hash::make($data['password']),
-            'daily_target' => $data['daily_target'] ?? 2,
+            'daily_target' => $data['daily_target'] ?? 20,
         ]);
         $user->assignRole(Role::findOrCreate('player', 'web'));
         $user->refresh(); // ambil nilai default kolom (xp, hearts, ...) dari database

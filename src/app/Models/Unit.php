@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasPublishStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Unit extends Model
 {
-    protected $fillable = ['number', 'title'];
+    use HasPublishStatus;
+
+    protected $fillable = ['number', 'title', 'status'];
 
     public function lessons(): HasMany
     {

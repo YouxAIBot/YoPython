@@ -80,9 +80,11 @@ class GameService
     {
         return Lesson::query()
             ->join('units', 'units.id', '=', 'lessons.unit_id')
+            ->where('units.status', 'published')
+            ->published()
             ->orderBy('units.number')->orderBy('lessons.number')
             ->select('lessons.*')
-            ->withCount('questions')
+            ->withCount(['questions' => fn ($q) => $q->published()])
             ->get();
     }
 
@@ -116,7 +118,12 @@ class GameService
     {
         $statuses = $this->lessonStatuses($user);
         $progress = $user->lessonProgress()->get()->keyBy('lesson_id');
-        $units = Unit::with('lessons.questions')->orderBy('number')->get();
+        $units = Unit::published()
+            ->with([
+                'lessons' => fn ($q) => $q->published(),
+                'lessons.questions' => fn ($q) => $q->published(),
+            ])
+            ->orderBy('number')->get();
 
         return [
             'current_lesson' => optional(Lesson::find(array_search('current', $statuses, true)))->slug,
@@ -194,12 +201,16 @@ class GameService
 
     public function startLesson(User $user, Lesson $lesson): QuizAttempt
     {
+        if (! $lesson->isPublished() || ! $lesson->unit?->isPublished()) {
+            throw new GameException('lesson_not_found', 'Lesson tidak ditemukan.', 404);
+        }
+
         $status = $this->lessonStatuses($user)[$lesson->id] ?? 'locked';
         if ($status === 'locked') {
             throw new GameException('lesson_locked', 'Selesaikan lesson sebelumnya dulu.', 403);
         }
 
-        $questionIds = $lesson->questions()->pluck('id')->all();
+        $questionIds = $lesson->questions()->published()->pluck('id')->all();
         if ($questionIds === []) {
             throw new GameException('lesson_empty', 'Lesson ini belum punya soal.', 422);
         }
@@ -219,7 +230,9 @@ class GameService
 
     public function startPractice(User $user): QuizAttempt
     {
-        $questionIds = $user->wrongAnswers()->latest()->limit(config('yopython.practice_size'))
+        $questionIds = $user->wrongAnswers()
+            ->whereHas('question', fn ($q) => $q->published())
+            ->latest()->limit(config('yopython.practice_size'))
             ->pluck('question_id')->all();
 
         if ($questionIds === []) {
@@ -268,9 +281,14 @@ class GameService
             if (! in_array($question->id, $attempt->question_ids, true)) {
                 throw new GameException('question_not_in_attempt', 'Soal ini bukan bagian dari sesi kuis.', 422);
             }
-            if ($attempt->answers()->where('question_id', $question->id)->exists()) {
-                throw new GameException('already_answered', 'Soal ini sudah dijawab.', 409);
-            }
+            // Putaran 1 = jawaban pertama. Di mode lesson, soal yang salah boleh dijawab
+            // sekali lagi di akhir sesi (putaran 2, FR-U-30). Selain itu, jawaban kedua ditolak.
+            $previous = $attempt->answers()->where('question_id', $question->id)->get();
+            $round = match (true) {
+                $previous->isEmpty() => 1,
+                $attempt->mode === 'lesson' && $previous->count() === 1 && ! $previous->first()->correct => 2,
+                default => throw new GameException('already_answered', 'Soal ini sudah dijawab.', 409),
+            };
             if ($attempt->mode === 'lesson' && $user->hearts <= 0) {
                 throw new GameException('no_hearts', 'Nyawa habis.', 409);
             }
@@ -279,12 +297,15 @@ class GameService
 
             $attempt->answers()->create([
                 'question_id' => $question->id,
+                'round' => $round,
                 'correct' => $correct,
                 'given' => $given,
             ]);
-            $attempt->increment('answered');
-            if ($correct) {
-                $attempt->increment('correct');
+            if ($round === 1) {
+                $attempt->increment('answered');
+                if ($correct) {
+                    $attempt->increment('correct');
+                }
             }
 
             $user->answers_total++;
@@ -303,6 +324,8 @@ class GameService
                 'correct' => $correct,
                 'note' => $correct ? $question->correct_note : $this->wrongNote($question, $given),
                 'solution' => $this->solution($question),
+                'round' => $round,
+                'retry_later' => $attempt->mode === 'lesson' && $round === 1 && ! $correct,
                 'hearts' => $user->hearts,
                 'next_heart_in' => $this->secondsToNextHeart($user),
             ];
@@ -334,7 +357,8 @@ class GameService
             $completed = $attempt->answered >= $total;
             $perfect = $completed && $attempt->correct === $total;
 
-            $xp = $this->attemptXp($user, $attempt);
+            $retriedCorrect = $attempt->answers()->where('round', 2)->where('correct', true)->count();
+            $xp = $this->attemptXp($user, $attempt) + $retriedCorrect * config('yopython.xp_repeat_correct');
             if ($perfect && $attempt->mode === 'lesson') {
                 $xp += config('yopython.xp_perfect_bonus');
             }
@@ -380,6 +404,7 @@ class GameService
             return [
                 'xp_earned' => $xp,
                 'correct' => $attempt->correct,
+                'retried_correct' => $retriedCorrect,
                 'total' => $total,
                 'completed' => $completed,
                 'perfect' => $perfect,
@@ -393,7 +418,7 @@ class GameService
      */
     private function attemptXp(User $user, QuizAttempt $attempt): int
     {
-        $correctIds = $attempt->answers()->where('correct', true)->pluck('question_id');
+        $correctIds = $attempt->answers()->where('round', 1)->where('correct', true)->pluck('question_id');
         if ($correctIds->isEmpty()) {
             return 0;
         }
@@ -489,7 +514,8 @@ class GameService
             'streak' => $this->displayStreak($user),
             'best_streak' => $user->best_streak,
             'daily_target' => $user->daily_target,
-            'daily_done' => $byDate[today()->toDateString()]->lessons_completed ?? 0,
+            'daily_xp' => $byDate[today()->toDateString()]->xp ?? 0,          // dibandingkan dengan daily_target (XP)
+            'lessons_today' => $byDate[today()->toDateString()]->lessons_completed ?? 0,
             'lessons_done' => $user->lessonProgress()->whereNotNull('completed_at')->count(),
             'accuracy' => $user->answers_total > 0 ? (int) round($user->answers_correct * 100 / $user->answers_total) : 0,
             'wrong_to_practice' => $user->wrongAnswers()->count(),

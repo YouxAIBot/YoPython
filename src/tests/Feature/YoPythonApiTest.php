@@ -16,7 +16,7 @@ beforeEach(function () {
 function registerPlayer(string $email = 'rina@email.com'): array
 {
     $res = test()->postJson('/api/auth/register', [
-        'name' => 'Rina', 'email' => $email, 'password' => 'rahasia123', 'daily_target' => 2,
+        'name' => 'Rina', 'email' => $email, 'password' => 'rahasia123', 'daily_target' => 20,
     ])->assertCreated();
 
     app('auth')->forgetGuards(); // di test, guard menyimpan user lama antar-request
@@ -112,7 +112,8 @@ it('menyelesaikan lesson sempurna: XP, streak, progres, lesson berikutnya terbuk
         ->and($result['perfect'])->toBeTrue()
         ->and($result['user']['streak'])->toBe(1)
         ->and($result['user']['lessons_done'])->toBe(1)
-        ->and($result['user']['daily_done'])->toBe(1)
+        ->and($result['user']['daily_xp'])->toBe(55)
+        ->and($result['user']['lessons_today'])->toBe(1)
         ->and($result['user']['accuracy'])->toBe(100);
 
     $this->getJson('/api/curriculum', $h)->assertJsonPath('current_lesson', 'u2l2')
@@ -257,4 +258,45 @@ it('mengulang lesson yang sudah benar hanya memberi 5 XP per soal', function () 
     $h = registerPlayer();
     playLesson($h, 'u2l1');
     expect(playLesson($h, 'u2l1')['xp_earned'])->toBe(30); // 5 soal x 5 XP + bonus 5
+});
+
+it('soal yang salah bisa diulang sekali di akhir sesi dan memberi 5 XP', function () {
+    $h = registerPlayer();
+    $id = $this->postJson('/api/lessons/u2l1/start', [], $h)->json('attempt_id');
+    $this->postJson("/api/attempts/$id/answer", ['question' => 'u2l1q2', 'choice' => 1], $h)
+        ->assertJsonPath('correct', false)->assertJsonPath('retry_later', true)->assertJsonPath('round', 1);
+    $this->postJson("/api/attempts/$id/answer", ['question' => 'u2l1q2', 'choice' => 0], $h)
+        ->assertJsonPath('correct', true)->assertJsonPath('round', 2)->assertJsonPath('retry_later', false);
+    // Putaran ketiga ditolak.
+    $this->postJson("/api/attempts/$id/answer", ['question' => 'u2l1q2', 'choice' => 0], $h)
+        ->assertStatus(409)->assertJsonPath('code', 'already_answered');
+    // Soal yang sudah benar di putaran 1 tidak bisa diulang.
+    $this->postJson("/api/attempts/$id/answer", ['question' => 'u2l1q4', 'choice' => 1], $h)->assertJsonPath('correct', true);
+    $this->postJson("/api/attempts/$id/answer", ['question' => 'u2l1q4', 'choice' => 1], $h)->assertStatus(409);
+
+    $result = $this->postJson("/api/attempts/$id/finish", [], $h)->json();
+    expect($result['xp_earned'])->toBe(15)        // u2l1q4 benar pertama 10 + u2l1q2 ulangan 5
+        ->and($result['retried_correct'])->toBe(1)
+        ->and($result['completed'])->toBeFalse();  // baru 2 dari 5 soal
+});
+
+it('konten berstatus draft tidak tampil dan tidak bisa dimulai', function () {
+    $h = registerPlayer();
+    App\Models\Question::where('slug', 'u2l1q5')->update(['status' => 'draft']);
+    App\Models\Lesson::where('slug', 'u2l2')->update(['status' => 'review']);
+
+    $res = $this->getJson('/api/curriculum', $h)->assertOk();
+    $lessons = collect($res->json('units.0.lessons'));
+    expect($lessons->pluck('id')->all())->not->toContain('u2l2')
+        ->and(collect($lessons->firstWhere('id', 'u2l1')['questions'])->pluck('id')->all())->not->toContain('u2l1q5');
+
+    $start = $this->postJson('/api/lessons/u2l1/start', [], $h)->json('questions');
+    expect(count($start))->toBe(4);
+    $this->postJson('/api/lessons/u2l2/start', [], $h)->assertNotFound()->assertJsonPath('code', 'lesson_not_found');
+});
+
+it('target harian hanya boleh 10, 20, atau 50 XP', function () {
+    $h = registerPlayer();
+    $this->patchJson('/api/me', ['daily_target' => 50], $h)->assertOk()->assertJsonPath('daily_target', 50);
+    $this->patchJson('/api/me', ['daily_target' => 7], $h)->assertStatus(422);
 });

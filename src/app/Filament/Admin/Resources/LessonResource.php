@@ -35,6 +35,11 @@ class LessonResource extends Resource
                 ->label('Nomor lesson')->numeric()->minValue(1)->required(),
             Forms\Components\TextInput::make('title')
                 ->label('Judul')->required()->maxLength(255),
+            Forms\Components\Select::make('status')
+                ->label('Status')
+                ->options(Lesson::STATUSES)
+                ->default('draft')->required()
+                ->helperText('Hanya yang berstatus Terbit yang tampil di aplikasi.'),
 
             Forms\Components\Section::make('Kartu materi')
                 ->description('Tampil sebelum kuis dimulai.')
@@ -61,9 +66,17 @@ class LessonResource extends Resource
                 Tables\Columns\TextColumn::make('number')->label('No')->sortable(),
                 Tables\Columns\TextColumn::make('title')->label('Judul')->searchable(),
                 Tables\Columns\TextColumn::make('questions_count')->counts('questions')->label('Soal'),
+                Tables\Columns\TextColumn::make('status')->label('Status')->badge()
+                    ->formatStateUsing(fn (string $state) => Lesson::STATUSES[$state] ?? $state)
+                    ->color(fn (string $state) => match ($state) {
+                        'published' => 'success',
+                        'review' => 'warning',
+                        default => 'gray',
+                    }),
             ])
             ->defaultSort('slug')
             ->filters([
+                SelectFilter::make('status')->label('Status')->options(Lesson::STATUSES),
                 SelectFilter::make('unit')->relationship('unit', 'title'),
             ])
             ->actions([

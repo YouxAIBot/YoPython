@@ -40,6 +40,11 @@ class QuestionResource extends Resource
                 ->options(Question::TYPES)->required()->live(),
             Forms\Components\TextInput::make('sort')
                 ->label('Urutan')->numeric()->minValue(1)->default(1)->required(),
+            Forms\Components\Select::make('status')
+                ->label('Status')
+                ->options(Question::STATUSES)
+                ->default('draft')->required()
+                ->helperText('Hanya yang berstatus Terbit yang tampil di aplikasi.'),
             Forms\Components\TextInput::make('prompt')
                 ->label('Pertanyaan')->required()->columnSpanFull(),
             Forms\Components\Textarea::make('correct_note')
@@ -95,9 +100,17 @@ class QuestionResource extends Resource
                     ->formatStateUsing(fn (string $state) => Question::TYPES[$state] ?? $state),
                 Tables\Columns\TextColumn::make('prompt')->label('Pertanyaan')->limit(40),
                 Tables\Columns\TextColumn::make('sort')->label('Urutan')->sortable(),
+                Tables\Columns\TextColumn::make('status')->label('Status')->badge()
+                    ->formatStateUsing(fn (string $state) => Question::STATUSES[$state] ?? $state)
+                    ->color(fn (string $state) => match ($state) {
+                        'published' => 'success',
+                        'review' => 'warning',
+                        default => 'gray',
+                    }),
             ])
             ->defaultSort('slug')
             ->filters([
+                SelectFilter::make('status')->label('Status')->options(Question::STATUSES),
                 SelectFilter::make('lesson')->relationship('lesson', 'title'),
                 SelectFilter::make('type')->label('Jenis')->options(Question::TYPES),
             ])
