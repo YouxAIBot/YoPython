@@ -300,3 +300,37 @@ it('target harian hanya boleh 10, 20, atau 50 XP', function () {
     $this->patchJson('/api/me', ['daily_target' => 50], $h)->assertOk()->assertJsonPath('daily_target', 50);
     $this->patchJson('/api/me', ['daily_target' => 7], $h)->assertStatus(422);
 });
+
+it('admin mengelola soal dari dalam level: urutan dan kode dibuat otomatis', function () {
+    $this->artisan('shield:generate', ['--all' => true, '--panel' => 'admin', '--option' => 'permissions', '--minimal' => true]);
+    $this->actingAs(User::where('email', 'admin@admin.com')->first());
+
+    $unit = App\Models\Unit::where('number', 2)->first();
+    $lesson = Lesson::where('slug', 'u2l1')->first();
+
+    // Halaman Topik berisi daftar level, halaman Level berisi daftar soalnya.
+    $this->get(App\Filament\Admin\Resources\UnitResource::getUrl('edit', ['record' => $unit]))->assertOk()->assertSee('Level');
+    $this->get(App\Filament\Admin\Resources\LessonResource::getUrl('edit', ['record' => $lesson]))->assertOk(); // daftar soal dimuat terpisah (lazy) oleh Livewire, dites di bawah
+
+    // Tambah level baru dari halaman Topik tanpa mengisi nomor dan kode.
+    Livewire\Livewire::test(App\Filament\Admin\Resources\UnitResource\RelationManagers\LessonsRelationManager::class, [
+        'ownerRecord' => $unit,
+        'pageClass' => App\Filament\Admin\Resources\UnitResource\Pages\EditUnit::class,
+    ])->callTableAction('create', data: [
+        'title' => 'Mengenal boolean', 'status' => 'draft',
+        'intro_heading' => 'True dan False', 'intro_body' => 'Nilai ya atau tidak.',
+    ])->assertHasNoTableActionErrors();
+    $new = Lesson::where('title', 'Mengenal boolean')->first();
+    expect($new->number)->toBe(5)->and($new->slug)->toBe('u2l5');
+
+    // Tambah soal dari halaman Level: masuk di urutan terakhir level itu.
+    Livewire\Livewire::test(App\Filament\Admin\Resources\LessonResource\RelationManagers\QuestionsRelationManager::class, [
+        'ownerRecord' => $lesson,
+        'pageClass' => App\Filament\Admin\Resources\LessonResource\Pages\EditLesson::class,
+    ])->callTableAction('create', data: [
+        'type' => 'output', 'status' => 'draft', 'prompt' => 'Apa outputnya?', 'correct_note' => 'Benar.',
+        'code' => 'print(1 + 1)', 'choices' => ['2', '11'], 'correct_index' => 0,
+    ])->assertHasNoTableActionErrors();
+    $q = App\Models\Question::where('prompt', 'Apa outputnya?')->first();
+    expect($q->lesson_id)->toBe($lesson->id)->and($q->sort)->toBe(6)->and($q->slug)->toBe('u2l1q6');
+});

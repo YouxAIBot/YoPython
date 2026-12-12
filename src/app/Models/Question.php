@@ -33,6 +33,23 @@ class Question extends Model
         'answer'      => 'array',
     ];
 
+    /** Urutan dan kode (slug) soal dibuat otomatis: soal baru masuk di urutan terakhir level. */
+    protected static function booted(): void
+    {
+        static::creating(function (Question $question) {
+            $question->sort ??= (int) static::where('lesson_id', $question->lesson_id)->max('sort') + 1;
+            if (blank($question->slug)) {
+                $lessonSlug = Lesson::whereKey($question->lesson_id)->value('slug');
+                $base = "{$lessonSlug}q{$question->sort}";
+                $slug = $base;
+                for ($i = 2; static::where('slug', $slug)->exists(); $i++) {
+                    $slug = "{$base}-{$i}";
+                }
+                $question->slug = $slug;
+            }
+        });
+    }
+
     public function lesson(): BelongsTo
     {
         return $this->belongsTo(Lesson::class);

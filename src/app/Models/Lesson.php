@@ -17,6 +17,28 @@ class Lesson extends Model
         'intro_heading', 'intro_body', 'intro_code', 'intro_output',
     ];
 
+    /** Nomor level dan kode (slug) dibuat otomatis kalau admin tidak mengisinya. */
+    protected static function booted(): void
+    {
+        static::creating(function (Lesson $lesson) {
+            $lesson->number ??= (int) static::where('unit_id', $lesson->unit_id)->max('number') + 1;
+            if (blank($lesson->slug)) {
+                $unitNumber = Unit::whereKey($lesson->unit_id)->value('number');
+                $lesson->slug = static::uniqueSlug("u{$unitNumber}l{$lesson->number}");
+            }
+        });
+    }
+
+    private static function uniqueSlug(string $base): string
+    {
+        $slug = $base;
+        for ($i = 2; static::where('slug', $slug)->exists(); $i++) {
+            $slug = "{$base}-{$i}";
+        }
+
+        return $slug;
+    }
+
     public function unit(): BelongsTo
     {
         return $this->belongsTo(Unit::class);

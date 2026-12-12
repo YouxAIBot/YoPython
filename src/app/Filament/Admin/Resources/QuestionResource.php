@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\QuestionResource\Pages;
+use App\Filament\Admin\Support\PublishStatus;
 use App\Models\Question;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -22,29 +23,33 @@ class QuestionResource extends Resource
 
     protected static ?int $navigationSort = 3;
 
-    public static function form(Form $form): Form
+    protected static ?string $modelLabel = 'Soal';
+
+    protected static ?string $pluralModelLabel = 'Soal';
+
+    // Soal dikelola dari halaman Level supaya rapi; halaman ini tetap ada untuk mencari semua soal.
+    protected static bool $shouldRegisterNavigation = false;
+
+    /** Field soal, dipakai di halaman ini dan di daftar soal milik Level (DRY). */
+    public static function fields(bool $withLesson = true): array
     {
         $isChoice = fn (Get $get) => in_array($get('type'), Question::CHOICE_TYPES, true);
         $isParsons = fn (Get $get) => $get('type') === 'parsons';
 
-        return $form->schema([
-            Forms\Components\Select::make('lesson_id')
-                ->label('Lesson')
-                ->relationship('lesson', 'title')
-                ->searchable()->preload()->required(),
-            Forms\Components\TextInput::make('slug')
-                ->required()->unique(ignoreRecord: true)
-                ->helperText('Contoh: u2l1q1'),
+        return [
+            ...($withLesson ? [
+                Forms\Components\Select::make('lesson_id')
+                    ->label('Level')
+                    ->relationship('lesson', 'title')
+                    ->searchable()->preload()->required(),
+            ] : []),
             Forms\Components\Select::make('type')
                 ->label('Jenis soal')
                 ->options(Question::TYPES)->required()->live(),
-            Forms\Components\TextInput::make('sort')
-                ->label('Urutan')->numeric()->minValue(1)->default(1)->required(),
-            Forms\Components\Select::make('status')
-                ->label('Status')
-                ->options(Question::STATUSES)
-                ->default('draft')->required()
-                ->helperText('Hanya yang berstatus Terbit yang tampil di aplikasi.'),
+            PublishStatus::field(),
+            Forms\Components\TextInput::make('slug')
+                ->label('Kode')->disabled()->dehydrated(false)->hiddenOn('create')
+                ->helperText('Dibuat otomatis, dipakai aplikasi sebagai ID.'),
             Forms\Components\TextInput::make('prompt')
                 ->label('Pertanyaan')->required()->columnSpanFull(),
             Forms\Components\Textarea::make('correct_note')
@@ -87,7 +92,12 @@ class QuestionResource extends Resource
             Forms\Components\Textarea::make('wrong_note')
                 ->label('Penjelasan saat salah')->columnSpanFull()
                 ->visible($isParsons)->required($isParsons),
-        ])->columns(2);
+        ];
+    }
+
+    public static function form(Form $form): Form
+    {
+        return $form->schema(static::fields())->columns(2);
     }
 
     public static function table(Table $table): Table

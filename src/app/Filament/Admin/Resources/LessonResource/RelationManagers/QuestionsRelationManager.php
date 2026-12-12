@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Filament\Admin\Resources\LessonResource\RelationManagers;
+
+use App\Filament\Admin\Resources\QuestionResource;
+use App\Filament\Admin\Support\PublishStatus;
+use App\Models\Question;
+use Filament\Forms\Form;
+use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Tables;
+use Filament\Tables\Table;
+
+/** Soal milik satu Level. Urutan bisa diubah dengan seret (drag). */
+class QuestionsRelationManager extends RelationManager
+{
+    protected static string $relationship = 'questions';
+
+    protected static ?string $title = 'Soal di level ini';
+
+    protected static ?string $modelLabel = 'Soal';
+
+    protected static ?string $pluralModelLabel = 'Soal';
+
+    public function form(Form $form): Form
+    {
+        return $form->schema(QuestionResource::fields(withLesson: false))->columns(2);
+    }
+
+    public function table(Table $table): Table
+    {
+        return $table
+            ->recordTitleAttribute('prompt')
+            ->columns([
+                Tables\Columns\TextColumn::make('sort')->label('No'),
+                Tables\Columns\TextColumn::make('type')->label('Jenis')->badge()
+                    ->formatStateUsing(fn (string $state) => Question::TYPES[$state] ?? $state),
+                Tables\Columns\TextColumn::make('prompt')->label('Pertanyaan')->limit(50),
+                PublishStatus::column(),
+            ])
+            ->defaultSort('sort')
+            ->reorderable('sort')
+            ->filters([PublishStatus::filter()])
+            ->headerActions([
+                Tables\Actions\CreateAction::make()->label('Tambah soal')->slideOver(),
+            ])
+            ->actions([
+                Tables\Actions\EditAction::make()->slideOver(),
+                Tables\Actions\ReplicateAction::make()->label('Duplikat')
+                    ->excludeAttributes(['slug'])
+                    ->beforeReplicaSaved(fn (Question $replica) => $replica->status = 'draft'),
+                Tables\Actions\DeleteAction::make(),
+            ])
+            ->bulkActions([
+                Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\DeleteBulkAction::make(),
+                ]),
+            ]);
+    }
+}

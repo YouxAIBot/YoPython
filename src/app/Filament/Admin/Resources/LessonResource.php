@@ -3,46 +3,54 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\LessonResource\Pages;
+use App\Filament\Admin\Resources\LessonResource\RelationManagers\QuestionsRelationManager;
+use App\Filament\Admin\Support\PublishStatus;
 use App\Models\Lesson;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
+/**
+ * Level (di PRD disebut Lesson) di dalam sebuah Topik. Halaman edit level berisi daftar soalnya.
+ * Tidak muncul di menu samping: level dibuka dari halaman Topik supaya rapi.
+ */
 class LessonResource extends Resource
 {
     protected static ?string $model = Lesson::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-academic-cap';
 
-    protected static ?string $navigationGroup = 'Materi';
+    protected static ?string $modelLabel = 'Level';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?string $pluralModelLabel = 'Level';
 
-    public static function form(Form $form): Form
+    protected static bool $shouldRegisterNavigation = false;
+
+    /** Field level, dipakai di halaman ini dan di daftar level milik Topik (DRY). */
+    public static function fields(bool $withUnit = true): array
     {
-        return $form->schema([
-            Forms\Components\Select::make('unit_id')
-                ->label('Unit')
-                ->relationship('unit', 'title')
-                ->searchable()->preload()->required(),
-            Forms\Components\TextInput::make('slug')
-                ->required()->unique(ignoreRecord: true)
-                ->helperText('Contoh: u2l1'),
+        return [
+            ...($withUnit ? [
+                Forms\Components\Select::make('unit_id')
+                    ->label('Topik')
+                    ->relationship('unit', 'title')
+                    ->searchable()->preload()->required(),
+            ] : []),
             Forms\Components\TextInput::make('number')
-                ->label('Nomor lesson')->numeric()->minValue(1)->required(),
+                ->label('Level ke-')->numeric()->minValue(1)
+                ->helperText('Kosongkan untuk otomatis jadi level berikutnya.'),
             Forms\Components\TextInput::make('title')
-                ->label('Judul')->required()->maxLength(255),
-            Forms\Components\Select::make('status')
-                ->label('Status')
-                ->options(Lesson::STATUSES)
-                ->default('draft')->required()
-                ->helperText('Hanya yang berstatus Terbit yang tampil di aplikasi.'),
+                ->label('Judul level')->placeholder('contoh: Mengenal int dan float')
+                ->required()->maxLength(255),
+            PublishStatus::field(),
+            Forms\Components\TextInput::make('slug')
+                ->label('Kode')->disabled()->dehydrated(false)->hiddenOn('create')
+                ->helperText('Dibuat otomatis, dipakai aplikasi sebagai ID.'),
 
             Forms\Components\Section::make('Kartu materi')
-                ->description('Tampil sebelum kuis dimulai.')
+                ->description('Tampil sebelum soal pertama dimulai.')
                 ->schema([
                     Forms\Components\TextInput::make('intro_heading')
                         ->label('Judul materi')->required(),
@@ -54,40 +62,31 @@ class LessonResource extends Resource
                     Forms\Components\Textarea::make('intro_output')
                         ->label('Output contoh kode')->rows(2),
                 ]),
-        ])->columns(2);
+        ];
+    }
+
+    public static function form(Form $form): Form
+    {
+        return $form->schema(static::fields())->columns(2);
     }
 
     public static function table(Table $table): Table
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('slug')->searchable(),
-                Tables\Columns\TextColumn::make('unit.title')->label('Unit')->sortable(),
-                Tables\Columns\TextColumn::make('number')->label('No')->sortable(),
+                Tables\Columns\TextColumn::make('unit.title')->label('Topik')->sortable(),
+                Tables\Columns\TextColumn::make('number')->label('Level')->sortable(),
                 Tables\Columns\TextColumn::make('title')->label('Judul')->searchable(),
                 Tables\Columns\TextColumn::make('questions_count')->counts('questions')->label('Soal'),
-                Tables\Columns\TextColumn::make('status')->label('Status')->badge()
-                    ->formatStateUsing(fn (string $state) => Lesson::STATUSES[$state] ?? $state)
-                    ->color(fn (string $state) => match ($state) {
-                        'published' => 'success',
-                        'review' => 'warning',
-                        default => 'gray',
-                    }),
+                PublishStatus::column(),
             ])
-            ->defaultSort('slug')
-            ->filters([
-                SelectFilter::make('status')->label('Status')->options(Lesson::STATUSES),
-                SelectFilter::make('unit')->relationship('unit', 'title'),
-            ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
-            ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
-            ]);
+            ->defaultSort('number')
+            ->actions([Tables\Actions\EditAction::make()]);
+    }
+
+    public static function getRelations(): array
+    {
+        return [QuestionsRelationManager::class];
     }
 
     public static function getPages(): array
