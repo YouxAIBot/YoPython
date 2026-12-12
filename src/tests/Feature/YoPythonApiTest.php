@@ -206,3 +206,22 @@ it('admin bisa menyimpan soal dari form Filament dan API tetap mengirim angka', 
     $q = app(App\Services\GameService::class)->questionPayload(App\Models\Question::where('slug', 'u2l4q1')->first());
     expect($q['answer'])->toBe([0])->and($q['fixed_top'])->toBe(['nama = input()']);
 });
+
+it('mengunci login setelah 5 kali gagal', function () {
+    registerPlayer();
+    foreach (range(1, 5) as $i) {
+        $this->postJson('/api/auth/login', ['email' => 'rina@email.com', 'password' => 'salah'])->assertStatus(422);
+    }
+    // Password benar pun ditolak selama terkunci.
+    $this->postJson('/api/auth/login', ['email' => 'rina@email.com', 'password' => 'rahasia123'])->assertStatus(429);
+    $this->travel(16)->minutes();
+    $this->postJson('/api/auth/login', ['email' => 'rina@email.com', 'password' => 'rahasia123'])->assertOk();
+});
+
+it('token login kedaluwarsa setelah 30 hari', function () {
+    $h = registerPlayer();
+    $this->getJson('/api/me', $h)->assertOk();
+    $this->travel(31)->days();
+    app('auth')->forgetGuards();
+    $this->getJson('/api/me', $h)->assertUnauthorized();
+});

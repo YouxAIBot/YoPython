@@ -20,7 +20,7 @@ if [ ! -f /var/www/html/.env ]; then
   cat <<EOF > /var/www/html/.env
 APP_NAME="${PROJECT_NAME}"
 APP_ENV=local
-APP_KEY=base64:jU6xg8sp9ia37ypFlTVk1CAFx6MmeXRukO1W987uUzI=
+APP_KEY=${APP_KEY}
 APP_DEBUG=true
 APP_TIMEZONE='Asia/Jakarta'
 APP_URL="https://${PROJECT_NAME}.test"
@@ -49,8 +49,8 @@ DB_CONNECTION=mariadb
 DB_HOST=db
 DB_PORT=3306
 DB_DATABASE="${PROJECT_NAME}"
-DB_USERNAME=root
-DB_PASSWORD=p455w0rd
+DB_USERNAME=${DB_USERNAME}
+DB_PASSWORD=${DB_PASSWORD}
 
 SESSION_DRIVER=database
 SESSION_LIFETIME=120
@@ -96,7 +96,7 @@ else
   cat <<EOF > /var/www/html/.env
 APP_NAME="${PROJECT_NAME}"
 APP_ENV=local
-APP_KEY=base64:jU6xg8sp9ia37ypFlTVk1CAFx6MmeXRukO1W987uUzI=
+APP_KEY=${APP_KEY}
 APP_DEBUG=true
 APP_TIMEZONE='Asia/Jakarta'
 APP_URL="https://${PROJECT_NAME}.test"
@@ -125,8 +125,8 @@ DB_CONNECTION=mariadb
 DB_HOST=db
 DB_PORT=3306
 DB_DATABASE="${PROJECT_NAME}"
-DB_USERNAME=root
-DB_PASSWORD=p455w0rd
+DB_USERNAME=${DB_USERNAME}
+DB_PASSWORD=${DB_PASSWORD}
 
 SESSION_DRIVER=database
 SESSION_LIFETIME=120
@@ -197,7 +197,7 @@ if [ ! -d /var/www/html/vendor ]; then
 fi
 
 # Step 5: Generate app key if not already present
-if [ ! -f /var/www/html/storage/oauth-private.key ]; then
+if [ -z "${APP_KEY}" ]; then
   echo "🔐 Generating Laravel app key..."
   php artisan key:generate --force
 fi
@@ -214,7 +214,7 @@ php artisan migrate --force
 
 # Step 8: Run custom project init command
 echo "🚀 Running project:init..."
-php artisan project:init || true
+echo "project:init dilewati, jalankan dci secara manual"
 
 # Step 9: Create storage symbolic link
 echo "🔗 Creating storage link..."

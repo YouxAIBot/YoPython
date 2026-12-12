@@ -8,6 +8,9 @@ use App\Services\GameService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Role;
@@ -49,11 +52,24 @@ class AuthController extends Controller
             'device_name' => ['nullable', 'string', 'max:100'],
         ]);
 
+        // Kunci login 15 menit setelah 5 kali gagal untuk kombinasi email + IP yang sama.
+        $key = 'login:'.Str::lower($data['email']).'|'.$request->ip();
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            $minutes = (int) ceil(RateLimiter::availableIn($key) / 60);
+            throw ValidationException::withMessages([
+                'email' => "Terlalu banyak percobaan login. Coba lagi dalam {$minutes} menit.",
+            ])->status(429);
+        }
+
         $user = User::where('email', $data['email'])->first();
 
         if (! $user || ! Hash::check($data['password'], $user->password)) {
+            RateLimiter::hit($key, 15 * 60);
+            Log::warning('Login API gagal', ['email' => $data['email'], 'ip' => $request->ip()]);
             throw ValidationException::withMessages(['email' => 'Email atau password salah.']);
         }
+
+        RateLimiter::clear($key);
 
         return response()->json([
             'token' => $user->createToken($data['device_name'] ?? 'yopython-app')->plainTextToken,

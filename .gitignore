@@ -12,3 +12,4 @@ src/node_modules/
 src/.env
 backup-sebelum-yopython-*/
 nginx/ssl/
+*Zone.Identifier

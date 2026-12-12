@@ -23,6 +23,6 @@ Route::middleware(['auth:sanctum', 'throttle:120,1'])->group(function () {
     Route::post('/lessons/{lesson:slug}/start', [QuizController::class, 'startLesson']);
     Route::get('/practice', [QuizController::class, 'practiceInfo']);
     Route::post('/practice/start', [QuizController::class, 'startPractice']);
-    Route::post('/attempts/{attempt}/answer', [QuizController::class, 'answer']);
+    Route::post('/attempts/{attempt}/answer', [QuizController::class, 'answer'])->middleware('throttle:30,1');
     Route::post('/attempts/{attempt}/finish', [QuizController::class, 'finish']);
 });

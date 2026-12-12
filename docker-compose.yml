@@ -8,6 +8,9 @@ services:
     environment:
       - PROJECT_NAME=${PROJECT_NAME}
       - XDEBUG=${XDEBUG:-false}
+      - APP_KEY=${APP_KEY}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
     volumes:
       - ./src:/var/www/html
     depends_on:
@@ -36,11 +39,11 @@ services:
       timeout: 5s
       retries: 5
     ports:
-      - "13306:3306"
+      - "127.0.0.1:13306:3306"
     environment:
       # Database ini akan dibuat saat kontainer pertama kali dijalankan
       MYSQL_DATABASE: ${PROJECT_NAME}
-      MYSQL_ROOT_PASSWORD: p455w0rd
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
     volumes:
       - ./db/conf.d:/etc/mysql/conf.d
       - ./db/data:/var/lib/mysql
