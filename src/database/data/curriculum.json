@@ -1,108 +1,420 @@
 {
   "units": [
     {
-      "number": 2,
-      "title": "Tipe data dan operator",
+      "number": 1,
+      "title": "Pengenalan",
       "lessons": [
         {
-          "slug": "u2l1",
+          "slug": "u1l1",
           "number": 1,
-          "title": "Angka dan operator",
-          "intro_heading": "Operator untuk berhitung",
-          "intro_body": "+ tambah, - kurang, * kali, / bagi. // membagi lalu membulatkan ke bawah, % mengambil sisa bagi.",
-          "intro_code": "print(7 // 2)\nprint(7 % 2)",
-          "intro_output": "3\n1",
+          "title": "Halo, Python!",
+          "intro_heading": "print() menampilkan teks ke layar",
+          "intro_body": "Perintah print() menampilkan isi di dalam kurung ke layar. Teks ditulis di antara tanda kutip, angka tidak perlu kutip.",
+          "intro_code": "print(\"Halo, Python!\")\nprint(5)",
+          "intro_output": "Halo, Python!\n5",
           "questions": [
             {
-              "slug": "u2l1q1",
-              "sort": 1,
+              "type": "output",
+              "prompt": "Apa yang dicetak kode ini?",
+              "correct_note": "print() menampilkan isi di dalam kurung. Tanda kutip hanya penanda teks, tidak ikut tercetak.",
+              "code": "print(\"Halo, Python!\")",
+              "choices": [
+                "Halo, Python!",
+                "print(Halo, Python!)",
+                "\"Halo, Python!\""
+              ],
+              "correct_index": 0,
+              "wrong_notes": {
+                "1": "Kata print dan kurungnya tidak ikut tercetak. Yang tampil hanya isinya.",
+                "2": "Tanda kutip hanya penanda teks, tidak ikut tercetak."
+              },
+              "slug": "u1l1q1",
+              "sort": 1
+            },
+            {
+              "type": "fill",
+              "prompt": "Lengkapi agar kode bisa dijalankan",
+              "correct_note": "print selalu diikuti tanda kurung biasa ( ).",
+              "code": "print___\"Halo\")",
+              "choices": [
+                "(",
+                "[",
+                "{"
+              ],
+              "correct_index": 0,
+              "wrong_notes": {
+                "1": "Kurung siku [ ] dipakai untuk list, bukan untuk print.",
+                "2": "Kurung kurawal { } dipakai untuk hal lain, bukan untuk print."
+              },
+              "slug": "u1l1q2",
+              "sort": 2
+            },
+            {
               "type": "parsons",
-              "prompt": "Susun baris agar mencetak 12",
-              "correct_note": "3 dikali 4 menjadi 12.",
-              "fixed_top": "n = 3",
+              "prompt": "Susun baris agar mencetak Halo lalu Rina",
+              "correct_note": "Python menjalankan baris dari atas ke bawah, jadi Halo dicetak lebih dulu.",
+              "fixed_top": "",
               "bank": [
-                "print(n)",
-                "n = n * 4",
-                "n = n + 4"
+                "print(\"Rina\")",
+                "print(\"Halo\")",
+                "print(Halo)"
               ],
               "answer": [
                 1,
                 0
               ],
-              "wrong_note": "3 dikali 4 menjadi 12, lalu dicetak. Kalau ditambah 4 hasilnya 7."
+              "wrong_note": "Baris dijalankan dari atas ke bawah, dan teks wajib diapit tanda kutip. print(Halo) tanpa kutip akan error.",
+              "slug": "u1l1q3",
+              "sort": 3
             },
             {
-              "slug": "u2l1q2",
-              "sort": 2,
-              "type": "fill",
-              "prompt": "Lengkapi agar hasilnya 1",
-              "correct_note": "% mengambil sisa bagi: 10 dibagi 3 sisa 1.",
-              "code": "print(10 ___ 3)\n# hasil: 1",
-              "choices": [
-                "%",
-                "//",
-                "/"
-              ],
-              "correct_index": 0,
-              "wrong_notes": {
-                "1": "// adalah pembagian bulat: 10 // 3 hasilnya 3.",
-                "2": "/ adalah pembagian biasa: 10 / 3 hasilnya 3.333..."
-              }
-            },
-            {
-              "slug": "u2l1q3",
-              "sort": 3,
               "type": "spot_bug",
-              "prompt": "Pilih perbaikan untuk baris 2",
-              "correct_note": "Perkalian di Python memakai tanda *.",
-              "code": "harga = 5000\ntotal = harga x 3\nprint(total)",
+              "prompt": "Kode ini error. Ketuk baris yang salah, lalu pilih perbaikannya.",
+              "correct_note": "Python membedakan huruf besar dan kecil. Yang benar print, semuanya huruf kecil.",
+              "code": "print(\"Halo\")\nPrint(\"Dunia\")",
               "choices": [
-                "total = harga * 3",
-                "total = harga X 3",
-                "total = harga . 3"
+                "print(\"Dunia\")",
+                "PRINT(\"Dunia\")",
+                "print \"Dunia\""
               ],
               "correct_index": 0,
               "wrong_notes": {
-                "1": "Huruf X bukan operator di Python. Perkalian memakai *.",
-                "2": "Titik bukan operator perkalian. Perkalian memakai *."
+                "1": "PRINT dengan huruf besar tidak dikenal Python. Tulis print dengan huruf kecil.",
+                "2": "print wajib memakai tanda kurung."
               },
-              "bug_line": 1
+              "bug_line": 1,
+              "slug": "u1l1q4",
+              "sort": 4
             },
             {
-              "slug": "u2l1q4",
-              "sort": 4,
               "type": "output",
               "prompt": "Apa yang dicetak kode ini?",
-              "correct_note": "* dikerjakan sebelum +: 3 * 4 = 12, lalu 2 + 12 = 14.",
-              "code": "print(2 + 3 * 4)",
+              "correct_note": "Angka bisa langsung dicetak tanpa tanda kutip.",
+              "code": "print(5)",
               "choices": [
-                "20",
-                "14",
-                "24"
+                "5",
+                "print(5)",
+                "\"5\""
               ],
-              "correct_index": 1,
+              "correct_index": 0,
               "wrong_notes": {
-                "0": "* dikerjakan dulu sebelum +: 3 * 4 = 12, lalu 2 + 12 = 14.",
-                "2": "* dikerjakan dulu sebelum +: 3 * 4 = 12, lalu 2 + 12 = 14."
-              }
+                "1": "Yang tercetak hanya isi di dalam kurung.",
+                "2": "Tidak ada tanda kutip di hasil cetakan."
+              },
+              "slug": "u1l1q5",
+              "sort": 5
+            }
+          ]
+        },
+        {
+          "slug": "u1l2",
+          "number": 2,
+          "title": "Komentar dan urutan baris",
+          "intro_heading": "Komentar tidak dijalankan",
+          "intro_body": "Baris yang diawali tanda # adalah komentar: catatan untuk manusia yang dilewati Python. Selain komentar, Python menjalankan baris dari atas ke bawah.",
+          "intro_code": "# ini komentar, tidak dijalankan\nprint(\"Satu\")\nprint(\"Dua\")",
+          "intro_output": "Satu\nDua",
+          "questions": [
+            {
+              "type": "output",
+              "prompt": "Apa yang dicetak kode ini?",
+              "correct_note": "Baris pertama diawali #, jadi dilewati. Hanya print(\"B\") yang dijalankan.",
+              "code": "# print(\"A\")\nprint(\"B\")",
+              "choices": [
+                "B",
+                "A",
+                "A B"
+              ],
+              "correct_index": 0,
+              "wrong_notes": {
+                "1": "Baris print(\"A\") diawali #, jadi hanya komentar dan tidak dijalankan.",
+                "2": "Baris pertama komentar, jadi A tidak tercetak."
+              },
+              "slug": "u1l2q1",
+              "sort": 1
             },
             {
-              "slug": "u2l1q5",
-              "sort": 5,
+              "type": "fill",
+              "prompt": "Lengkapi agar baris pertama menjadi komentar",
+              "correct_note": "Komentar di Python diawali tanda #.",
+              "code": "___ baris ini tidak dijalankan\nprint(\"Halo\")",
+              "choices": [
+                "#",
+                "//",
+                "--"
+              ],
+              "correct_index": 0,
+              "wrong_notes": {
+                "1": "// dipakai untuk komentar di bahasa lain seperti JavaScript, bukan Python.",
+                "2": "-- dipakai untuk komentar di SQL, bukan Python."
+              },
+              "slug": "u1l2q2",
+              "sort": 2
+            },
+            {
+              "type": "parsons",
+              "prompt": "Susun baris agar mencetak 1, 2, 3 berurutan",
+              "correct_note": "Baris dijalankan dari atas ke bawah: 1, lalu 2, lalu 3.",
+              "fixed_top": "# hitung sampai 3",
+              "bank": [
+                "print(3)",
+                "print(1)",
+                "print(2)"
+              ],
+              "answer": [
+                1,
+                2,
+                0
+              ],
+              "wrong_note": "Urutan cetak mengikuti urutan baris dari atas ke bawah.",
+              "slug": "u1l2q3",
+              "sort": 3
+            },
+            {
+              "type": "spot_bug",
+              "prompt": "Kode ini seharusnya mencetak Mulai lalu Selesai. Ketuk baris yang salah, lalu pilih perbaikannya.",
+              "correct_note": "Tanda # membuat baris itu jadi komentar. Hapus # supaya baris dijalankan.",
+              "code": "print(\"Mulai\")\n# print(\"Selesai\")",
+              "choices": [
+                "print(\"Selesai\")",
+                "# print(Selesai)",
+                "print(\"# Selesai\")"
+              ],
+              "correct_index": 0,
+              "wrong_notes": {
+                "1": "Masih diawali #, jadi tetap tidak dijalankan.",
+                "2": "Ini mencetak teks \"# Selesai\" dengan tanda pagar ikut tampil."
+              },
+              "bug_line": 1,
+              "slug": "u1l2q4",
+              "sort": 4
+            },
+            {
               "type": "output",
               "prompt": "Apa yang dicetak kode ini?",
-              "correct_note": "Operator / selalu menghasilkan float, jadi 9 / 3 = 3.0.",
-              "code": "print(9 / 3)",
+              "correct_note": "Semua tulisan setelah # di satu baris adalah komentar, jadi yang tercetak hanya Halo.",
+              "code": "print(\"Halo\")  # menyapa",
               "choices": [
-                "3",
-                "3.0",
-                "3.3"
+                "Halo",
+                "Halo # menyapa",
+                "menyapa"
               ],
-              "correct_index": 1,
+              "correct_index": 0,
               "wrong_notes": {
-                "0": "Operator / selalu menghasilkan float, jadi hasilnya 3.0.",
-                "2": "9 dibagi 3 tepat 3, dan / menghasilkan float: 3.0."
-              }
+                "1": "Bagian # menyapa adalah komentar, tidak ikut tercetak.",
+                "2": "menyapa ada di dalam komentar, jadi tidak dicetak."
+              },
+              "slug": "u1l2q5",
+              "sort": 5
+            }
+          ]
+        },
+        {
+          "slug": "u1l3",
+          "number": 3,
+          "title": "Membaca pesan error",
+          "intro_heading": "Error itu petunjuk, bukan musuh",
+          "intro_body": "Kalau ada salah tulis, Python berhenti dan menampilkan pesan error. SyntaxError artinya aturan penulisan dilanggar, misalnya kurung atau kutip tidak ditutup. NameError artinya Python menemukan nama yang tidak dikenal, misalnya salah ketik.",
+          "intro_code": "print(\"Halo\"",
+          "intro_output": "SyntaxError: '(' was never closed",
+          "questions": [
+            {
+              "type": "output",
+              "prompt": "Apa yang terjadi saat kode ini dijalankan?",
+              "correct_note": "Kurung buka tidak ditutup, jadi aturan penulisan dilanggar: SyntaxError.",
+              "code": "print(\"Halo\"",
+              "choices": [
+                "SyntaxError",
+                "Halo",
+                "NameError"
+              ],
+              "correct_index": 0,
+              "wrong_notes": {
+                "1": "Kode berhenti sebelum mencetak apa pun, karena kurungnya tidak ditutup.",
+                "2": "NameError muncul untuk nama yang salah ketik. Di sini masalahnya kurung tidak ditutup."
+              },
+              "slug": "u1l3q1",
+              "sort": 1
+            },
+            {
+              "type": "output",
+              "prompt": "Apa yang terjadi saat kode ini dijalankan?",
+              "correct_note": "prnt salah ketik, jadi Python tidak mengenal nama itu: NameError.",
+              "code": "prnt(\"Halo\")",
+              "choices": [
+                "NameError",
+                "SyntaxError",
+                "Halo"
+              ],
+              "correct_index": 0,
+              "wrong_notes": {
+                "1": "Penulisannya sudah lengkap. Masalahnya nama prnt tidak dikenal, jadi NameError.",
+                "2": "prnt bukan print, jadi tidak ada yang tercetak."
+              },
+              "slug": "u1l3q2",
+              "sort": 2
+            },
+            {
+              "type": "spot_bug",
+              "prompt": "Kode ini error. Ketuk baris yang salah, lalu pilih perbaikannya.",
+              "correct_note": "Baris 2 lupa menutup kurung.",
+              "code": "print(\"Satu\")\nprint(\"Dua\"\nprint(\"Tiga\")",
+              "choices": [
+                "print(\"Dua\")",
+                "print(Dua\")",
+                "print(\"Dua\"))"
+              ],
+              "correct_index": 0,
+              "wrong_notes": {
+                "1": "Tanda kutip pembukanya hilang, jadi tetap error.",
+                "2": "Kurung tutupnya jadi kelebihan satu, tetap error."
+              },
+              "bug_line": 1,
+              "slug": "u1l3q3",
+              "sort": 3
+            },
+            {
+              "type": "fill",
+              "prompt": "Lengkapi agar kode tidak error",
+              "correct_note": "Tanda kutip pembuka dan penutup harus sama. Penutupnya \", jadi pembukanya juga \".",
+              "code": "print(___Halo\")",
+              "choices": [
+                "\"",
+                "'",
+                "#"
+              ],
+              "correct_index": 0,
+              "wrong_notes": {
+                "1": "Kutip satu ' tidak boleh dipasangkan dengan kutip dua \". Keduanya harus sama.",
+                "2": "Tanda # akan membuat sisa baris jadi komentar."
+              },
+              "slug": "u1l3q4",
+              "sort": 4
+            },
+            {
+              "type": "parsons",
+              "prompt": "Susun baris agar mencetak Python tanpa error",
+              "correct_note": "Teks diapit kutip dan print memakai kurung.",
+              "fixed_top": "",
+              "bank": [
+                "print(Python)",
+                "print(\"Python\")",
+                "print \"Python\""
+              ],
+              "answer": [
+                1
+              ],
+              "wrong_note": "Tanpa kutip, Python membaca Python sebagai nama yang tidak dikenal (NameError). Tanpa kurung, terjadi SyntaxError.",
+              "slug": "u1l3q5",
+              "sort": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Tipe Data",
+      "lessons": [
+        {
+          "slug": "u2l5",
+          "number": 1,
+          "title": "Angka: int dan float",
+          "intro_heading": "Dua jenis angka",
+          "intro_body": "int adalah bilangan bulat, misalnya 17 atau -3. float adalah bilangan desimal yang memakai titik, misalnya 1.65. Di Python, desimal memakai titik, bukan koma.",
+          "intro_code": "umur = 17\ntinggi = 1.65\nprint(umur + 1)\nprint(type(tinggi))",
+          "intro_output": "18\n<class 'float'>",
+          "questions": [
+            {
+              "type": "output",
+              "prompt": "Apa yang dicetak kode ini?",
+              "correct_note": "17 adalah bilangan bulat, jadi tipenya int.",
+              "code": "print(type(17))",
+              "choices": [
+                "<class 'int'>",
+                "<class 'float'>",
+                "<class 'str'>"
+              ],
+              "correct_index": 0,
+              "wrong_notes": {
+                "1": "float untuk angka yang punya titik desimal. 17 tidak punya.",
+                "2": "str untuk teks yang diapit kutip. 17 tidak memakai kutip."
+              },
+              "slug": "u2l5q1",
+              "sort": 1
+            },
+            {
+              "type": "output",
+              "prompt": "Apa yang dicetak kode ini?",
+              "correct_note": "Ada titik desimal, jadi float, meskipun nilainya bulat.",
+              "code": "print(type(2.0))",
+              "choices": [
+                "<class 'float'>",
+                "<class 'int'>",
+                "<class 'str'>"
+              ],
+              "correct_index": 0,
+              "wrong_notes": {
+                "1": "2.0 punya titik desimal, jadi float, bukan int.",
+                "2": "Tidak ada tanda kutip, jadi bukan str."
+              },
+              "slug": "u2l5q2",
+              "sort": 2
+            },
+            {
+              "type": "fill",
+              "prompt": "Lengkapi agar hasilnya float",
+              "correct_note": "52.5 punya titik desimal, jadi float.",
+              "code": "berat = ___\nprint(type(berat))\n# hasil: <class 'float'>",
+              "choices": [
+                "52.5",
+                "52",
+                "\"52.5\""
+              ],
+              "correct_index": 0,
+              "wrong_notes": {
+                "1": "52 bilangan bulat, jadi int.",
+                "2": "Pakai tanda kutip jadi teks (str), bukan angka."
+              },
+              "slug": "u2l5q3",
+              "sort": 3
+            },
+            {
+              "type": "spot_bug",
+              "prompt": "Kode ini seharusnya mencetak 1.65. Ketuk baris yang salah, lalu pilih perbaikannya.",
+              "correct_note": "Desimal di Python memakai titik. Dengan koma, hasilnya (1, 65), bukan 1.65.",
+              "code": "tinggi = 1,65\nprint(tinggi)",
+              "choices": [
+                "tinggi = 1.65",
+                "tinggi = \"1,65\"",
+                "tinggi = 1 65"
+              ],
+              "correct_index": 0,
+              "wrong_notes": {
+                "1": "Pakai kutip jadi teks, bukan angka.",
+                "2": "Spasi di tengah angka menyebabkan SyntaxError."
+              },
+              "bug_line": 0,
+              "slug": "u2l5q4",
+              "sort": 4
+            },
+            {
+              "type": "parsons",
+              "prompt": "Susun baris agar mencetak 20",
+              "correct_note": "10 dikali 2 menjadi 20, lalu dicetak.",
+              "fixed_top": "harga = 10",
+              "bank": [
+                "print(harga)",
+                "harga = harga * 2",
+                "harga = harga + 2"
+              ],
+              "answer": [
+                1,
+                0
+              ],
+              "wrong_note": "Nilai harus diubah dulu sebelum dicetak. 10 + 2 hasilnya 12, bukan 20.",
+              "slug": "u2l5q5",
+              "sort": 5
             }
           ]
         },
@@ -209,9 +521,111 @@
           ]
         },
         {
-          "slug": "u2l3",
+          "slug": "u2l6",
           "number": 3,
-          "title": "Tipe data dasar",
+          "title": "Boolean: True dan False",
+          "intro_heading": "Jawaban ya atau tidak",
+          "intro_body": "bool hanya punya dua nilai: True dan False, dengan huruf awal besar. Hasil perbandingan seperti 5 > 3 adalah bool. Nilai ini nanti dipakai untuk mengambil keputusan dengan if.",
+          "intro_code": "lulus = True\nprint(5 > 3)\nprint(type(lulus))",
+          "intro_output": "True\n<class 'bool'>",
+          "questions": [
+            {
+              "type": "output",
+              "prompt": "Apa yang dicetak kode ini?",
+              "correct_note": "10 memang lebih besar dari 3, jadi hasilnya True.",
+              "code": "print(10 > 3)",
+              "choices": [
+                "True",
+                "False",
+                "10 > 3"
+              ],
+              "correct_index": 0,
+              "wrong_notes": {
+                "1": "10 lebih besar dari 3, jadi perbandingannya benar.",
+                "2": "Python menghitung perbandingannya, bukan mencetak tulisannya."
+              },
+              "slug": "u2l6q1",
+              "sort": 1
+            },
+            {
+              "type": "output",
+              "prompt": "Apa yang dicetak kode ini?",
+              "correct_note": "== memeriksa apakah dua nilai sama. 2 tidak sama dengan 3, jadi False.",
+              "code": "print(2 == 3)",
+              "choices": [
+                "False",
+                "True",
+                "2 == 3"
+              ],
+              "correct_index": 0,
+              "wrong_notes": {
+                "1": "2 tidak sama dengan 3, jadi hasilnya False.",
+                "2": "Python menghitung perbandingannya, bukan mencetak tulisannya."
+              },
+              "slug": "u2l6q2",
+              "sort": 2
+            },
+            {
+              "type": "fill",
+              "prompt": "Lengkapi agar hasilnya bool",
+              "correct_note": "True dengan huruf T besar adalah nilai bool.",
+              "code": "sudah_login = ___\nprint(type(sudah_login))\n# hasil: <class 'bool'>",
+              "choices": [
+                "True",
+                "true",
+                "\"True\""
+              ],
+              "correct_index": 0,
+              "wrong_notes": {
+                "1": "true dengan huruf kecil tidak dikenal Python (NameError).",
+                "2": "Pakai tanda kutip jadi teks (str), bukan bool."
+              },
+              "slug": "u2l6q3",
+              "sort": 3
+            },
+            {
+              "type": "spot_bug",
+              "prompt": "Kode ini error. Ketuk baris yang salah, lalu pilih perbaikannya.",
+              "correct_note": "Nilai bool ditulis False dengan huruf F besar.",
+              "code": "aktif = false\nprint(aktif)",
+              "choices": [
+                "aktif = False",
+                "aktif = \"false\"",
+                "aktif = FALSE"
+              ],
+              "correct_index": 0,
+              "wrong_notes": {
+                "1": "Pakai kutip jadi teks, bukan bool.",
+                "2": "FALSE semua huruf besar juga tidak dikenal. Yang benar False."
+              },
+              "bug_line": 0,
+              "slug": "u2l6q4",
+              "sort": 4
+            },
+            {
+              "type": "parsons",
+              "prompt": "Susun baris agar mencetak True",
+              "correct_note": "20 >= 17 benar, jadi dewasa bernilai True.",
+              "fixed_top": "umur = 20",
+              "bank": [
+                "print(dewasa)",
+                "dewasa = umur >= 17",
+                "dewasa = umur < 17"
+              ],
+              "answer": [
+                1,
+                0
+              ],
+              "wrong_note": "20 < 17 salah, jadi hasilnya False. Gunakan >= 17.",
+              "slug": "u2l6q5",
+              "sort": 5
+            }
+          ]
+        },
+        {
+          "slug": "u2l3",
+          "number": 4,
+          "title": "Ulasan tipe data",
           "intro_heading": "Python punya beberapa tipe data",
           "intro_body": "Angka bulat disebut int, angka desimal float, dan teks str. Tipe menentukan apa yang bisa dilakukan pada sebuah nilai.",
           "intro_code": "# tiga tipe data\numur = 17\ntinggi = 1.65\nnama = \"Budi\"\nprint(type(umur))",
@@ -241,7 +655,7 @@
               "type": "fill",
               "prompt": "Lengkapi kode agar mencetak nama",
               "correct_note": "print() menampilkan isi variabel ke layar.",
-              "code": "nama = str(\"Budi\")\n___(nama)",
+              "code": "nama = str(\"Budi\")\n___(nama)\n# hasil: Budi",
               "choices": [
                 "print",
                 "input",
@@ -309,16 +723,216 @@
               }
             }
           ]
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Operator dan Input",
+      "lessons": [
+        {
+          "slug": "u2l1",
+          "number": 1,
+          "title": "Angka dan operator",
+          "intro_heading": "Operator untuk berhitung",
+          "intro_body": "+ tambah, - kurang, * kali, / bagi. // membagi lalu membulatkan ke bawah, % mengambil sisa bagi.",
+          "intro_code": "print(7 // 2)\nprint(7 % 2)",
+          "intro_output": "3\n1",
+          "questions": [
+            {
+              "slug": "u2l1q1",
+              "sort": 1,
+              "type": "parsons",
+              "prompt": "Susun baris agar mencetak 12",
+              "correct_note": "3 dikali 4 menjadi 12.",
+              "fixed_top": "n = 3",
+              "bank": [
+                "print(n)",
+                "n = n * 4",
+                "n = n + 4"
+              ],
+              "answer": [
+                1,
+                0
+              ],
+              "wrong_note": "3 dikali 4 menjadi 12, lalu dicetak. Kalau ditambah 4 hasilnya 7."
+            },
+            {
+              "slug": "u2l1q2",
+              "sort": 2,
+              "type": "fill",
+              "prompt": "Lengkapi agar hasilnya 1",
+              "correct_note": "% mengambil sisa bagi: 10 dibagi 3 sisa 1.",
+              "code": "print(10 ___ 3)\n# hasil: 1",
+              "choices": [
+                "%",
+                "//",
+                "/"
+              ],
+              "correct_index": 0,
+              "wrong_notes": {
+                "1": "// adalah pembagian bulat: 10 // 3 hasilnya 3.",
+                "2": "/ adalah pembagian biasa: 10 / 3 hasilnya 3.333..."
+              }
+            },
+            {
+              "slug": "u2l1q3",
+              "sort": 3,
+              "type": "spot_bug",
+              "prompt": "Pilih perbaikan untuk baris 2",
+              "correct_note": "Perkalian di Python memakai tanda *.",
+              "code": "harga = 5000\ntotal = harga x 3\nprint(total)",
+              "choices": [
+                "total = harga * 3",
+                "total = harga X 3",
+                "total = harga . 3"
+              ],
+              "correct_index": 0,
+              "wrong_notes": {
+                "1": "Huruf X bukan operator di Python. Perkalian memakai *.",
+                "2": "Titik bukan operator perkalian. Perkalian memakai *."
+              },
+              "bug_line": 1
+            },
+            {
+              "slug": "u2l1q4",
+              "sort": 4,
+              "type": "output",
+              "prompt": "Apa yang dicetak kode ini?",
+              "correct_note": "* dikerjakan sebelum +: 3 * 4 = 12, lalu 2 + 12 = 14.",
+              "code": "print(2 + 3 * 4)",
+              "choices": [
+                "20",
+                "14",
+                "24"
+              ],
+              "correct_index": 1,
+              "wrong_notes": {
+                "0": "* dikerjakan dulu sebelum +: 3 * 4 = 12, lalu 2 + 12 = 14.",
+                "2": "* dikerjakan dulu sebelum +: 3 * 4 = 12, lalu 2 + 12 = 14."
+              }
+            },
+            {
+              "slug": "u2l1q5",
+              "sort": 5,
+              "type": "output",
+              "prompt": "Apa yang dicetak kode ini?",
+              "correct_note": "Operator / selalu menghasilkan float, jadi 9 / 3 = 3.0.",
+              "code": "print(9 / 3)",
+              "choices": [
+                "3",
+                "3.0",
+                "3.3"
+              ],
+              "correct_index": 1,
+              "wrong_notes": {
+                "0": "Operator / selalu menghasilkan float, jadi hasilnya 3.0.",
+                "2": "9 dibagi 3 tepat 3, dan / menghasilkan float: 3.0."
+              }
+            }
+          ]
         },
         {
           "slug": "u2l4",
-          "number": 4,
+          "number": 2,
           "title": "Input dari pengguna",
           "intro_heading": "input() meminta ketikan dari pengguna",
           "intro_body": "Hasil input() selalu berupa teks.",
           "intro_code": "nama = input(\"Siapa namamu? \")\nprint(\"Halo \" + nama)",
           "intro_output": "Siapa namamu? Rina\nHalo Rina",
-          "questions": []
+          "questions": [
+            {
+              "type": "output",
+              "prompt": "Pengguna mengetik 17. Apa yang dicetak?",
+              "correct_note": "Hasil input() selalu teks (str), walaupun yang diketik angka.",
+              "code": "umur = input(\"Umur: \")\nprint(type(umur))",
+              "choices": [
+                "<class 'str'>",
+                "<class 'int'>",
+                "<class 'float'>"
+              ],
+              "correct_index": 0,
+              "wrong_notes": {
+                "1": "input() tidak mengubah ketikan jadi angka. Hasilnya tetap str.",
+                "2": "input() selalu menghasilkan str."
+              },
+              "slug": "u2l4q1",
+              "sort": 1
+            },
+            {
+              "type": "fill",
+              "prompt": "Lengkapi agar hasilnya 8 saat pengguna mengetik 4",
+              "correct_note": "int() mengubah teks \"4\" menjadi angka 4, jadi 4 * 2 = 8.",
+              "code": "angka = ___(input(\"Angka: \"))\nprint(angka * 2)\n# hasil: 8",
+              "choices": [
+                "int",
+                "str",
+                "print"
+              ],
+              "correct_index": 0,
+              "wrong_notes": {
+                "1": "str tetap teks. \"4\" * 2 hasilnya \"44\".",
+                "2": "print tidak mengubah tipe data."
+              },
+              "slug": "u2l4q2",
+              "sort": 2
+            },
+            {
+              "type": "spot_bug",
+              "prompt": "Kode ini error. Ketuk baris yang salah, lalu pilih perbaikannya.",
+              "correct_note": "Nama variabel harus ditulis persis sama: nama, bukan Nama.",
+              "code": "nama = input(\"Nama: \")\nprint(\"Halo \" + Nama)",
+              "choices": [
+                "print(\"Halo \" + nama)",
+                "print(\"Halo \" + \"Nama\")",
+                "print(Halo + nama)"
+              ],
+              "correct_index": 0,
+              "wrong_notes": {
+                "1": "Ini mencetak tulisan \"Nama\", bukan isi variabelnya.",
+                "2": "Halo tanpa kutip dibaca sebagai nama yang tidak dikenal."
+              },
+              "bug_line": 1,
+              "slug": "u2l4q3",
+              "sort": 3
+            },
+            {
+              "type": "output",
+              "prompt": "Pengguna mengetik 2, lalu 3. Apa yang dicetak?",
+              "correct_note": "a dan b berupa teks, jadi + menyambung teks: \"2\" + \"3\" = \"23\".",
+              "code": "a = input()\nb = input()\nprint(a + b)",
+              "choices": [
+                "23",
+                "5",
+                "2 + 3"
+              ],
+              "correct_index": 0,
+              "wrong_notes": {
+                "1": "Hasil input() berupa teks, jadi + menyambung, bukan menjumlah.",
+                "2": "Python menghitung a + b, bukan mencetak tulisannya."
+              },
+              "slug": "u2l4q4",
+              "sort": 4
+            },
+            {
+              "type": "parsons",
+              "prompt": "Susun baris agar menyapa nama yang diketik",
+              "correct_note": "Minta nama dulu dengan input(), baru cetak sapaannya.",
+              "fixed_top": "",
+              "bank": [
+                "print(\"Halo \" + nama)",
+                "nama = input(\"Nama: \")",
+                "nama = print(\"Nama: \")"
+              ],
+              "answer": [
+                1,
+                0
+              ],
+              "wrong_note": "Nama harus diminta dulu dengan input() sebelum dipakai. print() tidak mengambil ketikan pengguna.",
+              "slug": "u2l4q5",
+              "sort": 5
+            }
+          ]
         }
       ]
     }

@@ -10,7 +10,13 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
+    // Test memakai materi contoh yang tetap (tests/fixtures), bukan materi asli yang bisa terus diedit.
+    CurriculumSeeder::$path = base_path('tests/fixtures/curriculum.json');
     $this->seed([RoleSeeder::class, UserSeeder::class, CurriculumSeeder::class]);
+});
+
+afterEach(function () {
+    CurriculumSeeder::$path = null;
 });
 
 function registerPlayer(string $email = 'rina@email.com'): array
@@ -333,4 +339,29 @@ it('admin mengelola soal dari dalam level: urutan dan kode dibuat otomatis', fun
     ])->assertHasNoTableActionErrors();
     $q = App\Models\Question::where('prompt', 'Apa outputnya?')->first();
     expect($q->lesson_id)->toBe($lesson->id)->and($q->sort)->toBe(6)->and($q->slug)->toBe('u2l1q6');
+});
+
+it('materi asli valid, dimulai dari Pengenalan, dan bisa dipasang di atas materi lama', function () {
+    // Database sudah berisi materi lama (fixture), lalu seeder materi asli dijalankan seperti di laptop.
+    CurriculumSeeder::$path = null;
+    $this->seed(CurriculumSeeder::class);
+
+    expect(App\Models\Unit::orderBy('number')->pluck('title')->all())->toBe(['Pengenalan', 'Tipe Data', 'Operator dan Input'])
+        ->and(Lesson::where('slug', 'u2l1')->first()->unit->title)->toBe('Operator dan Input')
+        ->and(Lesson::count())->toBe(9)
+        ->and(App\Models\Question::count())->toBe(45);
+
+    foreach (App\Models\Question::all() as $q) {
+        if ($q->type === 'parsons') {
+            foreach ($q->answer as $i) {
+                expect((int) $i)->toBeLessThan(count($q->bank));
+            }
+        } else {
+            expect($q->correct_index)->toBeLessThan(count($q->choices));
+        }
+    }
+
+    $h = registerPlayer('baru@email.com');
+    $this->getJson('/api/curriculum', $h)->assertJsonPath('current_lesson', 'u1l1')
+        ->assertJsonPath('units.0.title', 'Pengenalan');
 });
