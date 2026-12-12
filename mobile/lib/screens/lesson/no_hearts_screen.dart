@@ -86,7 +86,7 @@ class _NoHeartsScreenState extends State<NoHeartsScreen> {
                       Text(hearts > 0 ? 'Nyawamu sudah pulih' : 'Nyawamu habis', style: AppText.h1.copyWith(fontSize: 32)),
                       const SizedBox(height: 8),
                       const Text(
-                        'XP dari soal yang sudah kamu jawab benar tetap tersimpan. Nyawa pulih sendiri, satu tiap 4 jam.',
+                        'XP dari soal yang sudah kamu jawab benar tetap tersimpan. Nyawa pulih sendiri, satu tiap 5 menit.',
                         style: TextStyle(fontSize: 16, height: 1.5, color: AppColors.muted),
                       ),
                       const SizedBox(height: 20),

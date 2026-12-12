@@ -174,7 +174,7 @@ it('menolak mulai lesson saat nyawa habis, lalu nyawa terisi lagi seiring waktu'
 
     $this->postJson('/api/lessons/u2l1/start', [], $h)->assertStatus(409)->assertJsonPath('code', 'no_hearts');
 
-    $this->travel(241)->minutes();
+    $this->travel(config('yopython.heart_refill_minutes') + 1)->minutes();
     $this->getJson('/api/me', $h)->assertJsonPath('hearts', 1);
     $this->postJson('/api/lessons/u2l1/start', [], $h)->assertCreated();
 });

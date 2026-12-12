@@ -317,7 +317,7 @@ void showHeartsSheet(BuildContext context) {
           ),
           const SizedBox(height: 12),
           const Text(
-            'Setiap jawaban salah mengurangi satu nyawa. Nyawa pulih sendiri, satu tiap 4 jam.',
+            'Setiap jawaban salah mengurangi satu nyawa. Nyawa pulih sendiri, satu tiap 5 menit.',
             style: AppText.lead,
           ),
           const SizedBox(height: 4),

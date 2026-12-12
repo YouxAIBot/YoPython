@@ -4,7 +4,7 @@
 // (.env di container boilerplate ditimpa setiap container dijalankan ulang).
 return [
     'max_hearts' => 5,
-    'heart_refill_minutes' => 240,   // 1 nyawa kembali tiap 4 jam
+    'heart_refill_minutes' => 5,     // 1 nyawa kembali tiap 5 menit
     'xp_first_correct' => 10,       // soal benar pertama kali (PRD §8)
     'xp_repeat_correct' => 5,       // soal ulangan dan mode latihan
     'xp_perfect_bonus' => 5,         // bonus kalau semua soal lesson benar
