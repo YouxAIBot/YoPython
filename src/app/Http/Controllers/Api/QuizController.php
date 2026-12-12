@@ -45,13 +45,14 @@ class QuizController extends Controller
         $data = $request->validate([
             'question' => ['required', 'string'],
             'choice' => ['nullable', 'integer', 'min:0'],
+            'line' => ['nullable', 'integer', 'min:0'],
             'order' => ['nullable', 'array', 'max:50'],
             'order.*' => ['integer', 'min:0'],
         ]);
 
         $question = Question::where('slug', $data['question'])->firstOrFail();
         $given = array_filter(
-            ['choice' => $data['choice'] ?? null, 'order' => $data['order'] ?? null],
+            ['choice' => $data['choice'] ?? null, 'line' => $data['line'] ?? null, 'order' => $data['order'] ?? null],
             fn ($v) => $v !== null
         );
 

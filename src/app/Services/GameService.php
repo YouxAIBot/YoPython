@@ -6,6 +6,7 @@ use App\Models\DailyActivity;
 use App\Models\Lesson;
 use App\Models\LessonProgress;
 use App\Models\Question;
+use App\Models\QuizAnswer;
 use App\Models\QuizAttempt;
 use App\Models\Unit;
 use App\Models\User;
@@ -141,31 +142,43 @@ class GameService
         ];
     }
 
+    /**
+     * Soal untuk dikirim ke aplikasi. Kunci jawaban dan penjelasan TIDAK ikut dikirim (NFR-13):
+     * aplikasi baru tahu benar/salah dari respons POST /attempts/{id}/answer.
+     */
     public function questionPayload(Question $q): array
     {
         $base = [
             'id' => $q->slug,
             'type' => $q->type,
             'prompt' => $q->prompt,
-            'correct_note' => $q->correct_note,
         ];
 
         if ($q->type === 'parsons') {
             return $base + [
                 'fixed_top' => $this->lines($q->fixed_top),
                 'bank' => array_values($q->bank ?? []),
-                'answer' => array_map('intval', $q->answer ?? []),
-                'wrong_note' => $q->wrong_note ?? '',
+                'answer_length' => count($q->answer ?? []),
             ];
         }
 
         return $base + [
             'code' => $this->lines($q->code),
             'choices' => array_values($q->choices ?? []),
-            'correct_index' => (int) $q->correct_index,
-            'wrong_notes' => (object) ($q->wrong_notes ?? []),
-            'bug_line' => $q->bug_line,
         ];
+    }
+
+    /** Jawaban yang benar, dikirim SETELAH pemain menjawab supaya panel umpan balik bisa menampilkannya. */
+    private function solution(Question $q): array
+    {
+        if ($q->type === 'parsons') {
+            return ['order' => array_map('intval', $q->answer ?? [])];
+        }
+
+        return array_filter([
+            'choice' => (int) $q->correct_index,
+            'line' => $q->type === 'spot_bug' ? (int) $q->bug_line : null,
+        ], fn ($v) => $v !== null);
     }
 
     private function lines(?string $text): array
@@ -232,7 +245,14 @@ class GameService
             return $order === array_map('intval', $q->answer ?? []);
         }
 
-        return array_key_exists('choice', $given) && (int) $given['choice'] === (int) $q->correct_index;
+        $choiceOk = array_key_exists('choice', $given) && (int) $given['choice'] === (int) $q->correct_index;
+
+        if ($q->type === 'spot_bug') {
+            // Dua langkah (PRD §6): baris yang salah DAN perbaikannya harus benar.
+            return $choiceOk && array_key_exists('line', $given) && (int) $given['line'] === (int) $q->bug_line;
+        }
+
+        return $choiceOk;
     }
 
     public function answer(User $user, QuizAttempt $attempt, Question $question, array $given): array
@@ -282,6 +302,7 @@ class GameService
             return [
                 'correct' => $correct,
                 'note' => $correct ? $question->correct_note : $this->wrongNote($question, $given),
+                'solution' => $this->solution($question),
                 'hearts' => $user->hearts,
                 'next_heart_in' => $this->secondsToNextHeart($user),
             ];
@@ -313,7 +334,7 @@ class GameService
             $completed = $attempt->answered >= $total;
             $perfect = $completed && $attempt->correct === $total;
 
-            $xp = $attempt->correct * config('yopython.xp_per_correct');
+            $xp = $this->attemptXp($user, $attempt);
             if ($perfect && $attempt->mode === 'lesson') {
                 $xp += config('yopython.xp_perfect_bonus');
             }
@@ -364,6 +385,36 @@ class GameService
                 'perfect' => $perfect,
             ];
         });
+    }
+
+    /**
+     * XP sesi ini: 10 untuk soal yang baru pertama kali dijawab benar,
+     * 5 untuk soal yang dulu sudah pernah benar dan untuk semua soal di mode latihan.
+     */
+    private function attemptXp(User $user, QuizAttempt $attempt): int
+    {
+        $correctIds = $attempt->answers()->where('correct', true)->pluck('question_id');
+        if ($correctIds->isEmpty()) {
+            return 0;
+        }
+
+        $first = config('yopython.xp_first_correct');
+        $repeat = config('yopython.xp_repeat_correct');
+
+        if ($attempt->mode === 'practice') {
+            return $correctIds->count() * $repeat;
+        }
+
+        $seenBefore = QuizAnswer::query()
+            ->join('quiz_attempts', 'quiz_attempts.id', '=', 'quiz_answers.quiz_attempt_id')
+            ->where('quiz_attempts.user_id', $user->id)
+            ->where('quiz_attempts.id', '!=', $attempt->id)
+            ->where('quiz_answers.correct', true)
+            ->whereIn('quiz_answers.question_id', $correctIds)
+            ->distinct()
+            ->count('quiz_answers.question_id');
+
+        return ($correctIds->count() - $seenBefore) * $first + $seenBefore * $repeat;
     }
 
     private function touchStreak(User $user): void

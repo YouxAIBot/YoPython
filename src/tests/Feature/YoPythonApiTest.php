@@ -30,12 +30,18 @@ function playLesson(array $h, string $slug, array $wrong = []): array
     $start = test()->postJson("/api/lessons/$slug/start", [], $h)->assertCreated();
     $id = $start->json('attempt_id');
     foreach ($start->json('questions') as $q) {
+        // Kunci tidak ada di respons API, jadi test mengambilnya langsung dari database.
+        $key = App\Models\Question::where('slug', $q['id'])->first();
         $isWrong = in_array($q['id'], $wrong, true);
         $body = ['question' => $q['id']];
         if ($q['type'] === 'parsons') {
-            $body['order'] = $isWrong ? array_reverse($q['answer']) : $q['answer'];
+            $order = array_map('intval', $key->answer);
+            $body['order'] = $isWrong ? array_reverse($order) : $order;
         } else {
-            $body['choice'] = $isWrong ? ($q['correct_index'] + 1) % count($q['choices']) : $q['correct_index'];
+            $body['choice'] = $isWrong ? ($key->correct_index + 1) % count($q['choices']) : $key->correct_index;
+            if ($q['type'] === 'spot_bug') {
+                $body['line'] = $key->bug_line;
+            }
         }
         test()->postJson("/api/attempts/$id/answer", $body, $h)->assertOk()
             ->assertJsonPath('correct', ! $isWrong);
@@ -67,10 +73,30 @@ it('mengirim kurikulum dengan bentuk yang sama seperti model Flutter', function 
     expect(collect($lessons)->pluck('status')->all())->toBe(['current', 'locked', 'locked', 'locked']);
 
     $q1 = $lessons[0]['questions'][0];
-    expect($q1)->toMatchArray(['id' => 'u2l1q1', 'type' => 'parsons', 'fixed_top' => ['n = 3'], 'answer' => [1, 0]]);
+    expect($q1)->toMatchArray(['id' => 'u2l1q1', 'type' => 'parsons', 'fixed_top' => ['n = 3'], 'answer_length' => 2]);
     $q3 = $lessons[0]['questions'][2];
-    expect($q3['type'])->toBe('spot_bug')->and($q3['bug_line'])->toBe(1)
+    expect($q3['type'])->toBe('spot_bug')
         ->and($q3['code'])->toBe(['harga = 5000', 'total = harga x 3', 'print(total)']);
+});
+
+it('tidak pernah mengirim kunci jawaban ke aplikasi (NFR-13)', function () {
+    $h = registerPlayer();
+    $forbidden = ['answer', 'correct_index', 'bug_line', 'wrong_notes', 'wrong_note', 'correct_note'];
+    $curriculum = json_encode($this->getJson('/api/curriculum', $h)->json());
+    $start = json_encode($this->postJson('/api/lessons/u2l1/start', [], $h)->json());
+    foreach ($forbidden as $key) {
+        expect($curriculum)->not->toContain('"'.$key.'"')
+            ->and($start)->not->toContain('"'.$key.'"');
+    }
+});
+
+it('temukan bug harus benar di baris dan perbaikannya', function () {
+    $h = registerPlayer();
+    $id = $this->postJson('/api/lessons/u2l1/start', [], $h)->json('attempt_id');
+    // Perbaikan benar tapi baris salah = salah.
+    $this->postJson("/api/attempts/$id/answer", ['question' => 'u2l1q3', 'choice' => 0, 'line' => 0], $h)
+        ->assertJsonPath('correct', false)
+        ->assertJsonPath('solution', ['choice' => 0, 'line' => 1]);
 });
 
 it('mengunci lesson yang belum terbuka', function () {
@@ -82,7 +108,7 @@ it('menyelesaikan lesson sempurna: XP, streak, progres, lesson berikutnya terbuk
     $h = registerPlayer();
     $result = playLesson($h, 'u2l1');
 
-    expect($result['xp_earned'])->toBe(30)   // 5 soal x 5 XP + bonus 5
+    expect($result['xp_earned'])->toBe(55)   // 5 soal x 10 XP + bonus 5
         ->and($result['perfect'])->toBeTrue()
         ->and($result['user']['streak'])->toBe(1)
         ->and($result['user']['lessons_done'])->toBe(1)
@@ -98,7 +124,7 @@ it('mengurangi nyawa saat salah dan menyimpan soal untuk latihan', function () {
     $h = registerPlayer();
     $result = playLesson($h, 'u2l1', ['u2l1q1', 'u2l1q4']);
 
-    expect($result['xp_earned'])->toBe(15)
+    expect($result['xp_earned'])->toBe(30)   // 3 soal benar x 10 XP, tanpa bonus
         ->and($result['user']['hearts'])->toBe(3)
         ->and($result['user']['next_heart_in'])->toBeGreaterThan(0)
         ->and($result['user']['wrong_to_practice'])->toBe(2);
@@ -164,9 +190,9 @@ it('menyusun leaderboard mingguan', function () {
     playLesson($h2, 'u2l1', ['u2l1q3']);
 
     $res = $this->getJson('/api/leaderboard', $h2)->assertOk();
-    expect($res->json('entries.0.xp'))->toBe(30)
+    expect($res->json('entries.0.xp'))->toBe(55)
         ->and($res->json('me.rank'))->toBe(2)
-        ->and($res->json('me.xp'))->toBe(20);
+        ->and($res->json('me.xp'))->toBe(40);
 });
 
 it('pemain tidak bisa masuk panel admin, admin bisa', function () {
@@ -203,8 +229,9 @@ it('admin bisa menyimpan soal dari form Filament dan API tetap mengirim angka', 
         'record' => App\Models\Question::where('slug', 'u2l1q3')->value('id'),
     ])->call('save')->assertHasNoFormErrors();
 
-    $q = app(App\Services\GameService::class)->questionPayload(App\Models\Question::where('slug', 'u2l4q1')->first());
-    expect($q['answer'])->toBe([0])->and($q['fixed_top'])->toBe(['nama = input()']);
+    $saved = App\Models\Question::where('slug', 'u2l4q1')->first();
+    expect(array_map('intval', $saved->answer))->toBe([0])
+        ->and(app(App\Services\GameService::class)->questionPayload($saved)['fixed_top'])->toBe(['nama = input()']);
 });
 
 it('mengunci login setelah 5 kali gagal', function () {
@@ -224,4 +251,10 @@ it('token login kedaluwarsa setelah 30 hari', function () {
     $this->travel(31)->days();
     app('auth')->forgetGuards();
     $this->getJson('/api/me', $h)->assertUnauthorized();
+});
+
+it('mengulang lesson yang sudah benar hanya memberi 5 XP per soal', function () {
+    $h = registerPlayer();
+    playLesson($h, 'u2l1');
+    expect(playLesson($h, 'u2l1')['xp_earned'])->toBe(30); // 5 soal x 5 XP + bonus 5
 });

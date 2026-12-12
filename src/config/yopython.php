@@ -5,7 +5,8 @@
 return [
     'max_hearts' => 5,
     'heart_refill_minutes' => 240,   // 1 nyawa kembali tiap 4 jam
-    'xp_per_correct' => 5,
+    'xp_first_correct' => 10,       // soal benar pertama kali (PRD §8)
+    'xp_repeat_correct' => 5,       // soal ulangan dan mode latihan
     'xp_perfect_bonus' => 5,         // bonus kalau semua soal lesson benar
     'practice_size' => 10,           // maksimal soal di sesi "Ulangi soal yang salah"
     'leaderboard_size' => 20,
