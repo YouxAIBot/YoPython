@@ -1,84 +1,178 @@
 import 'package:flutter/material.dart';
 
-import '../../data/sample_data.dart';
+import '../../models/api_models.dart';
 import '../../models/models.dart';
+import '../../services/api_client.dart';
+import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
+import '../../widgets/states.dart';
+import 'no_hearts_screen.dart';
 import 'question_views.dart';
 import 'summary_screen.dart';
-import 'no_hearts_screen.dart';
 
-/// 06-10 Alur kuis: jawab, Periksa, umpan balik, lanjut.
-/// StatefulWidget karena soal aktif, pilihan, nyawa, dan fase berubah terus.
-/// Versi tampilan: nyawa dan XP hanya dihitung selama layar ini terbuka.
+/// 06-10 Alur kuis: jawab, Periksa (dinilai server), umpan balik, lanjut.
+/// Soal yang salah dimasukkan lagi ke akhir antrean sekali (FR-U-30).
 class QuizScreen extends StatefulWidget {
-  final Lesson? lesson;
-  final List<Question> questions;
-  final bool practice; // latihan ulang: tanpa nyawa, 5 XP per soal
+  final Lesson? lesson; // null = mode latihan ulang soal yang salah
 
-  QuizScreen.lesson({super.key, required Lesson this.lesson}) : questions = lesson.questions, practice = false;
+  const QuizScreen.lesson({super.key, required Lesson this.lesson});
 
-  const QuizScreen.practice({super.key, required this.questions}) : lesson = null, practice = true;
+  const QuizScreen.practice({super.key}) : lesson = null;
+
+  bool get practice => lesson == null;
 
   @override
   State<QuizScreen> createState() => _QuizScreenState();
 }
 
-enum _Phase { answering, feedback }
+enum _Phase { loading, answering, checking, feedback, finishing }
 
 class _QuizScreenState extends State<QuizScreen> {
+  QuizSession? session;
+  ApiException? error;
+  final List<Question> queue = [];
   int index = 0;
   QAnswer answer = QAnswer.empty;
-  _Phase phase = _Phase.answering;
-  final List<AnswerResult> results = [];
-  final Stopwatch watch = Stopwatch()..start();
-  int hearts = Sample.hearts;
-  static const xpPerCorrect = 10;
-  static const xpPerPractice = 5;
+  AnswerCheck? check;
+  _Phase phase = _Phase.loading;
+  final Map<String, AnswerResult> firstTry = {}; // jawaban pertama tiap soal, untuk ringkasan
+  final Stopwatch watch = Stopwatch();
+  late int hearts = AppState.user.value?.hearts ?? 5;
 
-  Question get q => widget.questions[index];
+  Question get q => queue[index];
 
-  void _check() {
-    if (!answer.correct && !widget.practice) hearts--;
-    results.add(AnswerResult(q, answer.correct, answer.text));
-    setState(() => phase = _Phase.feedback);
+  @override
+  void initState() {
+    super.initState();
+    _start();
+  }
+
+  Future<void> _start() async {
+    if (phase != _Phase.loading || error != null) {
+      setState(() {
+        phase = _Phase.loading;
+        error = null;
+      });
+    }
+    try {
+      final api = ApiClient.instance;
+      final s = widget.practice ? await api.startPractice() : await api.startLesson(widget.lesson!.id);
+      if (!mounted) return;
+      setState(() {
+        session = s;
+        queue
+          ..clear()
+          ..addAll(s.questions);
+        index = 0;
+        phase = _Phase.answering;
+      });
+      watch.start();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      if (e.code == 'no_hearts') {
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const NoHeartsScreen()));
+        return;
+      }
+      setState(() => error = e);
+    }
+  }
+
+  Future<void> _check() async {
+    final s = session;
+    if (s == null || !answer.ready) return;
+    setState(() => phase = _Phase.checking);
+    try {
+      final result = await ApiClient.instance.answer(
+        s.attemptId,
+        q.id,
+        choice: answer.choice,
+        line: answer.line,
+        order: answer.order,
+      );
+      if (!mounted) return;
+      firstTry.putIfAbsent(q.id, () => AnswerResult(q, result.correct, answer.text));
+      if (result.retryLater) queue.add(q); // muncul lagi di akhir sesi
+      setState(() {
+        check = result;
+        hearts = result.hearts;
+        phase = _Phase.feedback;
+      });
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      if (e.code == 'no_hearts') return _endWithNoHearts();
+      setState(() => phase = _Phase.answering);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    }
   }
 
   void _next() {
-    if (!widget.practice && hearts == 0) {
-      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const NoHeartsScreen()));
+    if (!widget.practice && hearts <= 0) {
+      _endWithNoHearts();
       return;
     }
-    if (index + 1 < widget.questions.length) {
+    if (index + 1 < queue.length) {
       setState(() {
         index++;
         answer = QAnswer.empty;
+        check = null;
         phase = _Phase.answering;
       });
       return;
     }
+    _finish();
+  }
+
+  /// Nyawa habis di tengah lesson (FR-U-31): simpan XP yang sudah didapat, lalu tampilkan layar Nyawa Habis.
+  Future<void> _endWithNoHearts() async {
+    final s = session;
+    if (s != null) {
+      try {
+        AppState.afterQuiz((await ApiClient.instance.finish(s.attemptId)).user);
+      } on ApiException catch (_) {
+        // tetap lanjut ke layar Nyawa Habis
+      }
+    }
+    if (!mounted) return;
+    Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const NoHeartsScreen()));
+  }
+
+  Future<void> _finish() async {
+    final s = session;
+    if (s == null) return;
+    setState(() => phase = _Phase.finishing);
     watch.stop();
-    final correct = results.where((r) => r.correct).length;
-    final gained = correct * (widget.practice ? xpPerPractice : xpPerCorrect);
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
-        builder: (_) => SummaryScreen(
-          lesson: widget.lesson,
-          results: List.of(results),
-          xpGained: gained,
-          duration: watch.elapsed,
-          practice: widget.practice,
+    try {
+      final result = await ApiClient.instance.finish(s.attemptId);
+      AppState.afterQuiz(result.user);
+      if (!mounted) return;
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (_) => SummaryScreen(
+            lesson: widget.lesson,
+            result: result,
+            wrong: [for (final r in firstTry.values) if (!r.correct) r],
+            duration: watch.elapsed,
+          ),
         ),
-      ),
-    );
+      );
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => phase = _Phase.feedback);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal menyimpan hasil: ${e.message}')));
+    }
   }
 
   Future<void> _confirmExit() async {
+    if (session == null) {
+      Navigator.of(context).pop();
+      return;
+    }
     final leave = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Keluar dari lesson?'),
-        content: const Text('Jawaban di sesi ini tidak disimpan. Nyawa yang sudah berkurang tidak kembali.'),
+        content: const Text('Progres sesi ini tidak disimpan. Nyawa yang sudah berkurang tidak kembali.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Lanjut belajar')),
           TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Keluar')),
@@ -90,103 +184,128 @@ class _QuizScreenState extends State<QuizScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final total = widget.questions.length;
-    final done = index + (phase == _Phase.feedback ? 1 : 0);
-
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _confirmExit();
       },
-      child: Scaffold(
-        body: SafeArea(
-          child: Column(
+      child: Scaffold(body: SafeArea(child: _body())),
+    );
+  }
+
+  Widget _body() {
+    final err = error;
+    if (err != null) {
+      return Column(
+        children: [
+          _topBar(0),
+          Expanded(
+            child: err.isOffline ? OfflineView(onRetry: _start) : ErrorView(message: err.message, onRetry: _start),
+          ),
+        ],
+      );
+    }
+    if (phase == _Phase.loading || queue.isEmpty) {
+      return Column(children: [_topBar(0), const Expanded(child: YoLoader(message: 'Menyiapkan soal...'))]);
+    }
+
+    final total = queue.length;
+    final showFeedback = phase == _Phase.feedback || phase == _Phase.finishing;
+    final done = index + (showFeedback ? 1 : 0);
+    final c = check;
+
+    return Column(
+      children: [
+        _topBar(done / total),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
             children: [
-              SizedBox(
-                height: 56,
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 4, right: 16),
-                  child: Row(
-                    children: [
-                      IconButton(tooltip: 'Keluar dari lesson', icon: const Icon(Icons.close), onPressed: _confirmExit),
-                      Expanded(child: ProgressTrack(done / total)),
-                      const SizedBox(width: 12),
-                      if (widget.practice)
-                        const Pill('Latihan', bg: AppColors.soft, fg: AppColors.ink)
-                      else
-                        Semantics(
-                          label: 'Nyawa $hearts',
-                          child: Row(
-                            children: [
-                              const Icon(Icons.favorite, color: AppColors.neg, size: 18),
-                              const SizedBox(width: 4),
-                              Text('$hearts', style: const TextStyle(fontWeight: FontWeight.w600)),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-                  children: [
-                    Text('Soal ${index + 1} dari $total · ${q.kindLabel}', style: AppText.small),
-                    const SizedBox(height: 4),
-                    Text(q.prompt, style: AppText.h1),
-                    const SizedBox(height: 16),
-                    buildQuestionView(
-                      key: ValueKey('${q.id}-$index'),
-                      question: q,
-                      locked: phase == _Phase.feedback,
-                      onChanged: (a) => setState(() => answer = a),
-                    ),
-                  ],
-                ),
-              ),
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
-                child: phase == _Phase.answering
-                    ? Padding(
-                  key: const ValueKey('check'),
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-                  child: AppButton('Periksa', onPressed: answer.ready ? _check : null),
-                )
-                    : _FeedbackPanel(
-                  key: const ValueKey('feedback'),
-                  correct: answer.correct,
-                  note: answer.correct ? q.correctNote : q.wrongNote(answer.choice),
-                  heartsLeft: widget.practice ? null : hearts,
-                  xp: widget.practice ? xpPerPractice : xpPerCorrect,
-                  onNext: _next,
-                ),
+              Text('Soal ${index + 1} dari $total · ${q.kindLabel}', style: AppText.small),
+              const SizedBox(height: 4),
+              Text(q.prompt, style: AppText.h1),
+              const SizedBox(height: 16),
+              buildQuestionView(
+                key: ValueKey('${q.id}-$index'),
+                question: q,
+                locked: phase != _Phase.answering,
+                solution: c?.solution,
+                onChanged: (a) => setState(() => answer = a),
               ),
             ],
           ),
         ),
-      ),
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 200),
+          transitionBuilder: (child, anim) => SlideTransition(
+            position: Tween(begin: const Offset(0, 0.3), end: Offset.zero).animate(anim),
+            child: FadeTransition(opacity: anim, child: child),
+          ),
+          child: (showFeedback && c != null)
+              ? _FeedbackPanel(
+                  key: ValueKey('feedback-$index'),
+                  check: c,
+                  heartsLeft: widget.practice ? null : hearts,
+                  busy: phase == _Phase.finishing,
+                  onNext: _next,
+                )
+              : Padding(
+                  key: const ValueKey('check'),
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                  child: AppButton(
+                    phase == _Phase.checking ? 'Memeriksa...' : 'Periksa',
+                    onPressed: (answer.ready && phase == _Phase.answering) ? _check : null,
+                  ),
+                ),
+        ),
+      ],
     );
   }
+
+  Widget _topBar(double progress) => SizedBox(
+        height: 56,
+        child: Padding(
+          padding: const EdgeInsets.only(left: 4, right: 16),
+          child: Row(
+            children: [
+              IconButton(tooltip: 'Keluar dari lesson', icon: const Icon(Icons.close), onPressed: _confirmExit),
+              Expanded(child: ProgressTrack(progress)),
+              const SizedBox(width: 12),
+              if (widget.practice)
+                const Pill('Latihan', bg: AppColors.soft, fg: AppColors.ink)
+              else
+                Semantics(
+                  label: 'Nyawa $hearts',
+                  child: Row(
+                    children: [
+                      const Icon(Icons.favorite, color: AppColors.neg, size: 18),
+                      const SizedBox(width: 4),
+                      Text('$hearts', style: const TextStyle(fontWeight: FontWeight.w600)),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
 }
 
 class _FeedbackPanel extends StatelessWidget {
-  final bool correct;
-  final String note;
+  final AnswerCheck check;
   final int? heartsLeft; // null saat latihan
-  final int xp;
+  final bool busy;
   final VoidCallback onNext;
   const _FeedbackPanel({
     super.key,
-    required this.correct,
-    required this.note,
+    required this.check,
     required this.heartsLeft,
-    required this.xp,
+    required this.busy,
     required this.onNext,
   });
 
   @override
   Widget build(BuildContext context) {
+    final correct = check.correct;
     final ink = correct ? AppColors.posInk : AppColors.negInk;
     return Container(
       width: double.infinity,
@@ -206,19 +325,20 @@ class _FeedbackPanel extends StatelessWidget {
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: ink),
               ),
               const Spacer(),
-              if (correct)
-                Pill('+$xp XP', bg: Colors.white, fg: ink)
-              else if (heartsLeft != null)
-                Pill('Nyawa −1 · sisa $heartsLeft', bg: Colors.white, fg: ink),
+              if (!correct && heartsLeft != null) Pill('Nyawa −1 · sisa $heartsLeft', bg: Colors.white, fg: ink),
             ],
           ),
           const SizedBox(height: 10),
-          Text(note, style: TextStyle(color: ink, height: 1.5, fontSize: 15)),
+          Text(check.note, style: TextStyle(color: ink, height: 1.5, fontSize: 15)),
+          if (check.retryLater) ...[
+            const SizedBox(height: 6),
+            Text('Soal ini akan muncul lagi di akhir sesi.', style: TextStyle(color: ink, fontSize: 13)),
+          ],
           const SizedBox(height: 12),
           AppButton(
-            heartsLeft == 0 ? 'Lihat nyawa' : 'Lanjut',
+            busy ? 'Menyimpan...' : (heartsLeft == 0 ? 'Lihat nyawa' : 'Lanjut'),
             kind: correct ? BtnKind.primary : BtnKind.danger,
-            onPressed: onNext,
+            onPressed: busy ? null : onNext,
           ),
         ],
       ),

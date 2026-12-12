@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../../data/sample_data.dart';
+import '../../models/api_models.dart';
+import '../../services/api_client.dart';
+import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
 import '../onboarding/target_screen.dart' show dailyGoals;
 import '../onboarding/welcome_screen.dart';
 
-/// 14 Profil dan prestasi. StatefulWidget karena pilihan target harian bisa diganti.
+/// 14 Profil: statistik (FR-U-62), heatmap keaktifan (FR-U-60), target harian, keluar.
+/// Lencana (FR-U-61) menyusul di v1.1.
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
@@ -15,7 +18,22 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  int goal = 1; // Biasa
+  bool savingGoal = false;
+
+  static const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  static const _heatColors = [AppColors.raised, AppColors.track, Color(0xFF8EC1CF), AppColors.accent, AppColors.ink];
+
+  Future<void> _setGoal(int i) async {
+    if (savingGoal) return;
+    setState(() => savingGoal = true);
+    try {
+      AppState.user.value = await ApiClient.instance.updateMe(dailyTarget: dailyGoals[i].xp);
+    } on ApiException catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    } finally {
+      if (mounted) setState(() => savingGoal = false);
+    }
+  }
 
   Future<void> _logout() async {
     final ok = await showDialog<bool>(
@@ -33,26 +51,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ],
       ),
     );
-    if (ok != true || !mounted) return;
+    if (ok != true) return;
+    try {
+      await ApiClient.instance.logout();
+    } on ApiException catch (_) {
+      // token tetap dihapus dari perangkat walaupun server tidak bisa dihubungi
+    }
+    AppState.user.value = null;
+    if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const WelcomeScreen()), (_) => false);
   }
 
-  static const _heatColors = [AppColors.raised, AppColors.track, Color(0xFF8EC1CF), AppColors.accent, AppColors.ink];
-
   @override
   Widget build(BuildContext context) {
-    const stats = [
-      ('Total XP', Sample.xp),
-      ('Streak / terbaik', '${Sample.streak} / ${Sample.bestStreak} hari'),
-      ('Lesson selesai', '${Sample.lessonsDone}'),
-      ('Akurasi', '${Sample.accuracy}%'),
-    ];
-    const badges = [
-      (title: 'Langkah pertama', desc: 'Selesaikan lesson pertama', now: 1, goal: 1),
-      (title: 'Tanpa cela', desc: 'Satu lesson tanpa salah', now: 1, goal: 1),
-      (title: 'Streak 7 hari', desc: 'Belajar 7 hari berturut-turut', now: Sample.streak, goal: 7),
-    ];
-
     return Column(
       children: [
         Padding(
@@ -69,159 +80,132 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
         Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          child: ValueListenableBuilder<UserStats?>(
+            valueListenable: AppState.user,
+            builder: (context, user, _) => user == null ? const SizedBox.shrink() : _content(user),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _content(UserStats user) {
+    final joined = user.joinedAt == null ? '' : ' · bergabung ${_months[user.joinedAt!.month - 1]} ${user.joinedAt!.year}';
+    final goalIndex = dailyGoals.indexWhere((g) => g.xp == user.dailyTarget);
+    final stats = [
+      ('Total XP', '${user.xp}'),
+      ('Streak / terbaik', '${user.streak} / ${user.bestStreak} hari'),
+      ('Lesson selesai', '${user.lessonsDone}'),
+      ('Akurasi', '${user.accuracy}%'),
+    ];
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+      children: [
+        Row(
+          children: [
+            CircleAvatar(
+              radius: 28,
+              backgroundColor: AppColors.accent,
+              child: Text(
+                user.name.isEmpty ? '?' : user.name[0].toUpperCase(),
+                style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w600),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(user.name, style: AppText.h1),
+                  Text('${user.division}$joined', style: AppText.small),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        CardBox(
+          padding: EdgeInsets.zero,
+          child: GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            childAspectRatio: 2.4,
+            children: [
+              for (var i = 0; i < stats.length; i++)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      left: i.isOdd ? const BorderSide(color: AppColors.rule) : BorderSide.none,
+                      top: i > 1 ? const BorderSide(color: AppColors.rule) : BorderSide.none,
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(stats[i].$1, style: AppText.small),
+                      Text(stats[i].$2, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500)),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        CardBox(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  CircleAvatar(
-                    radius: 28,
-                    backgroundColor: AppColors.accent,
-                    child: Text(
-                      Sample.name[0],
-                      style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(Sample.name, style: AppText.h1),
-                        Text('${Sample.division} · ${Sample.joined}', style: AppText.small),
-                      ],
-                    ),
-                  ),
+                  const Text('Target harian', style: AppText.h2),
+                  const Spacer(),
+                  Text(savingGoal ? 'Menyimpan...' : '${user.dailyTarget} XP per hari', style: AppText.small),
                 ],
               ),
-              const SizedBox(height: 16),
-              CardBox(
-                padding: EdgeInsets.zero,
-                child: GridView.count(
-                  crossAxisCount: 2,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  childAspectRatio: 2.4,
-                  children: [
-                    for (var i = 0; i < stats.length; i++)
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                        decoration: BoxDecoration(
-                          border: Border(
-                            left: i.isOdd ? const BorderSide(color: AppColors.rule) : BorderSide.none,
-                            top: i > 1 ? const BorderSide(color: AppColors.rule) : BorderSide.none,
-                          ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(stats[i].$1, style: AppText.small),
-                            Text(stats[i].$2, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500)),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
+              const SizedBox(height: 10),
+              SegmentedChoice(
+                options: [for (final d in dailyGoals) d.label],
+                selected: goalIndex < 0 ? 1 : goalIndex,
+                onChanged: _setGoal,
               ),
-              const SizedBox(height: 14),
-              CardBox(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Text('Target harian', style: AppText.h2),
-                        const Spacer(),
-                        Text('${dailyGoals[goal].xp} XP per hari', style: AppText.small),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    SegmentedChoice(
-                      options: [for (final d in dailyGoals) d.label],
-                      selected: goal,
-                      onChanged: (i) => setState(() => goal = i),
-                    ),
-                  ],
-                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        CardBox(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Row(
+                children: [
+                  Text('Keaktifan harian', style: AppText.h2),
+                  Spacer(),
+                  Text('14 hari terakhir', style: AppText.small),
+                ],
               ),
-              const SizedBox(height: 14),
-              CardBox(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Row(
-                      children: [
-                        Text('Keaktifan harian', style: AppText.h2),
-                        Spacer(),
-                        Text('14 hari terakhir', style: AppText.small),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        for (var i = 0; i < Sample.activity.length; i++)
-                          Expanded(
-                            child: Padding(
-                              padding: EdgeInsets.only(right: i == Sample.activity.length - 1 ? 0 : 4),
-                              child: AspectRatio(
-                                aspectRatio: 1,
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    color: _heatColors[Sample.activity[i]],
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                ),
-                              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  for (var i = 0; i < user.activity.length; i++)
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.only(right: i == user.activity.length - 1 ? 0 : 4),
+                        child: AspectRatio(
+                          aspectRatio: 1,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: _heatColors[user.activity[i].clamp(0, 4)],
+                              borderRadius: BorderRadius.circular(4),
                             ),
                           ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
-              const Text('Lencana', style: AppText.h2),
-              const SizedBox(height: 8),
-              CardBox(
-                padding: EdgeInsets.zero,
-                child: Column(
-                  children: [
-                    for (var i = 0; i < badges.length; i++)
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                        decoration: BoxDecoration(
-                          border: i == 0 ? null : const Border(top: BorderSide(color: AppColors.rule)),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(badges[i].title, style: const TextStyle(fontWeight: FontWeight.w600)),
-                                      Text(badges[i].desc, style: AppText.small),
-                                    ],
-                                  ),
-                                ),
-                                if (badges[i].now >= badges[i].goal)
-                                  const Pill('Diraih', bg: AppColors.posSoft, fg: AppColors.posInk)
-                                else
-                                  Text('${badges[i].now} dari ${badges[i].goal}', style: AppText.small),
-                              ],
-                            ),
-                            if (badges[i].now < badges[i].goal) ...[
-                              const SizedBox(height: 8),
-                              ProgressTrack(badges[i].now / badges[i].goal),
-                            ],
-                          ],
                         ),
                       ),
-                  ],
-                ),
+                    ),
+                ],
               ),
             ],
           ),

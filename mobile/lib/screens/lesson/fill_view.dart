@@ -10,8 +10,9 @@ import 'question_views.dart';
 class FillView extends StatefulWidget {
   final FillQuestion q;
   final bool locked;
+  final Solution? solution;
   final ValueChanged<QAnswer> onChanged;
-  const FillView({super.key, required this.q, required this.locked, required this.onChanged});
+  const FillView({super.key, required this.q, required this.locked, required this.solution, required this.onChanged});
 
   @override
   State<FillView> createState() => _FillViewState();
@@ -22,6 +23,8 @@ class _FillViewState extends State<FillView> with ChoiceLogic<FillView> {
   ChoiceQuestion get cq => widget.q;
   @override
   bool get locked => widget.locked;
+  @override
+  Solution? get solution => widget.solution;
   @override
   ValueChanged<QAnswer> get onChanged => widget.onChanged;
 

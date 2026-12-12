@@ -5,10 +5,11 @@ import '../../widgets/common.dart';
 import 'register_screen.dart';
 
 /// Target harian yang bisa dipilih. Dipakai juga di Profil.
+/// Target harian dalam XP (FR-U-02). Satu lesson sempurna memberi sekitar 55 XP.
 const dailyGoals = [
-  (label: 'Santai', lessons: 1, xp: 10),
-  (label: 'Biasa', lessons: 2, xp: 20),
-  (label: 'Serius', lessons: 5, xp: 50),
+  (label: 'Santai', xp: 10),
+  (label: 'Biasa', xp: 20),
+  (label: 'Serius', xp: 50),
 ];
 
 /// 02 Target Harian. Pilihan berubah saat diketuk, jadi StatefulWidget.
@@ -48,7 +49,7 @@ class _TargetScreenState extends State<TargetScreen> {
                         children: [
                           Text(dailyGoals[i].label),
                           Text(
-                            '${dailyGoals[i].lessons} lesson · ${dailyGoals[i].xp} XP per hari',
+                            '${dailyGoals[i].xp} XP per hari',
                             style: const TextStyle(fontSize: 13, color: AppColors.muted, fontWeight: FontWeight.w400),
                           ),
                         ],

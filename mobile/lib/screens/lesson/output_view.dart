@@ -8,8 +8,9 @@ import 'question_views.dart';
 class OutputView extends StatefulWidget {
   final OutputQuestion q;
   final bool locked;
+  final Solution? solution;
   final ValueChanged<QAnswer> onChanged;
-  const OutputView({super.key, required this.q, required this.locked, required this.onChanged});
+  const OutputView({super.key, required this.q, required this.locked, required this.solution, required this.onChanged});
 
   @override
   State<OutputView> createState() => _OutputViewState();
@@ -20,6 +21,8 @@ class _OutputViewState extends State<OutputView> with ChoiceLogic<OutputView> {
   ChoiceQuestion get cq => widget.q;
   @override
   bool get locked => widget.locked;
+  @override
+  Solution? get solution => widget.solution;
   @override
   ValueChanged<QAnswer> get onChanged => widget.onChanged;
 

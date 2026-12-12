@@ -1,0 +1,219 @@
+// Model untuk data dari API Laravel YoPython.
+import 'models.dart';
+
+/// Statistik pemain dari GET /api/me (dipakai Home, Profil, Nyawa Habis).
+class UserStats {
+  final int id;
+  final String name;
+  final String email;
+  final DateTime? joinedAt;
+  final String division;
+  final int xp;
+  final int hearts;
+  final int maxHearts;
+  final Duration? nextHeartIn; // null kalau nyawa penuh
+  final int streak;
+  final int bestStreak;
+  final int dailyTarget; // XP per hari: 10, 20, atau 50
+  final int dailyXp; // XP yang sudah didapat hari ini
+  final int lessonsToday;
+  final int lessonsDone;
+  final int accuracy; // persen
+  final int wrongToPractice;
+  final List<int> activity; // 14 hari terakhir, 0-4
+
+  const UserStats({
+    required this.id,
+    required this.name,
+    required this.email,
+    required this.joinedAt,
+    required this.division,
+    required this.xp,
+    required this.hearts,
+    required this.maxHearts,
+    required this.nextHeartIn,
+    required this.streak,
+    required this.bestStreak,
+    required this.dailyTarget,
+    required this.dailyXp,
+    required this.lessonsToday,
+    required this.lessonsDone,
+    required this.accuracy,
+    required this.wrongToPractice,
+    required this.activity,
+  });
+
+  factory UserStats.fromJson(Map<String, dynamic> j) => UserStats(
+        id: j['id'] as int,
+        name: j['name'] as String,
+        email: j['email'] as String,
+        joinedAt: j['joined_at'] == null ? null : DateTime.tryParse(j['joined_at'] as String),
+        division: j['division'] as String? ?? '',
+        xp: j['xp'] as int,
+        hearts: j['hearts'] as int,
+        maxHearts: j['max_hearts'] as int,
+        nextHeartIn: j['next_heart_in'] == null ? null : Duration(seconds: j['next_heart_in'] as int),
+        streak: j['streak'] as int,
+        bestStreak: j['best_streak'] as int,
+        dailyTarget: j['daily_target'] as int,
+        dailyXp: j['daily_xp'] as int? ?? 0,
+        lessonsToday: j['lessons_today'] as int? ?? 0,
+        lessonsDone: j['lessons_done'] as int,
+        accuracy: j['accuracy'] as int,
+        wrongToPractice: j['wrong_to_practice'] as int? ?? 0,
+        activity: [for (final a in (j['activity'] as List? ?? const [])) a as int],
+      );
+}
+
+// ------------------------------------------------------------ Kurikulum & kuis
+
+List<String> _strings(dynamic list) => [for (final s in (list as List? ?? const [])) s.toString()];
+
+/// Hasil GET /api/curriculum.
+class CurriculumData {
+  final List<Unit> units;
+  final String? currentLessonId;
+  const CurriculumData({required this.units, required this.currentLessonId});
+
+  List<Lesson> get allLessons => [for (final u in units) ...u.lessons];
+
+  factory CurriculumData.fromJson(Map<String, dynamic> j) => CurriculumData(
+        currentLessonId: j['current_lesson'] as String?,
+        units: [
+          for (final u in j['units'] as List)
+            Unit(
+              number: (u as Map<String, dynamic>)['number'] as int,
+              title: u['title'] as String,
+              lessons: [for (final l in u['lessons'] as List) lessonFromJson(l as Map<String, dynamic>)],
+            ),
+        ],
+      );
+}
+
+Lesson lessonFromJson(Map<String, dynamic> j) {
+  final intro = j['intro'] as Map<String, dynamic>;
+  return Lesson(
+    id: j['id'] as String,
+    unitNumber: j['unit_number'] as int,
+    number: j['number'] as int,
+    title: j['title'] as String,
+    status: LessonStatus.values.byName(j['status'] as String),
+    bestCorrect: j['best_correct'] as int?,
+    intro: LessonIntro(
+      heading: intro['heading'] as String,
+      body: intro['body'] as String,
+      code: _strings(intro['code']),
+      output: intro['output'] as String? ?? '',
+    ),
+    questions: [for (final q in j['questions'] as List) questionFromJson(q as Map<String, dynamic>)],
+  );
+}
+
+Question questionFromJson(Map<String, dynamic> j) {
+  final id = j['id'] as String;
+  final prompt = j['prompt'] as String;
+  switch (j['type']) {
+    case 'parsons':
+      return ParsonsQuestion(
+        id: id,
+        prompt: prompt,
+        fixedTop: _strings(j['fixed_top']),
+        bank: _strings(j['bank']),
+        answerLength: j['answer_length'] as int,
+      );
+    case 'fill':
+      return FillQuestion(id: id, prompt: prompt, code: _strings(j['code']), choices: _strings(j['choices']));
+    case 'spot_bug':
+      return SpotBugQuestion(id: id, prompt: prompt, code: _strings(j['code']), choices: _strings(j['choices']));
+    default:
+      return OutputQuestion(id: id, prompt: prompt, code: _strings(j['code']), choices: _strings(j['choices']));
+  }
+}
+
+/// Sesi kuis dari POST /lessons/{id}/start atau /practice/start.
+class QuizSession {
+  final int attemptId;
+  final bool practice;
+  final List<Question> questions;
+  const QuizSession({required this.attemptId, required this.practice, required this.questions});
+
+  factory QuizSession.fromJson(Map<String, dynamic> j) => QuizSession(
+        attemptId: j['attempt_id'] as int,
+        practice: j['mode'] == 'practice',
+        questions: [for (final q in j['questions'] as List) questionFromJson(q as Map<String, dynamic>)],
+      );
+}
+
+AnswerCheck answerCheckFromJson(Map<String, dynamic> j) {
+  final s = j['solution'] as Map<String, dynamic>? ?? const {};
+  return AnswerCheck(
+    correct: j['correct'] as bool,
+    note: j['note'] as String? ?? '',
+    solution: Solution(
+      choice: s['choice'] as int?,
+      line: s['line'] as int?,
+      order: s['order'] == null ? null : [for (final o in s['order'] as List) o as int],
+    ),
+    hearts: j['hearts'] as int,
+    nextHeartIn: j['next_heart_in'] == null ? null : Duration(seconds: j['next_heart_in'] as int),
+    retryLater: j['retry_later'] as bool? ?? false,
+  );
+}
+
+/// Hasil POST /attempts/{id}/finish.
+class FinishResult {
+  final int xpEarned;
+  final int correct; // benar di percobaan pertama
+  final int retriedCorrect; // benar setelah diulang
+  final int total;
+  final bool completed;
+  final bool perfect;
+  final UserStats user;
+  const FinishResult({
+    required this.xpEarned,
+    required this.correct,
+    required this.retriedCorrect,
+    required this.total,
+    required this.completed,
+    required this.perfect,
+    required this.user,
+  });
+
+  factory FinishResult.fromJson(Map<String, dynamic> j) => FinishResult(
+        xpEarned: j['xp_earned'] as int,
+        correct: j['correct'] as int,
+        retriedCorrect: j['retried_correct'] as int? ?? 0,
+        total: j['total'] as int,
+        completed: j['completed'] as bool,
+        perfect: j['perfect'] as bool,
+        user: UserStats.fromJson(j['user'] as Map<String, dynamic>),
+      );
+}
+
+class LeaderboardEntry {
+  final int rank;
+  final String name;
+  final int xp;
+  final bool isMe;
+  const LeaderboardEntry({required this.rank, required this.name, required this.xp, required this.isMe});
+
+  factory LeaderboardEntry.fromJson(Map<String, dynamic> j) => LeaderboardEntry(
+        rank: j['rank'] as int,
+        name: j['name'] as String,
+        xp: j['xp'] as int,
+        isMe: j['is_me'] as bool,
+      );
+}
+
+class Leaderboard {
+  final List<LeaderboardEntry> entries;
+  final LeaderboardEntry? me;
+  final int promoteZone;
+  const Leaderboard({required this.entries, required this.me, required this.promoteZone});
+
+  factory Leaderboard.fromJson(Map<String, dynamic> j) => Leaderboard(
+        entries: [for (final e in j['entries'] as List) LeaderboardEntry.fromJson(e as Map<String, dynamic>)],
+        me: j['me'] == null ? null : LeaderboardEntry.fromJson(j['me'] as Map<String, dynamic>),
+        promoteZone: j['promote_zone'] as int,
+      );
+}

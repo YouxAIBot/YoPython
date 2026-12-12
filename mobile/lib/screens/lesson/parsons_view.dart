@@ -9,8 +9,9 @@ import 'question_views.dart';
 class ParsonsView extends StatefulWidget {
   final ParsonsQuestion q;
   final bool locked; // true setelah Periksa: tidak bisa diubah, warna hasil tampil
+  final Solution? solution;
   final ValueChanged<QAnswer> onChanged;
-  const ParsonsView({super.key, required this.q, required this.locked, required this.onChanged});
+  const ParsonsView({super.key, required this.q, required this.locked, required this.solution, required this.onChanged});
 
   @override
   State<ParsonsView> createState() => _ParsonsViewState();
@@ -23,15 +24,15 @@ class _ParsonsViewState extends State<ParsonsView> {
     final q = widget.q;
     widget.onChanged(
       QAnswer(
-        ready: placed.length == q.answer.length,
-        correct: q.isCorrect(placed),
+        ready: placed.length == q.answerLength,
+        order: List.of(placed),
         text: placed.map((i) => q.bank[i]).join(' → '),
       ),
     );
   }
 
   void _place(int i) {
-    if (widget.locked || placed.contains(i) || placed.length >= widget.q.answer.length) return;
+    if (widget.locked || placed.contains(i) || placed.length >= widget.q.answerLength) return;
     setState(() => placed.add(i));
     _emit();
   }
@@ -42,11 +43,20 @@ class _ParsonsViewState extends State<ParsonsView> {
     _emit();
   }
 
+  bool get _isRight {
+    final order = widget.solution?.order;
+    if (order == null || order.length != placed.length) return false;
+    for (var i = 0; i < order.length; i++) {
+      if (order[i] != placed[i]) return false;
+    }
+    return true;
+  }
+
   @override
   Widget build(BuildContext context) {
     final q = widget.q;
-    final ok = widget.locked && q.isCorrect(placed);
-    final OptState placedState = !widget.locked ? OptState.selected : (ok ? OptState.correct : OptState.wrong);
+    final OptState placedState = !widget.locked ? OptState.selected : (_isRight ? OptState.correct : OptState.wrong);
+    final order = widget.solution?.order;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -59,16 +69,25 @@ class _ParsonsViewState extends State<ParsonsView> {
                 _CodeLine(line, state: OptState.dim, fill: AppColors.raised),
                 const SizedBox(height: 8),
               ],
-              for (var s = 0; s < q.answer.length; s++) ...[
+              for (var s = 0; s < q.answerLength; s++) ...[
                 if (s < placed.length)
                   _CodeLine(q.bank[placed[s]], state: placedState, onTap: () => _remove(s))
                 else
                   const _Slot(),
-                if (s < q.answer.length - 1) const SizedBox(height: 8),
+                if (s < q.answerLength - 1) const SizedBox(height: 8),
               ],
             ],
           ),
         ),
+        if (widget.locked && !_isRight && order != null) ...[
+          const SizedBox(height: 12),
+          const Text('Urutan yang benar:', style: AppText.small),
+          const SizedBox(height: 6),
+          for (final i in order) ...[
+            _CodeLine(q.bank[i], state: OptState.correct),
+            const SizedBox(height: 6),
+          ],
+        ],
         const SizedBox(height: 12),
         const Text('Ketuk baris untuk memindahkannya ke atas. Ketuk lagi untuk mengeluarkannya.', style: AppText.small),
         const SizedBox(height: 12),
@@ -114,11 +133,11 @@ class _Slot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 48,
-    decoration: BoxDecoration(
-      color: dotted ? AppColors.ground : null,
-      border: Border.all(color: AppColors.control, width: 1.5),
-      borderRadius: BorderRadius.circular(AppTheme.radius),
-    ),
-  );
+        height: 48,
+        decoration: BoxDecoration(
+          color: dotted ? AppColors.ground : null,
+          border: Border.all(color: AppColors.control, width: 1.5),
+          borderRadius: BorderRadius.circular(AppTheme.radius),
+        ),
+      );
 }

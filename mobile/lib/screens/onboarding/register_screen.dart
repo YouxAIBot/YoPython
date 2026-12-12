@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../services/api_client.dart';
+import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
 import 'target_screen.dart';
@@ -7,8 +9,8 @@ import '../home/main_shell.dart';
 
 /// 03 Registrasi: pilihan Daftar | Masuk dan form. StatefulWidget karena ada input.
 ///
-/// Versi tampilan: form hanya divalidasi, lalu pindah ke Home.
-/// Saat API Laravel siap, isi [_submit] dengan POST /api/register atau /api/login.
+/// Form divalidasi di aplikasi, lalu dikirim ke POST /api/auth/register atau /api/auth/login.
+/// Pesan error dari server (email sudah dipakai, password salah, terlalu banyak percobaan) tampil di bawah form.
 class RegisterScreen extends StatefulWidget {
   final int dailyGoalXp;
   final bool startWithLogin;
@@ -25,6 +27,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _pass = TextEditingController();
   late int mode = widget.startWithLogin ? 1 : 0; // 0 = Daftar, 1 = Masuk
   bool hidePass = true;
+  bool loading = false;
+  String? serverError;
 
   bool get isRegister => mode == 0;
 
@@ -36,14 +40,35 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  void _submit() {
-    if (!_form.currentState!.validate()) return;
-    Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const MainShell()), (_) => false);
+  Future<void> _submit() async {
+    if (loading || !_form.currentState!.validate()) return;
+    setState(() {
+      loading = true;
+      serverError = null;
+    });
+    try {
+      final api = ApiClient.instance;
+      AppState.user.value = isRegister
+          ? await api.register(
+              name: _name.text.trim(),
+              email: _email.text.trim(),
+              password: _pass.text,
+              dailyTarget: widget.dailyGoalXp,
+            )
+          : await api.login(email: _email.text.trim(), password: _pass.text);
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const MainShell()), (_) => false);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => serverError = e.isOffline ? 'Tidak bisa terhubung ke server. Cek internetmu.' : e.message);
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
   }
 
   void _forgot() {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Fitur atur ulang kata sandi aktif setelah aplikasi terhubung ke server.')),
+      const SnackBar(content: Text('Fitur atur ulang kata sandi menyusul di sprint berikutnya.')),
     );
   }
 
@@ -148,12 +173,27 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           child: const Text('Lupa kata sandi?', style: TextStyle(fontWeight: FontWeight.w600)),
                         ),
                       ),
+                    if (serverError != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 16),
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppColors.negSoft,
+                            borderRadius: BorderRadius.circular(AppTheme.radius),
+                          ),
+                          child: Text(serverError!, style: const TextStyle(color: AppColors.negInk)),
+                        ),
+                      ),
                   ],
                 ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-                child: AppButton(isRegister ? 'Daftar' : 'Masuk', onPressed: _submit),
+                child: AppButton(
+                  loading ? 'Memproses...' : (isRegister ? 'Daftar' : 'Masuk'),
+                  onPressed: loading ? null : _submit,
+                ),
               ),
             ],
           ),
