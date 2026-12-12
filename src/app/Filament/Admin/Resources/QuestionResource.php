@@ -1,0 +1,123 @@
+<?php
+
+namespace App\Filament\Admin\Resources;
+
+use App\Filament\Admin\Resources\QuestionResource\Pages;
+use App\Models\Question;
+use Filament\Forms;
+use Filament\Forms\Form;
+use Filament\Forms\Get;
+use Filament\Resources\Resource;
+use Filament\Tables;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+
+class QuestionResource extends Resource
+{
+    protected static ?string $model = Question::class;
+
+    protected static ?string $navigationIcon = 'heroicon-o-question-mark-circle';
+
+    protected static ?string $navigationGroup = 'Materi';
+
+    protected static ?int $navigationSort = 3;
+
+    public static function form(Form $form): Form
+    {
+        $isChoice = fn (Get $get) => in_array($get('type'), Question::CHOICE_TYPES, true);
+        $isParsons = fn (Get $get) => $get('type') === 'parsons';
+
+        return $form->schema([
+            Forms\Components\Select::make('lesson_id')
+                ->label('Lesson')
+                ->relationship('lesson', 'title')
+                ->searchable()->preload()->required(),
+            Forms\Components\TextInput::make('slug')
+                ->required()->unique(ignoreRecord: true)
+                ->helperText('Contoh: u2l1q1'),
+            Forms\Components\Select::make('type')
+                ->label('Jenis soal')
+                ->options(Question::TYPES)->required()->live(),
+            Forms\Components\TextInput::make('sort')
+                ->label('Urutan')->numeric()->minValue(1)->default(1)->required(),
+            Forms\Components\TextInput::make('prompt')
+                ->label('Pertanyaan')->required()->columnSpanFull(),
+            Forms\Components\Textarea::make('correct_note')
+                ->label('Penjelasan saat benar')->required()->columnSpanFull(),
+
+            // Soal pilihan: fill, spot_bug, output
+            Forms\Components\Textarea::make('code')
+                ->label('Kode')->rows(5)->columnSpanFull()
+                ->helperText('Satu baris kode per baris. Soal isian: tulis ___ di bagian kosong.')
+                ->visible($isChoice)->required($isChoice),
+            Forms\Components\TagsInput::make('choices')
+                ->label('Pilihan jawaban')->reorderable()
+                ->helperText('Urutan penting: pilihan pertama = indeks 0.')
+                ->visible($isChoice)->required($isChoice),
+            Forms\Components\TextInput::make('correct_index')
+                ->label('Indeks jawaban benar')->numeric()->minValue(0)
+                ->visible($isChoice)->required($isChoice),
+            Forms\Components\TextInput::make('bug_line')
+                ->label('Baris bug (mulai 0)')->numeric()->minValue(0)
+                ->visible(fn (Get $get) => $get('type') === 'spot_bug')
+                ->required(fn (Get $get) => $get('type') === 'spot_bug'),
+            Forms\Components\KeyValue::make('wrong_notes')
+                ->label('Penjelasan per pilihan salah')
+                ->keyLabel('Indeks pilihan')->valueLabel('Penjelasan')
+                ->columnSpanFull()
+                ->visible($isChoice),
+
+            // Soal susun kode: parsons
+            Forms\Components\Textarea::make('fixed_top')
+                ->label('Baris tetap di atas')->rows(3)
+                ->helperText('Satu baris kode per baris.')
+                ->visible($isParsons),
+            Forms\Components\TagsInput::make('bank')
+                ->label('Bank baris (termasuk pengecoh)')->reorderable()
+                ->visible($isParsons)->required($isParsons),
+            Forms\Components\TagsInput::make('answer')
+                ->label('Urutan indeks benar')->reorderable()
+                ->helperText('Indeks dari bank, contoh: 1 lalu 0')
+                ->visible($isParsons)->required($isParsons),
+            Forms\Components\Textarea::make('wrong_note')
+                ->label('Penjelasan saat salah')->columnSpanFull()
+                ->visible($isParsons)->required($isParsons),
+        ])->columns(2);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+                Tables\Columns\TextColumn::make('slug')->searchable(),
+                Tables\Columns\TextColumn::make('lesson.title')->label('Lesson')->sortable(),
+                Tables\Columns\TextColumn::make('type')->label('Jenis')->badge()
+                    ->formatStateUsing(fn (string $state) => Question::TYPES[$state] ?? $state),
+                Tables\Columns\TextColumn::make('prompt')->label('Pertanyaan')->limit(40),
+                Tables\Columns\TextColumn::make('sort')->label('Urutan')->sortable(),
+            ])
+            ->defaultSort('slug')
+            ->filters([
+                SelectFilter::make('lesson')->relationship('lesson', 'title'),
+                SelectFilter::make('type')->label('Jenis')->options(Question::TYPES),
+            ])
+            ->actions([
+                Tables\Actions\EditAction::make(),
+                Tables\Actions\DeleteAction::make(),
+            ])
+            ->bulkActions([
+                Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\DeleteBulkAction::make(),
+                ]),
+            ]);
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => Pages\ListQuestions::route('/'),
+            'create' => Pages\CreateQuestion::route('/create'),
+            'edit' => Pages\EditQuestion::route('/{record}/edit'),
+        ];
+    }
+}

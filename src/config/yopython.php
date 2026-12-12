@@ -1,0 +1,19 @@
+<?php
+
+// Aturan permainan YoPython. Ubah angka di sini, bukan di .env
+// (.env di container boilerplate ditimpa setiap container dijalankan ulang).
+return [
+    'max_hearts' => 5,
+    'heart_refill_minutes' => 240,   // 1 nyawa kembali tiap 4 jam
+    'xp_per_correct' => 5,
+    'xp_perfect_bonus' => 5,         // bonus kalau semua soal lesson benar
+    'practice_size' => 10,           // maksimal soal di sesi "Ulangi soal yang salah"
+    'leaderboard_size' => 20,
+    'promote_zone' => 4,             // 4 teratas naik divisi
+    'divisions' => [                 // XP minimal => nama divisi
+        0 => 'Divisi Perunggu',
+        500 => 'Divisi Perak',
+        1500 => 'Divisi Emas',
+        3000 => 'Divisi Berlian',
+    ],
+];

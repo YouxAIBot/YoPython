@@ -1,0 +1,476 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\DailyActivity;
+use App\Models\Lesson;
+use App\Models\LessonProgress;
+use App\Models\Question;
+use App\Models\QuizAttempt;
+use App\Models\Unit;
+use App\Models\User;
+use App\Models\WrongAnswer;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Semua aturan permainan (nyawa, XP, streak, kunci lesson) ada di sini,
+ * supaya controller tetap tipis dan aturannya mudah dicari.
+ */
+class GameService
+{
+    // ---------------------------------------------------------------- Nyawa
+
+    /** Tambahkan nyawa yang sudah terisi ulang sejak terakhir berkurang. */
+    public function refillHearts(User $user): User
+    {
+        $max = config('yopython.max_hearts');
+        $minutes = config('yopython.heart_refill_minutes');
+
+        if ($user->hearts >= $max) {
+            if ($user->hearts_updated_at !== null) {
+                $user->hearts_updated_at = null;
+                $user->save();
+            }
+
+            return $user;
+        }
+
+        $since = $user->hearts_updated_at ?? now();
+        $gained = intdiv((int) $since->diffInMinutes(now()), $minutes);
+
+        if ($gained > 0) {
+            $user->hearts = min($max, $user->hearts + $gained);
+            $user->hearts_updated_at = $user->hearts >= $max ? null : $since->copy()->addMinutes($gained * $minutes);
+            $user->save();
+        } elseif ($user->hearts_updated_at === null) {
+            $user->hearts_updated_at = now();
+            $user->save();
+        }
+
+        return $user;
+    }
+
+    /** Detik sampai 1 nyawa kembali, atau null kalau nyawa penuh. */
+    public function secondsToNextHeart(User $user): ?int
+    {
+        if ($user->hearts >= config('yopython.max_hearts') || $user->hearts_updated_at === null) {
+            return null;
+        }
+
+        $next = $user->hearts_updated_at->copy()->addMinutes(config('yopython.heart_refill_minutes'));
+
+        return max(0, (int) now()->diffInSeconds($next, false));
+    }
+
+    private function loseHeart(User $user): void
+    {
+        if ($user->hearts >= config('yopython.max_hearts')) {
+            $user->hearts_updated_at = now();
+        }
+        $user->hearts = max(0, $user->hearts - 1);
+    }
+
+    // ------------------------------------------------------------ Kurikulum
+
+    /** Semua lesson berurutan (unit lalu nomor lesson). */
+    public function orderedLessons(): Collection
+    {
+        return Lesson::query()
+            ->join('units', 'units.id', '=', 'lessons.unit_id')
+            ->orderBy('units.number')->orderBy('lessons.number')
+            ->select('lessons.*')
+            ->withCount('questions')
+            ->get();
+    }
+
+    /**
+     * Status tiap lesson untuk user: done, current, atau locked.
+     * Lesson terbuka kalau semua lesson sebelumnya sudah selesai.
+     *
+     * @return array<int, string> lesson_id => status
+     */
+    public function lessonStatuses(User $user): array
+    {
+        $done = $user->lessonProgress()->whereNotNull('completed_at')->pluck('lesson_id')->all();
+        $statuses = [];
+        $currentFound = false;
+
+        foreach ($this->orderedLessons() as $lesson) {
+            if (in_array($lesson->id, $done, true)) {
+                $statuses[$lesson->id] = 'done';
+            } elseif (! $currentFound && $lesson->questions_count > 0) {
+                $statuses[$lesson->id] = 'current';
+                $currentFound = true;
+            } else {
+                $statuses[$lesson->id] = 'locked';
+            }
+        }
+
+        return $statuses;
+    }
+
+    public function curriculumFor(User $user): array
+    {
+        $statuses = $this->lessonStatuses($user);
+        $progress = $user->lessonProgress()->get()->keyBy('lesson_id');
+        $units = Unit::with('lessons.questions')->orderBy('number')->get();
+
+        return [
+            'current_lesson' => optional(Lesson::find(array_search('current', $statuses, true)))->slug,
+            'units' => $units->map(fn (Unit $unit) => [
+                'number' => $unit->number,
+                'title' => $unit->title,
+                'lessons' => $unit->lessons->map(fn (Lesson $l) => [
+                    'id' => $l->slug,
+                    'unit_number' => $unit->number,
+                    'number' => $l->number,
+                    'title' => $l->title,
+                    'status' => $statuses[$l->id] ?? 'locked',
+                    'best_correct' => $progress[$l->id]->best_correct ?? null,
+                    'intro' => [
+                        'heading' => $l->intro_heading,
+                        'body' => $l->intro_body,
+                        'code' => $this->lines($l->intro_code),
+                        'output' => $l->intro_output ?? '',
+                    ],
+                    'questions' => $l->questions->map(fn (Question $q) => $this->questionPayload($q))->values(),
+                ])->values(),
+            ])->values(),
+        ];
+    }
+
+    public function questionPayload(Question $q): array
+    {
+        $base = [
+            'id' => $q->slug,
+            'type' => $q->type,
+            'prompt' => $q->prompt,
+            'correct_note' => $q->correct_note,
+        ];
+
+        if ($q->type === 'parsons') {
+            return $base + [
+                'fixed_top' => $this->lines($q->fixed_top),
+                'bank' => array_values($q->bank ?? []),
+                'answer' => array_map('intval', $q->answer ?? []),
+                'wrong_note' => $q->wrong_note ?? '',
+            ];
+        }
+
+        return $base + [
+            'code' => $this->lines($q->code),
+            'choices' => array_values($q->choices ?? []),
+            'correct_index' => (int) $q->correct_index,
+            'wrong_notes' => (object) ($q->wrong_notes ?? []),
+            'bug_line' => $q->bug_line,
+        ];
+    }
+
+    private function lines(?string $text): array
+    {
+        if ($text === null || $text === '') {
+            return [];
+        }
+
+        return preg_split('/\r\n|\r|\n/', $text);
+    }
+
+    // ------------------------------------------------------------ Sesi kuis
+
+    public function startLesson(User $user, Lesson $lesson): QuizAttempt
+    {
+        $status = $this->lessonStatuses($user)[$lesson->id] ?? 'locked';
+        if ($status === 'locked') {
+            throw new GameException('lesson_locked', 'Selesaikan lesson sebelumnya dulu.', 403);
+        }
+
+        $questionIds = $lesson->questions()->pluck('id')->all();
+        if ($questionIds === []) {
+            throw new GameException('lesson_empty', 'Lesson ini belum punya soal.', 422);
+        }
+
+        $this->refillHearts($user);
+        if ($user->hearts <= 0) {
+            throw new GameException('no_hearts', 'Nyawa habis. Tunggu nyawa terisi atau latihan soal yang salah.', 409);
+        }
+
+        return QuizAttempt::create([
+            'user_id' => $user->id,
+            'lesson_id' => $lesson->id,
+            'mode' => 'lesson',
+            'question_ids' => $questionIds,
+        ]);
+    }
+
+    public function startPractice(User $user): QuizAttempt
+    {
+        $questionIds = $user->wrongAnswers()->latest()->limit(config('yopython.practice_size'))
+            ->pluck('question_id')->all();
+
+        if ($questionIds === []) {
+            throw new GameException('nothing_to_practice', 'Belum ada soal yang salah untuk diulang.', 422);
+        }
+
+        return QuizAttempt::create([
+            'user_id' => $user->id,
+            'mode' => 'practice',
+            'question_ids' => $questionIds,
+        ]);
+    }
+
+    /**
+     * Periksa jawaban di server. $given berisi ['choice' => int] untuk soal pilihan
+     * atau ['order' => int[]] untuk soal susun kode.
+     */
+    public function isCorrect(Question $q, array $given): bool
+    {
+        if ($q->type === 'parsons') {
+            $order = array_map('intval', (array) ($given['order'] ?? []));
+
+            return $order === array_map('intval', $q->answer ?? []);
+        }
+
+        return array_key_exists('choice', $given) && (int) $given['choice'] === (int) $q->correct_index;
+    }
+
+    public function answer(User $user, QuizAttempt $attempt, Question $question, array $given): array
+    {
+        return DB::transaction(function () use ($user, $attempt, $question, $given) {
+            $attempt = QuizAttempt::lockForUpdate()->findOrFail($attempt->id);
+            $user = User::lockForUpdate()->findOrFail($user->id);
+            $this->refillHearts($user);
+
+            if ($attempt->finished_at !== null) {
+                throw new GameException('attempt_finished', 'Sesi kuis ini sudah selesai.', 409);
+            }
+            if (! in_array($question->id, $attempt->question_ids, true)) {
+                throw new GameException('question_not_in_attempt', 'Soal ini bukan bagian dari sesi kuis.', 422);
+            }
+            if ($attempt->answers()->where('question_id', $question->id)->exists()) {
+                throw new GameException('already_answered', 'Soal ini sudah dijawab.', 409);
+            }
+            if ($attempt->mode === 'lesson' && $user->hearts <= 0) {
+                throw new GameException('no_hearts', 'Nyawa habis.', 409);
+            }
+
+            $correct = $this->isCorrect($question, $given);
+
+            $attempt->answers()->create([
+                'question_id' => $question->id,
+                'correct' => $correct,
+                'given' => $given,
+            ]);
+            $attempt->increment('answered');
+            if ($correct) {
+                $attempt->increment('correct');
+            }
+
+            $user->answers_total++;
+            if ($correct) {
+                $user->answers_correct++;
+                WrongAnswer::where('user_id', $user->id)->where('question_id', $question->id)->delete();
+            } else {
+                WrongAnswer::firstOrCreate(['user_id' => $user->id, 'question_id' => $question->id]);
+                if ($attempt->mode === 'lesson') {
+                    $this->loseHeart($user);
+                }
+            }
+            $user->save();
+
+            return [
+                'correct' => $correct,
+                'note' => $correct ? $question->correct_note : $this->wrongNote($question, $given),
+                'hearts' => $user->hearts,
+                'next_heart_in' => $this->secondsToNextHeart($user),
+            ];
+        });
+    }
+
+    private function wrongNote(Question $q, array $given): string
+    {
+        if ($q->type === 'parsons') {
+            return $q->wrong_note ?? '';
+        }
+        $notes = $q->wrong_notes ?? [];
+        $key = (string) ($given['choice'] ?? '');
+
+        return $notes[$key] ?? (reset($notes) ?: '');
+    }
+
+    public function finish(User $user, QuizAttempt $attempt): array
+    {
+        return DB::transaction(function () use ($user, $attempt) {
+            $attempt = QuizAttempt::lockForUpdate()->findOrFail($attempt->id);
+            $user = User::lockForUpdate()->findOrFail($user->id);
+
+            if ($attempt->finished_at !== null) {
+                throw new GameException('attempt_finished', 'Sesi kuis ini sudah selesai.', 409);
+            }
+
+            $total = count($attempt->question_ids);
+            $completed = $attempt->answered >= $total;
+            $perfect = $completed && $attempt->correct === $total;
+
+            $xp = $attempt->correct * config('yopython.xp_per_correct');
+            if ($perfect && $attempt->mode === 'lesson') {
+                $xp += config('yopython.xp_perfect_bonus');
+            }
+
+            $attempt->update(['xp_earned' => $xp, 'finished_at' => now()]);
+
+            $lessonCompleted = false;
+            if ($attempt->mode === 'lesson') {
+                $progress = LessonProgress::firstOrNew(['user_id' => $user->id, 'lesson_id' => $attempt->lesson_id]);
+                $progress->attempts = ($progress->attempts ?? 0) + 1;
+                $progress->total = $total;
+                if ($completed) {
+                    $progress->best_correct = max($progress->best_correct ?? 0, $attempt->correct);
+                    $progress->completed_at ??= now();
+                    $lessonCompleted = true;
+                }
+                $progress->save();
+            } elseif ($completed) {
+                // Latihan selesai: hadiah 1 nyawa.
+                $this->refillHearts($user);
+                if ($user->hearts < config('yopython.max_hearts')) {
+                    $user->hearts++;
+                    if ($user->hearts >= config('yopython.max_hearts')) {
+                        $user->hearts_updated_at = null;
+                    }
+                }
+            }
+
+            if ($attempt->answered > 0) {
+                $this->touchStreak($user);
+                $activity = DailyActivity::where('user_id', $user->id)->whereDate('date', today())->first()
+                    ?? new DailyActivity(['user_id' => $user->id, 'date' => today(), 'xp' => 0, 'lessons_completed' => 0]);
+                $activity->xp += $xp;
+                if ($lessonCompleted) {
+                    $activity->lessons_completed++;
+                }
+                $activity->save();
+            }
+
+            $user->xp += $xp;
+            $user->save();
+
+            return [
+                'xp_earned' => $xp,
+                'correct' => $attempt->correct,
+                'total' => $total,
+                'completed' => $completed,
+                'perfect' => $perfect,
+            ];
+        });
+    }
+
+    private function touchStreak(User $user): void
+    {
+        $today = today();
+        $last = $user->last_active_date;
+
+        if ($last !== null && $last->isSameDay($today)) {
+            return;
+        }
+
+        $user->streak = ($last !== null && $last->isSameDay($today->copy()->subDay())) ? $user->streak + 1 : 1;
+        $user->best_streak = max($user->best_streak, $user->streak);
+        $user->last_active_date = $today;
+    }
+
+    // --------------------------------------------------------- Profil & peringkat
+
+    /** Streak yang ditampilkan: jadi 0 kalau kemarin tidak belajar. */
+    public function displayStreak(User $user): int
+    {
+        $last = $user->last_active_date;
+        if ($last === null || $last->lt(today()->subDay())) {
+            return 0;
+        }
+
+        return $user->streak;
+    }
+
+    public function division(int $xp): string
+    {
+        $name = '';
+        foreach (config('yopython.divisions') as $min => $label) {
+            if ($xp >= $min) {
+                $name = $label;
+            }
+        }
+
+        return $name;
+    }
+
+    public function profile(User $user): array
+    {
+        $this->refillHearts($user);
+
+        $from = today()->subDays(13);
+        $byDate = $user->dailyActivities()->where('date', '>=', $from->toDateString())->get()
+            ->keyBy(fn ($a) => $a->date->toDateString());
+
+        $activity = [];
+        for ($d = $from->copy(); $d->lte(today()); $d->addDay()) {
+            $xp = $byDate[$d->toDateString()]->xp ?? 0;
+            $activity[] = match (true) {
+                $xp <= 0 => 0,
+                $xp <= 10 => 1,
+                $xp <= 20 => 2,
+                $xp <= 40 => 3,
+                default => 4,
+            };
+        }
+
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'joined_at' => $user->created_at?->toIso8601String(),
+            'division' => $this->division($user->xp),
+            'xp' => $user->xp,
+            'hearts' => $user->hearts,
+            'max_hearts' => config('yopython.max_hearts'),
+            'next_heart_in' => $this->secondsToNextHeart($user),
+            'streak' => $this->displayStreak($user),
+            'best_streak' => $user->best_streak,
+            'daily_target' => $user->daily_target,
+            'daily_done' => $byDate[today()->toDateString()]->lessons_completed ?? 0,
+            'lessons_done' => $user->lessonProgress()->whereNotNull('completed_at')->count(),
+            'accuracy' => $user->answers_total > 0 ? (int) round($user->answers_correct * 100 / $user->answers_total) : 0,
+            'wrong_to_practice' => $user->wrongAnswers()->count(),
+            'activity' => $activity,
+        ];
+    }
+
+    public function leaderboard(User $me): array
+    {
+        $weekStart = Carbon::now()->startOfWeek()->toDateString();
+
+        $rows = User::role('player')
+            ->leftJoin('daily_activities as da', function ($join) use ($weekStart) {
+                $join->on('da.user_id', '=', 'users.id')->where('da.date', '>=', $weekStart);
+            })
+            ->groupBy('users.id', 'users.name')
+            ->select('users.id', 'users.name', DB::raw('COALESCE(SUM(da.xp), 0) as week_xp'))
+            ->orderByDesc('week_xp')->orderBy('users.id')
+            ->get();
+
+        $ranked = $rows->values()->map(fn ($r, $i) => [
+            'rank' => $i + 1,
+            'name' => $r->name,
+            'xp' => (int) $r->week_xp,
+            'is_me' => $r->id === $me->id,
+        ]);
+
+        return [
+            'week_start' => $weekStart,
+            'promote_zone' => config('yopython.promote_zone'),
+            'me' => $ranked->firstWhere('is_me', true),
+            'entries' => $ranked->take(config('yopython.leaderboard_size'))->values(),
+        ];
+    }
+}

@@ -1,0 +1,208 @@
+<?php
+
+use App\Models\Lesson;
+use App\Models\User;
+use Database\Seeders\CurriculumSeeder;
+use Database\Seeders\RoleSeeder;
+use Database\Seeders\UserSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->seed([RoleSeeder::class, UserSeeder::class, CurriculumSeeder::class]);
+});
+
+function registerPlayer(string $email = 'rina@email.com'): array
+{
+    $res = test()->postJson('/api/auth/register', [
+        'name' => 'Rina', 'email' => $email, 'password' => 'rahasia123', 'daily_target' => 2,
+    ])->assertCreated();
+
+    app('auth')->forgetGuards(); // di test, guard menyimpan user lama antar-request
+
+    return ['Authorization' => 'Bearer '.$res->json('token')];
+}
+
+/** Jawab semua soal lesson dengan benar (atau salah untuk slug di $wrong). */
+function playLesson(array $h, string $slug, array $wrong = []): array
+{
+    $start = test()->postJson("/api/lessons/$slug/start", [], $h)->assertCreated();
+    $id = $start->json('attempt_id');
+    foreach ($start->json('questions') as $q) {
+        $isWrong = in_array($q['id'], $wrong, true);
+        $body = ['question' => $q['id']];
+        if ($q['type'] === 'parsons') {
+            $body['order'] = $isWrong ? array_reverse($q['answer']) : $q['answer'];
+        } else {
+            $body['choice'] = $isWrong ? ($q['correct_index'] + 1) % count($q['choices']) : $q['correct_index'];
+        }
+        test()->postJson("/api/attempts/$id/answer", $body, $h)->assertOk()
+            ->assertJsonPath('correct', ! $isWrong);
+    }
+
+    return test()->postJson("/api/attempts/$id/finish", [], $h)->assertOk()->json();
+}
+
+it('mendaftar, login, dan membaca profil', function () {
+    $h = registerPlayer();
+    $this->getJson('/api/me', $h)->assertOk()
+        ->assertJsonPath('hearts', 5)->assertJsonPath('xp', 0)->assertJsonPath('streak', 0);
+
+    $this->postJson('/api/auth/login', ['email' => 'rina@email.com', 'password' => 'salah'])->assertStatus(422);
+    $this->postJson('/api/auth/login', ['email' => 'rina@email.com', 'password' => 'rahasia123'])
+        ->assertOk()->assertJsonStructure(['token', 'user']);
+});
+
+it('menolak akses tanpa token', function () {
+    $this->getJson('/api/curriculum')->assertUnauthorized();
+});
+
+it('mengirim kurikulum dengan bentuk yang sama seperti model Flutter', function () {
+    $h = registerPlayer();
+    $res = $this->getJson('/api/curriculum', $h)->assertOk();
+
+    expect($res->json('current_lesson'))->toBe('u2l1');
+    $lessons = $res->json('units.0.lessons');
+    expect(collect($lessons)->pluck('status')->all())->toBe(['current', 'locked', 'locked', 'locked']);
+
+    $q1 = $lessons[0]['questions'][0];
+    expect($q1)->toMatchArray(['id' => 'u2l1q1', 'type' => 'parsons', 'fixed_top' => ['n = 3'], 'answer' => [1, 0]]);
+    $q3 = $lessons[0]['questions'][2];
+    expect($q3['type'])->toBe('spot_bug')->and($q3['bug_line'])->toBe(1)
+        ->and($q3['code'])->toBe(['harga = 5000', 'total = harga x 3', 'print(total)']);
+});
+
+it('mengunci lesson yang belum terbuka', function () {
+    $h = registerPlayer();
+    $this->postJson('/api/lessons/u2l2/start', [], $h)->assertForbidden()->assertJsonPath('code', 'lesson_locked');
+});
+
+it('menyelesaikan lesson sempurna: XP, streak, progres, lesson berikutnya terbuka', function () {
+    $h = registerPlayer();
+    $result = playLesson($h, 'u2l1');
+
+    expect($result['xp_earned'])->toBe(30)   // 5 soal x 5 XP + bonus 5
+        ->and($result['perfect'])->toBeTrue()
+        ->and($result['user']['streak'])->toBe(1)
+        ->and($result['user']['lessons_done'])->toBe(1)
+        ->and($result['user']['daily_done'])->toBe(1)
+        ->and($result['user']['accuracy'])->toBe(100);
+
+    $this->getJson('/api/curriculum', $h)->assertJsonPath('current_lesson', 'u2l2')
+        ->assertJsonPath('units.0.lessons.0.status', 'done')
+        ->assertJsonPath('units.0.lessons.0.best_correct', 5);
+});
+
+it('mengurangi nyawa saat salah dan menyimpan soal untuk latihan', function () {
+    $h = registerPlayer();
+    $result = playLesson($h, 'u2l1', ['u2l1q1', 'u2l1q4']);
+
+    expect($result['xp_earned'])->toBe(15)
+        ->and($result['user']['hearts'])->toBe(3)
+        ->and($result['user']['next_heart_in'])->toBeGreaterThan(0)
+        ->and($result['user']['wrong_to_practice'])->toBe(2);
+
+    $this->getJson('/api/practice', $h)->assertJsonPath('count', 2);
+    $start = $this->postJson('/api/practice/start', [], $h)->assertCreated();
+    expect(collect($start->json('questions'))->pluck('id')->sort()->values()->all())->toBe(['u2l1q1', 'u2l1q4']);
+});
+
+it('memberi penjelasan sesuai pilihan yang salah', function () {
+    $h = registerPlayer();
+    $id = $this->postJson('/api/lessons/u2l1/start', [], $h)->json('attempt_id');
+    $this->postJson("/api/attempts/$id/answer", ['question' => 'u2l1q2', 'choice' => 1], $h)
+        ->assertJsonPath('correct', false)
+        ->assertJsonPath('note', '// adalah pembagian bulat: 10 // 3 hasilnya 3.');
+});
+
+it('menolak jawaban ganda dan soal di luar sesi', function () {
+    $h = registerPlayer();
+    $id = $this->postJson('/api/lessons/u2l1/start', [], $h)->json('attempt_id');
+    $this->postJson("/api/attempts/$id/answer", ['question' => 'u2l1q2', 'choice' => 0], $h)->assertOk();
+    $this->postJson("/api/attempts/$id/answer", ['question' => 'u2l1q2', 'choice' => 0], $h)
+        ->assertStatus(409)->assertJsonPath('code', 'already_answered');
+    $this->postJson("/api/attempts/$id/answer", ['question' => 'u2l2q1', 'order' => [1, 0]], $h)
+        ->assertStatus(422)->assertJsonPath('code', 'question_not_in_attempt');
+});
+
+it('tidak boleh mengakses sesi kuis pemain lain', function () {
+    $h1 = registerPlayer('a@email.com');
+    $h2 = registerPlayer('b@email.com');
+    $id = $this->postJson('/api/lessons/u2l1/start', [], $h1)->json('attempt_id');
+    app('auth')->forgetGuards();
+    $this->postJson("/api/attempts/$id/answer", ['question' => 'u2l1q2', 'choice' => 0], $h2)->assertNotFound();
+});
+
+it('menolak mulai lesson saat nyawa habis, lalu nyawa terisi lagi seiring waktu', function () {
+    $h = registerPlayer();
+    $user = User::where('email', 'rina@email.com')->first();
+    $user->forceFill(['hearts' => 0, 'hearts_updated_at' => now()])->save();
+
+    $this->postJson('/api/lessons/u2l1/start', [], $h)->assertStatus(409)->assertJsonPath('code', 'no_hearts');
+
+    $this->travel(241)->minutes();
+    $this->getJson('/api/me', $h)->assertJsonPath('hearts', 1);
+    $this->postJson('/api/lessons/u2l1/start', [], $h)->assertCreated();
+});
+
+it('streak naik di hari berikutnya dan reset kalau bolos', function () {
+    $h = registerPlayer();
+    playLesson($h, 'u2l1');
+    $this->travel(1)->days();
+    expect(playLesson($h, 'u2l2')['user']['streak'])->toBe(2);
+    $this->travel(3)->days();
+    app('auth')->forgetGuards();
+    $this->getJson('/api/me', $h)->assertJsonPath('streak', 0)->assertJsonPath('best_streak', 2);
+});
+
+it('menyusun leaderboard mingguan', function () {
+    $h1 = registerPlayer('a@email.com');
+    $h2 = registerPlayer('b@email.com');
+    playLesson($h1, 'u2l1');
+    app('auth')->forgetGuards();
+    playLesson($h2, 'u2l1', ['u2l1q3']);
+
+    $res = $this->getJson('/api/leaderboard', $h2)->assertOk();
+    expect($res->json('entries.0.xp'))->toBe(30)
+        ->and($res->json('me.rank'))->toBe(2)
+        ->and($res->json('me.xp'))->toBe(20);
+});
+
+it('pemain tidak bisa masuk panel admin, admin bisa', function () {
+    registerPlayer();
+    $player = User::where('email', 'rina@email.com')->first();
+    $this->actingAs($player)->get('/admin')->assertForbidden();
+
+    // Sama seperti `dci`: buat permission Shield, super_admin mendapat semuanya.
+    $this->artisan('shield:generate', ['--all' => true, '--panel' => 'admin', '--option' => 'permissions', '--minimal' => true]);
+    $admin = User::where('email', 'admin@admin.com')->first();
+    $this->actingAs($admin)->get('/admin/questions')->assertOk();
+    $this->actingAs($admin)->get('/admin/questions/create')->assertOk();
+    $this->actingAs($admin)->get('/admin/questions/'.App\Models\Question::where('slug', 'u2l1q3')->value('id').'/edit')->assertOk();
+    $this->actingAs($admin)->get('/admin/lessons')->assertOk();
+    $this->actingAs($admin)->get('/admin/units')->assertOk();
+});
+
+it('admin bisa menyimpan soal dari form Filament dan API tetap mengirim angka', function () {
+    $this->artisan('shield:generate', ['--all' => true, '--panel' => 'admin', '--option' => 'permissions', '--minimal' => true]);
+    $this->actingAs(User::where('email', 'admin@admin.com')->first());
+
+    $lessonId = Lesson::where('slug', 'u2l4')->value('id');
+    Livewire\Livewire::test(App\Filament\Admin\Resources\QuestionResource\Pages\CreateQuestion::class)
+        ->fillForm([
+            'lesson_id' => $lessonId, 'slug' => 'u2l4q1', 'type' => 'parsons', 'sort' => 1,
+            'prompt' => 'Susun baris agar menyapa', 'correct_note' => 'Benar.',
+            'fixed_top' => 'nama = input()', 'bank' => ['print("Halo " + nama)', 'print(nama'],
+            'answer' => ['0'], 'wrong_note' => 'Tutup kurungnya.',
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    Livewire\Livewire::test(App\Filament\Admin\Resources\QuestionResource\Pages\EditQuestion::class, [
+        'record' => App\Models\Question::where('slug', 'u2l1q3')->value('id'),
+    ])->call('save')->assertHasNoFormErrors();
+
+    $q = app(App\Services\GameService::class)->questionPayload(App\Models\Question::where('slug', 'u2l4q1')->first());
+    expect($q['answer'])->toBe([0])->and($q['fixed_top'])->toBe(['nama = input()']);
+});
