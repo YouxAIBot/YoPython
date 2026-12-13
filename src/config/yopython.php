@@ -10,6 +10,7 @@ return [
     'xp_perfect_bonus' => 5,         // bonus kalau semua soal lesson benar
     'practice_size' => 10,           // maksimal soal di sesi "Ulangi soal yang salah"
     'leaderboard_size' => 20,
+    'reset_code_minutes' => 15,      // masa berlaku kode lupa kata sandi (FR-U-05)
     'promote_zone' => 4,             // 4 teratas naik divisi
     'divisions' => [                 // XP minimal => nama divisi
         0 => 'Divisi Perunggu',

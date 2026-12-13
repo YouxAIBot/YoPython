@@ -16,6 +16,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      mailpit:
+        condition: service_started
   nginx:
     build:
       context: ./nginx
@@ -47,3 +49,11 @@ services:
     volumes:
       - ./db/conf.d:/etc/mysql/conf.d
       - ./db/data:/var/lib/mysql
+  # Kotak surat palsu untuk development: semua email (misal kode lupa kata sandi) tertangkap di sini,
+  # tidak benar-benar terkirim. Buka http://127.0.0.1:8025 (hanya bisa dari laptop ini).
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: ${COMPOSE_PROJECT_NAME}_mailpit
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"

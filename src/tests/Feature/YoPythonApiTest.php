@@ -462,3 +462,65 @@ it('admin bisa preview soal beserta kuncinya, termasuk soal draft (FR-A-33)', fu
         expect(view('filament.question-preview', $game->preview($each) + ['record' => $each])->render())->toContain(e($each->prompt));
     }
 });
+
+it('lupa kata sandi: kode 6 angka lewat email, hangus setelah 5 kali salah (FR-U-05)', function () {
+    Illuminate\Support\Facades\Mail::fake();
+    $old = registerPlayer();
+    $code = null;
+    $grab = function (App\Mail\ResetCodeMail $mail) use (&$code) {
+        $code = $mail->code;
+
+        return true;
+    };
+
+    // Email tidak terdaftar: jawaban sama persis, tapi tidak ada email yang dikirim.
+    $unknown = $this->postJson('/api/auth/forgot-password', ['email' => 'siapa@email.com'])->assertOk()->json('message');
+    Illuminate\Support\Facades\Mail::assertNothingSent();
+    expect($this->postJson('/api/auth/forgot-password', ['email' => 'rina@email.com'])->assertOk()->json('message'))->toBe($unknown);
+    Illuminate\Support\Facades\Mail::assertSent(App\Mail\ResetCodeMail::class, $grab);
+    expect($code)->toMatch('/^\d{6}$/')
+        ->and(Illuminate\Support\Facades\DB::table('password_reset_tokens')->value('token'))->not->toBe($code); // disimpan sebagai hash
+
+    // 5 kali salah: kode hangus, kode yang benar pun tidak berlaku lagi.
+    $wrong = $code === '000000' ? '111111' : '000000';
+    foreach (range(1, 5) as $i) {
+        $this->postJson('/api/auth/reset-password', ['email' => 'rina@email.com', 'code' => $wrong, 'password' => 'barubaru123'])
+            ->assertStatus(422)->assertJsonPath('code', 'invalid_code');
+    }
+    $this->postJson('/api/auth/reset-password', ['email' => 'rina@email.com', 'code' => $code, 'password' => 'barubaru123'])
+        ->assertStatus(422);
+
+    // Minta kode baru, pakai yang benar: kata sandi berganti dan token lama dicabut.
+    $this->travel(61)->seconds(); // batas umum 10 permintaan/menit ke /auth/* sudah terpakai di atas
+    $this->postJson('/api/auth/forgot-password', ['email' => 'rina@email.com'])->assertOk();
+    Illuminate\Support\Facades\Mail::assertSent(App\Mail\ResetCodeMail::class, $grab);
+    $this->postJson('/api/auth/reset-password', ['email' => 'rina@email.com', 'code' => $code, 'password' => 'barubaru123'])
+        ->assertOk();
+    app('auth')->forgetGuards();
+    $this->getJson('/api/me', $old)->assertUnauthorized();
+    $this->postJson('/api/auth/login', ['email' => 'rina@email.com', 'password' => 'rahasia123'])->assertStatus(422);
+    $this->postJson('/api/auth/login', ['email' => 'rina@email.com', 'password' => 'barubaru123'])->assertOk();
+
+    // Kode sekali pakai, dan permintaan kode dibatasi 3 kali per 15 menit.
+    $this->postJson('/api/auth/reset-password', ['email' => 'rina@email.com', 'code' => $code, 'password' => 'lagilagi123'])
+        ->assertStatus(422);
+    $this->postJson('/api/auth/forgot-password', ['email' => 'rina@email.com'])->assertOk(); // permintaan ke-3
+    $this->postJson('/api/auth/forgot-password', ['email' => 'rina@email.com'])->assertStatus(429)
+        ->assertJsonPath('code', 'too_many_requests');
+});
+
+it('kode lupa kata sandi kedaluwarsa setelah 15 menit', function () {
+    Illuminate\Support\Facades\Mail::fake();
+    registerPlayer();
+    $code = null;
+    $this->postJson('/api/auth/forgot-password', ['email' => 'rina@email.com'])->assertOk();
+    Illuminate\Support\Facades\Mail::assertSent(App\Mail\ResetCodeMail::class, function ($m) use (&$code) {
+        $code = $m->code;
+
+        return true;
+    });
+
+    $this->travel(16)->minutes();
+    $this->postJson('/api/auth/reset-password', ['email' => 'rina@email.com', 'code' => $code, 'password' => 'barubaru123'])
+        ->assertStatus(422)->assertJsonPath('code', 'invalid_code');
+});

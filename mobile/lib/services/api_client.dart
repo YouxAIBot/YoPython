@@ -145,6 +145,24 @@ class ApiClient {
     }
   }
 
+  /// Lupa kata sandi langkah 1: minta kode 6 angka ke email. Mengembalikan pesan dari server.
+  Future<String> forgotPassword(String email) async =>
+      (await send('POST', '/auth/forgot-password', {'email': email}))['message']
+          as String;
+
+  /// Lupa kata sandi langkah 2: ganti kata sandi dengan kode dari email.
+  Future<String> resetPassword({
+    required String email,
+    required String code,
+    required String password,
+  }) async =>
+      (await send('POST', '/auth/reset-password', {
+            'email': email,
+            'code': code,
+            'password': password,
+          }))['message']
+          as String;
+
   Future<UserStats> me() async => UserStats.fromJson(await send('GET', '/me'));
 
   Future<UserStats> updateMe({String? name, int? dailyTarget}) async =>

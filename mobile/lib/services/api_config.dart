@@ -18,7 +18,9 @@ class ApiConfig {
     if (kIsWeb) {
       final page = Uri.base;
       final devServer = page.hasPort && page.port != 80 && page.port != 443;
-      return devServer ? 'http://127.0.0.1/api' : page.resolve('/api').toString();
+      return devServer
+          ? 'http://127.0.0.1/api'
+          : page.resolve('/api').toString();
     }
     if (Platform.isAndroid) return 'http://10.0.2.2/api';
     return 'http://127.0.0.1/api';
