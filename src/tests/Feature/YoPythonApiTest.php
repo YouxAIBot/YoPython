@@ -433,3 +433,32 @@ it('admin mengelola pemain: isi nyawa, reset streak, suspend, dan aktifkan lagi'
     app('auth')->forgetGuards();
     $this->postJson('/api/auth/login', ['email' => 'rina@email.com', 'password' => 'rahasia123'])->assertOk();
 });
+
+it('admin bisa preview soal beserta kuncinya, termasuk soal draft (FR-A-33)', function () {
+    $this->artisan('shield:generate', ['--all' => true, '--panel' => 'admin', '--option' => 'permissions', '--minimal' => true]);
+    $this->actingAs(User::where('email', 'admin@admin.com')->first());
+
+    $lesson = Lesson::where('slug', 'u2l1')->first();
+    $q = App\Models\Question::where('slug', 'u2l1q4')->first();
+    $q->update(['status' => 'draft', 'prompt' => 'Apa output <script>alert(1)</script>?', 'target_output' => 'bocoran']);
+
+    $rm = Livewire\Livewire::test(App\Filament\Admin\Resources\LessonResource\RelationManagers\QuestionsRelationManager::class, [
+        'ownerRecord' => $lesson,
+        'pageClass' => App\Filament\Admin\Resources\LessonResource\Pages\EditLesson::class,
+    ])->mountTableAction('preview', $q);
+
+    $rm->assertSee('Preview u2l1q4')
+        ->assertSee('kunci')
+        ->assertSee($q->choices[$q->correct_index])
+        ->assertSee('Apa output <script>alert(1)</script>?')   // tampil sebagai teks biasa
+        ->assertDontSee('<script>alert(1)</script>', false)      // tidak pernah jadi HTML aktif
+        ->assertDontSee('bocoran');                              // target output tidak berlaku untuk tebak output
+
+    // Semua jenis soal di materi asli bisa di-preview tanpa error.
+    CurriculumSeeder::$path = null;
+    $this->seed(CurriculumSeeder::class);
+    $game = app(App\Services\GameService::class);
+    foreach (App\Models\Question::all() as $each) {
+        expect(view('filament.question-preview', $game->preview($each) + ['record' => $each])->render())->toContain(e($each->prompt));
+    }
+});

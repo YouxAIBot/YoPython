@@ -5,6 +5,7 @@ namespace App\Filament\Admin\Resources\LessonResource\RelationManagers;
 use App\Filament\Admin\Resources\QuestionResource;
 use App\Filament\Admin\Support\PublishStatus;
 use App\Models\Question;
+use App\Services\GameService;
 use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
@@ -44,6 +45,18 @@ class QuestionsRelationManager extends RelationManager
                 Tables\Actions\CreateAction::make()->label('Tambah soal')->slideOver(),
             ])
             ->actions([
+                Tables\Actions\Action::make('preview')
+                    ->label('Preview')
+                    ->icon('heroicon-o-eye')
+                    ->color('gray')
+                    ->modalHeading(fn (Question $record) => "Preview {$record->slug}")
+                    ->modalWidth('md')
+                    ->modalContent(fn (Question $record) => view(
+                        'filament.question-preview',
+                        app(GameService::class)->preview($record) + ['record' => $record],
+                    ))
+                    ->modalSubmitAction(false)
+                    ->modalCancelActionLabel('Tutup'),
                 Tables\Actions\EditAction::make()->slideOver(),
                 Tables\Actions\ReplicateAction::make()->label('Duplikat')
                     ->excludeAttributes(['slug'])

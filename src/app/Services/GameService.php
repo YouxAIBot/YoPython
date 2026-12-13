@@ -180,6 +180,15 @@ class GameService
         ];
     }
 
+    /**
+     * Data preview soal untuk admin (FR-A-33): bentuk soal persis seperti yang diterima aplikasi,
+     * ditambah kuncinya. Hanya dipakai di panel admin, tidak pernah lewat API pemain.
+     */
+    public function preview(Question $q): array
+    {
+        return ['question' => $this->questionPayload($q), 'solution' => $this->solution($q)];
+    }
+
     /** Jawaban yang benar, dikirim SETELAH pemain menjawab supaya panel umpan balik bisa menampilkannya. */
     private function solution(Question $q): array
     {
