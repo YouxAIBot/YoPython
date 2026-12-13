@@ -51,7 +51,11 @@ class ApiClient {
     }
   }
 
-  Future<Map<String, dynamic>> send(String method, String path, [Map<String, dynamic>? body]) async {
+  Future<Map<String, dynamic>> send(
+    String method,
+    String path, [
+    Map<String, dynamic>? body,
+  ]) async {
     final request = http.Request(method, Uri.parse('${ApiConfig.baseUrl}$path'))
       ..headers.addAll({
         'Accept': 'application/json',
@@ -62,25 +66,41 @@ class ApiClient {
 
     final http.Response res;
     try {
-      res = await http.Response.fromStream(await _http.send(request).timeout(const Duration(seconds: 15)));
+      res = await http.Response.fromStream(
+        await _http.send(request).timeout(const Duration(seconds: 15)),
+      );
     } on TimeoutException {
-      throw const ApiException(0, 'timeout', 'Server tidak merespons. Coba lagi sebentar.');
+      throw const ApiException(
+        0,
+        'timeout',
+        'Server tidak merespons. Coba lagi sebentar.',
+      );
     } catch (_) {
       throw const ApiException(0, 'offline', 'Tidak bisa terhubung ke server.');
     }
 
-    final dynamic data = res.body.isEmpty ? <String, dynamic>{} : jsonDecode(res.body);
-    final map = data is Map<String, dynamic> ? data : <String, dynamic>{'data': data};
+    final dynamic data = res.body.isEmpty
+        ? <String, dynamic>{}
+        : jsonDecode(res.body);
+    final map = data is Map<String, dynamic>
+        ? data
+        : <String, dynamic>{'data': data};
 
     if (res.statusCode >= 400) {
       if (res.statusCode == 401) await _saveToken(null);
-      var message = map['message']?.toString() ?? 'Terjadi kesalahan (${res.statusCode}).';
+      var message =
+          map['message']?.toString() ??
+          'Terjadi kesalahan (${res.statusCode}).';
       final errors = map['errors'];
       if (errors is Map && errors.isNotEmpty) {
         final first = errors.values.first;
         if (first is List && first.isNotEmpty) message = first.first.toString();
       }
-      throw ApiException(res.statusCode, map['code']?.toString() ?? 'http_${res.statusCode}', message);
+      throw ApiException(
+        res.statusCode,
+        map['code']?.toString() ?? 'http_${res.statusCode}',
+        message,
+      );
     }
     return map;
   }
@@ -104,8 +124,15 @@ class ApiClient {
     return UserStats.fromJson(j['user'] as Map<String, dynamic>);
   }
 
-  Future<UserStats> login({required String email, required String password}) async {
-    final j = await send('POST', '/auth/login', {'email': email, 'password': password, 'device_name': 'yopython-app'});
+  Future<UserStats> login({
+    required String email,
+    required String password,
+  }) async {
+    final j = await send('POST', '/auth/login', {
+      'email': email,
+      'password': password,
+      'device_name': 'yopython-app',
+    });
     await _saveToken(j['token'] as String);
     return UserStats.fromJson(j['user'] as Map<String, dynamic>);
   }
@@ -120,31 +147,47 @@ class ApiClient {
 
   Future<UserStats> me() async => UserStats.fromJson(await send('GET', '/me'));
 
-  Future<UserStats> updateMe({String? name, int? dailyTarget}) async => UserStats.fromJson(await send('PATCH', '/me', {
-        'name': ?name,
-        'daily_target': ?dailyTarget,
-      }));
+  Future<UserStats> updateMe({String? name, int? dailyTarget}) async =>
+      UserStats.fromJson(
+        await send('PATCH', '/me', {
+          'name': ?name,
+          'daily_target': ?dailyTarget,
+        }),
+      );
 
   // ------------------------------------------------------------ Materi & kuis
 
-  Future<CurriculumData> curriculum() async => CurriculumData.fromJson(await send('GET', '/curriculum'));
+  Future<CurriculumData> curriculum() async =>
+      CurriculumData.fromJson(await send('GET', '/curriculum'));
 
   Future<QuizSession> startLesson(String lessonId) async =>
       QuizSession.fromJson(await send('POST', '/lessons/$lessonId/start'));
 
-  Future<QuizSession> startPractice() async => QuizSession.fromJson(await send('POST', '/practice/start'));
+  Future<QuizSession> startPractice() async =>
+      QuizSession.fromJson(await send('POST', '/practice/start'));
 
   /// Kirim jawaban. Isi [choice] untuk soal pilihan, [line] + [choice] untuk temukan bug,
   /// atau [order] untuk susun kode.
-  Future<AnswerCheck> answer(int attemptId, String questionId, {int? choice, int? line, List<int>? order}) async =>
-      answerCheckFromJson(await send('POST', '/attempts/$attemptId/answer', {
-        'question': questionId,
-        'choice': ?choice,
-        'line': ?line,
-        'order': ?order,
-      }));
+  Future<AnswerCheck> answer(
+    int attemptId,
+    String questionId, {
+    int? choice,
+    int? line,
+    List<int>? order,
+    int? durationMs,
+  }) async => answerCheckFromJson(
+    await send('POST', '/attempts/$attemptId/answer', {
+      'question': questionId,
+      'choice': ?choice,
+      'line': ?line,
+      'order': ?order,
+      'duration_ms': ?durationMs,
+    }),
+  );
 
-  Future<FinishResult> finish(int attemptId) async => FinishResult.fromJson(await send('POST', '/attempts/$attemptId/finish'));
+  Future<FinishResult> finish(int attemptId) async =>
+      FinishResult.fromJson(await send('POST', '/attempts/$attemptId/finish'));
 
-  Future<Leaderboard> leaderboard() async => Leaderboard.fromJson(await send('GET', '/leaderboard'));
+  Future<Leaderboard> leaderboard() async =>
+      Leaderboard.fromJson(await send('GET', '/leaderboard'));
 }

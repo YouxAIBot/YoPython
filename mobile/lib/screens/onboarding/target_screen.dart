@@ -35,9 +35,15 @@ class _TargetScreenState extends State<TargetScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
                 children: [
-                  const Text('Berapa lama belajar tiap hari?', style: AppText.h1),
+                  const Text(
+                    'Berapa lama belajar tiap hari?',
+                    style: AppText.h1,
+                  ),
                   const SizedBox(height: 6),
-                  const Text('Targetmu bisa diubah kapan saja di Profil.', style: AppText.lead),
+                  const Text(
+                    'Targetmu bisa diubah kapan saja di Profil.',
+                    style: AppText.lead,
+                  ),
                   const SizedBox(height: 16),
                   for (var i = 0; i < dailyGoals.length; i++) ...[
                     OptionTile(
@@ -50,7 +56,11 @@ class _TargetScreenState extends State<TargetScreen> {
                           Text(dailyGoals[i].label),
                           Text(
                             '${dailyGoals[i].xp} XP per hari',
-                            style: const TextStyle(fontSize: 13, color: AppColors.muted, fontWeight: FontWeight.w400),
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: AppColors.muted,
+                              fontWeight: FontWeight.w400,
+                            ),
                           ),
                         ],
                       ),
@@ -64,7 +74,10 @@ class _TargetScreenState extends State<TargetScreen> {
                         const TextSpan(text: 'Target dipilih: '),
                         TextSpan(
                           text: goal.label,
-                          style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.text),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.text,
+                          ),
                         ),
                         TextSpan(text: ', ${goal.xp} XP per hari'),
                       ],
@@ -77,8 +90,11 @@ class _TargetScreenState extends State<TargetScreen> {
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
               child: AppButton(
                 'Lanjut',
-                onPressed: () =>
-                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => RegisterScreen(dailyGoalXp: goal.xp))),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => RegisterScreen(dailyGoalXp: goal.xp),
+                  ),
+                ),
               ),
             ),
           ],

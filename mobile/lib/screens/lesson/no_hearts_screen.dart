@@ -42,7 +42,9 @@ class _NoHeartsScreenState extends State<NoHeartsScreen> {
     try {
       final u = await ApiClient.instance.me();
       AppState.user.value = u;
-      if (u.nextHeartIn == null) _timer?.cancel(); // nyawa penuh, hitung mundur berhenti
+      if (u.nextHeartIn == null) {
+        _timer?.cancel(); // nyawa penuh, hitung mundur berhenti
+      }
       if (mounted) setState(() => left = u.nextHeartIn ?? Duration.zero);
     } on ApiException catch (_) {
       // tetap tampilkan hitung mundur terakhir, coba lagi 30 detik kemudian
@@ -77,17 +79,27 @@ class _NoHeartsScreenState extends State<NoHeartsScreen> {
               children: [
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16),
-                  child: SizedBox(height: 56, child: Row(children: [Brand(), Spacer(), StatBar()])),
+                  child: SizedBox(
+                    height: 56,
+                    child: Row(children: [Brand(), Spacer(), StatBar()]),
+                  ),
                 ),
                 Expanded(
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(20, 28, 20, 0),
                     children: [
-                      Text(hearts > 0 ? 'Nyawamu sudah pulih' : 'Nyawamu habis', style: AppText.h1.copyWith(fontSize: 32)),
+                      Text(
+                        hearts > 0 ? 'Nyawamu sudah pulih' : 'Nyawamu habis',
+                        style: AppText.h1.copyWith(fontSize: 32),
+                      ),
                       const SizedBox(height: 8),
                       const Text(
                         'XP dari soal yang sudah kamu jawab benar tetap tersimpan. Nyawa pulih sendiri, satu tiap 5 menit.',
-                        style: TextStyle(fontSize: 16, height: 1.5, color: AppColors.muted),
+                        style: TextStyle(
+                          fontSize: 16,
+                          height: 1.5,
+                          color: AppColors.muted,
+                        ),
                       ),
                       const SizedBox(height: 20),
                       CardBox(
@@ -96,14 +108,20 @@ class _NoHeartsScreenState extends State<NoHeartsScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              hearts >= max ? 'Nyawa penuh' : 'Nyawa berikutnya pulih dalam',
+                              hearts >= max
+                                  ? 'Nyawa penuh'
+                                  : 'Nyawa berikutnya pulih dalam',
                               style: AppText.small,
                             ),
                             const SizedBox(height: 12),
                             if (hearts < max)
                               Text(
                                 _fmt(left),
-                                style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w500, height: 1),
+                                style: const TextStyle(
+                                  fontSize: 40,
+                                  fontWeight: FontWeight.w500,
+                                  height: 1,
+                                ),
                               ),
                             const SizedBox(height: 16),
                             Row(
@@ -112,7 +130,9 @@ class _NoHeartsScreenState extends State<NoHeartsScreen> {
                                   Padding(
                                     padding: const EdgeInsets.only(right: 8),
                                     child: Icon(
-                                      i < hearts ? Icons.favorite : Icons.favorite_border,
+                                      i < hearts
+                                          ? Icons.favorite
+                                          : Icons.favorite_border,
                                       color: AppColors.neg,
                                       size: 28,
                                     ),
@@ -126,10 +146,15 @@ class _NoHeartsScreenState extends State<NoHeartsScreen> {
                       CardBox(
                         child: Row(
                           children: [
-                            const Text('Latihan ulang', style: TextStyle(color: AppColors.muted)),
+                            const Text(
+                              'Latihan ulang',
+                              style: TextStyle(color: AppColors.muted),
+                            ),
                             const Spacer(),
                             Text(
-                              canPractice ? '5 XP per soal, tanpa nyawa' : 'Belum ada soal yang salah',
+                              canPractice
+                                  ? '5 XP per soal, tanpa nyawa'
+                                  : 'Belum ada soal yang salah',
                               style: AppText.small,
                             ),
                           ],
@@ -146,12 +171,18 @@ class _NoHeartsScreenState extends State<NoHeartsScreen> {
                         'Latihan ulang tanpa nyawa',
                         onPressed: canPractice
                             ? () => Navigator.of(context).pushReplacement(
-                                  MaterialPageRoute(builder: (_) => const QuizScreen.practice()),
-                                )
+                                MaterialPageRoute(
+                                  builder: (_) => const QuizScreen.practice(),
+                                ),
+                              )
                             : null,
                       ),
                       const SizedBox(height: 10),
-                      AppButton('Kembali ke Home', kind: BtnKind.ghost, onPressed: () => Navigator.of(context).pop()),
+                      AppButton(
+                        'Kembali ke Home',
+                        kind: BtnKind.ghost,
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
                     ],
                   ),
                 ),

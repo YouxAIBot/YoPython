@@ -19,7 +19,8 @@ class StatBar extends StatelessWidget {
         final streak = user?.streak ?? 0;
         final xp = user?.xp ?? 0;
 
-        Widget stat(IconData icon, Color color, String value, String label) => Semantics(
+        Widget stat(IconData icon, Color color, String value, String label) =>
+            Semantics(
               label: label,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -27,7 +28,13 @@ class StatBar extends StatelessWidget {
                   children: [
                     Icon(icon, size: 18, color: color),
                     const SizedBox(width: 4),
-                    Text(value, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+                    Text(
+                      value,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -41,7 +48,12 @@ class StatBar extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                stat(Icons.local_fire_department, AppColors.amber, '$streak', 'Streak $streak hari'),
+                stat(
+                  Icons.local_fire_department,
+                  AppColors.amber,
+                  '$streak',
+                  'Streak $streak hari',
+                ),
                 stat(Icons.favorite, AppColors.neg, '$h', 'Nyawa $h'),
                 stat(Icons.bolt, AppColors.accent, '$xp', '$xp XP'),
               ],

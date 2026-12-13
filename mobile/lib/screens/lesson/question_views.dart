@@ -15,7 +15,13 @@ class QAnswer {
   final int? line; // baris yang diketuk (temukan bug)
   final List<int>? order; // urutan indeks bank (susun kode)
   final String? text; // jawaban dalam bentuk teks, untuk ringkasan
-  const QAnswer({required this.ready, this.choice, this.line, this.order, this.text});
+  const QAnswer({
+    required this.ready,
+    this.choice,
+    this.line,
+    this.order,
+    this.text,
+  });
   static const empty = QAnswer(ready: false);
 }
 
@@ -30,10 +36,34 @@ Widget buildQuestionView({
   required ValueChanged<QAnswer> onChanged,
 }) {
   return switch (question) {
-    ParsonsQuestion q => ParsonsView(key: key, q: q, locked: locked, solution: solution, onChanged: onChanged),
-    FillQuestion q => FillView(key: key, q: q, locked: locked, solution: solution, onChanged: onChanged),
-    SpotBugQuestion q => SpotBugView(key: key, q: q, locked: locked, solution: solution, onChanged: onChanged),
-    OutputQuestion q => OutputView(key: key, q: q, locked: locked, solution: solution, onChanged: onChanged),
+    ParsonsQuestion q => ParsonsView(
+      key: key,
+      q: q,
+      locked: locked,
+      solution: solution,
+      onChanged: onChanged,
+    ),
+    FillQuestion q => FillView(
+      key: key,
+      q: q,
+      locked: locked,
+      solution: solution,
+      onChanged: onChanged,
+    ),
+    SpotBugQuestion q => SpotBugView(
+      key: key,
+      q: q,
+      locked: locked,
+      solution: solution,
+      onChanged: onChanged,
+    ),
+    OutputQuestion q => OutputView(
+      key: key,
+      q: q,
+      locked: locked,
+      solution: solution,
+      onChanged: onChanged,
+    ),
   };
 }
 
@@ -50,8 +80,12 @@ mixin ChoiceLogic<T extends StatefulWidget> on State<T> {
 
   /// Dipanggil ulang oleh temukan bug, yang juga butuh baris terpilih.
   void emit() => onChanged(
-        QAnswer(ready: selected != null, choice: selected, text: selected == null ? null : cq.choices[selected!]),
-      );
+    QAnswer(
+      ready: selected != null,
+      choice: selected,
+      text: selected == null ? null : cq.choices[selected!],
+    ),
+  );
 
   void pick(int i) {
     if (locked) return;
@@ -60,7 +94,9 @@ mixin ChoiceLogic<T extends StatefulWidget> on State<T> {
   }
 
   OptState stateOf(int i) {
-    if (!locked || correctChoice == null) return i == selected ? OptState.selected : OptState.idle;
+    if (!locked || correctChoice == null) {
+      return i == selected ? OptState.selected : OptState.idle;
+    }
     if (i == correctChoice) return OptState.correct; // tampilkan jawaban benar
     if (i == selected) return OptState.wrong;
     return OptState.dim;
@@ -70,26 +106,39 @@ mixin ChoiceLogic<T extends StatefulWidget> on State<T> {
     final right = correctChoice;
     if (!locked || right == null) return null;
     if (i == right && selected != right) {
-      return const Pill('Jawaban benar', bg: AppColors.posSoft, fg: AppColors.posInk);
+      return const Pill(
+        'Jawaban benar',
+        bg: AppColors.posSoft,
+        fg: AppColors.posInk,
+      );
     }
     if (i == selected && selected != right) {
-      return const Pill('Pilihanmu', bg: AppColors.negSoft, fg: AppColors.negInk);
+      return const Pill(
+        'Pilihanmu',
+        bg: AppColors.negSoft,
+        fg: AppColors.negInk,
+      );
     }
     return null;
   }
 
   Widget options({bool mono = true}) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < cq.choices.length; i++) ...[
-            OptionTile(
-              state: stateOf(i),
-              onTap: () => pick(i),
-              trailing: tagOf(i),
-              child: Text(cq.choices[i], style: mono ? const TextStyle(fontFamily: AppTheme.mono, fontSize: 15) : null),
-            ),
-            const SizedBox(height: 12),
-          ],
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (var i = 0; i < cq.choices.length; i++) ...[
+        OptionTile(
+          state: stateOf(i),
+          onTap: () => pick(i),
+          trailing: tagOf(i),
+          child: Text(
+            cq.choices[i],
+            style: mono
+                ? const TextStyle(fontFamily: AppTheme.mono, fontSize: 15)
+                : null,
+          ),
+        ),
+        const SizedBox(height: 12),
+      ],
+    ],
+  );
 }

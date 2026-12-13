@@ -48,6 +48,7 @@ class QuizController extends Controller
             'line' => ['nullable', 'integer', 'min:0'],
             'order' => ['nullable', 'array', 'max:50'],
             'order.*' => ['integer', 'min:0'],
+            'duration_ms' => ['nullable', 'integer', 'min:0', 'max:3600000'], // FR-U-33, maks 1 jam
         ]);
 
         $question = Question::where('slug', $data['question'])->firstOrFail();
@@ -56,7 +57,9 @@ class QuizController extends Controller
             fn ($v) => $v !== null
         );
 
-        return response()->json($this->game->answer($request->user(), $attempt, $question, $given));
+        return response()->json(
+            $this->game->answer($request->user(), $attempt, $question, $given, $data['duration_ms'] ?? null)
+        );
     }
 
     public function finish(Request $request, QuizAttempt $attempt): JsonResponse

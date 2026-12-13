@@ -21,16 +21,40 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   bool savingGoal = false;
 
-  static const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-  static const _heatColors = [AppColors.raised, AppColors.track, Color(0xFF8EC1CF), AppColors.accent, AppColors.ink];
+  static const _months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'Mei',
+    'Jun',
+    'Jul',
+    'Agu',
+    'Sep',
+    'Okt',
+    'Nov',
+    'Des',
+  ];
+  static const _heatColors = [
+    AppColors.raised,
+    AppColors.track,
+    Color(0xFF8EC1CF),
+    AppColors.accent,
+    AppColors.ink,
+  ];
 
   Future<void> _setGoal(int i) async {
     if (savingGoal) return;
     setState(() => savingGoal = true);
     try {
-      AppState.user.value = await ApiClient.instance.updateMe(dailyTarget: dailyGoals[i].xp);
+      AppState.user.value = await ApiClient.instance.updateMe(
+        dailyTarget: dailyGoals[i].xp,
+      );
     } on ApiException catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.message)));
+      }
     } finally {
       if (mounted) setState(() => savingGoal = false);
     }
@@ -43,7 +67,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         title: const Text('Keluar dari akun?'),
         content: const Text('Kamu akan kembali ke layar sambutan.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: TextButton.styleFrom(foregroundColor: AppColors.negInk),
@@ -60,7 +87,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
     AppState.user.value = null;
     if (!mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const WelcomeScreen()), (_) => false);
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const WelcomeScreen()),
+      (_) => false,
+    );
   }
 
   @override
@@ -75,7 +105,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               children: [
                 const Brand(),
                 const Spacer(),
-                IconButton(tooltip: 'Keluar', icon: const Icon(Icons.logout), onPressed: _logout),
+                IconButton(
+                  tooltip: 'Keluar',
+                  icon: const Icon(Icons.logout),
+                  onPressed: _logout,
+                ),
               ],
             ),
           ),
@@ -83,7 +117,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         Expanded(
           child: ValueListenableBuilder<UserStats?>(
             valueListenable: AppState.user,
-            builder: (context, user, _) => user == null ? const SizedBox.shrink() : _content(user),
+            builder: (context, user, _) =>
+                user == null ? const SizedBox.shrink() : _content(user),
           ),
         ),
       ],
@@ -91,7 +126,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _content(UserStats user) {
-    final joined = user.joinedAt == null ? '' : ' · bergabung ${_months[user.joinedAt!.month - 1]} ${user.joinedAt!.year}';
+    final joined = user.joinedAt == null
+        ? ''
+        : ' · bergabung ${_months[user.joinedAt!.month - 1]} ${user.joinedAt!.year}';
     final goalIndex = dailyGoals.indexWhere((g) => g.xp == user.dailyTarget);
     final stats = [
       ('Total XP', '${user.xp}'),
@@ -110,7 +147,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               backgroundColor: AppColors.accent,
               child: Text(
                 user.name.isEmpty ? '?' : user.name[0].toUpperCase(),
-                style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w600),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             const SizedBox(width: 14),
@@ -136,11 +177,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               for (var i = 0; i < stats.length; i++)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   decoration: BoxDecoration(
                     border: Border(
-                      left: i.isOdd ? const BorderSide(color: AppColors.rule) : BorderSide.none,
-                      top: i > 1 ? const BorderSide(color: AppColors.rule) : BorderSide.none,
+                      left: i.isOdd
+                          ? const BorderSide(color: AppColors.rule)
+                          : BorderSide.none,
+                      top: i > 1
+                          ? const BorderSide(color: AppColors.rule)
+                          : BorderSide.none,
                     ),
                   ),
                   child: Column(
@@ -148,7 +196,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(stats[i].$1, style: AppText.small),
-                      Text(stats[i].$2, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500)),
+                      Text(
+                        stats[i].$2,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -164,7 +218,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 children: [
                   const Text('Target harian', style: AppText.h2),
                   const Spacer(),
-                  Text(savingGoal ? 'Menyimpan...' : '${user.dailyTarget} XP per hari', style: AppText.small),
+                  Text(
+                    savingGoal
+                        ? 'Menyimpan...'
+                        : '${user.dailyTarget} XP per hari',
+                    style: AppText.small,
+                  ),
                 ],
               ),
               const SizedBox(height: 10),
@@ -187,15 +246,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Suara', style: AppText.h2),
-                      Text('Bunyi jawaban benar/salah dan suara pembuka', style: AppText.small),
+                      Text(
+                        'Bunyi jawaban benar/salah dan suara pembuka',
+                        style: AppText.small,
+                      ),
                     ],
                   ),
                 ),
-                Switch(value: !muted, onChanged: (on) => SoundService.instance.setMuted(!on)),
+                Switch(
+                  value: !muted,
+                  onChanged: (on) => SoundService.instance.setMuted(!on),
+                ),
               ],
             ),
           ),
-        ),        const SizedBox(height: 14),
+        ),
+        const SizedBox(height: 14),
         CardBox(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -213,7 +279,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   for (var i = 0; i < user.activity.length; i++)
                     Expanded(
                       child: Padding(
-                        padding: EdgeInsets.only(right: i == user.activity.length - 1 ? 0 : 4),
+                        padding: EdgeInsets.only(
+                          right: i == user.activity.length - 1 ? 0 : 4,
+                        ),
                         child: AspectRatio(
                           aspectRatio: 1,
                           child: Container(

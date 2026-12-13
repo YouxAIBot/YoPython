@@ -2,7 +2,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Efek suara YoPython. Berkasnya ada di assets/sounds/<nama>.mp3.
+/// Efek suara YoPython. Berkasnya ada di `assets/sounds/<nama>.mp3`.
 enum Sfx { correct, wrong, welcome }
 
 /// Memutar efek suara dan menyimpan pilihan suara nyala/mati di perangkat.

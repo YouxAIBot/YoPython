@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class QuizAnswer extends Model
 {
-    protected $fillable = ['quiz_attempt_id', 'question_id', 'round', 'correct', 'given'];
+    protected $fillable = ['quiz_attempt_id', 'question_id', 'round', 'correct', 'given', 'duration_ms'];
 
     protected $casts = [
         'correct' => 'boolean',

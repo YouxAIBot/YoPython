@@ -53,7 +53,9 @@ class MaterialScreen extends StatelessWidget {
               child: AppButton(
                 'Mulai kuis',
                 onPressed: () => Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(builder: (_) => QuizScreen.lesson(lesson: lesson)),
+                  MaterialPageRoute(
+                    builder: (_) => QuizScreen.lesson(lesson: lesson),
+                  ),
                 ),
               ),
             ),

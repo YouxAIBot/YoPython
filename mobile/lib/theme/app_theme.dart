@@ -48,7 +48,10 @@ class AppTheme {
       splashFactory: InkRipple.splashFactory,
     );
     return base.copyWith(
-      textTheme: base.textTheme.apply(bodyColor: AppColors.text, displayColor: AppColors.text),
+      textTheme: base.textTheme.apply(
+        bodyColor: AppColors.text,
+        displayColor: AppColors.text,
+      ),
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.ground,
         foregroundColor: AppColors.text,
@@ -65,11 +68,37 @@ class AppTheme {
 
 /// Gaya teks yang dipakai berulang.
 class AppText {
-  static const h1 = TextStyle(fontSize: 24, height: 1.2, fontWeight: FontWeight.w600, color: AppColors.text);
-  static const h2 = TextStyle(fontSize: 16, height: 1.3, fontWeight: FontWeight.w600, color: AppColors.text);
-  static const lead = TextStyle(fontSize: 15, height: 1.5, color: AppColors.muted);
-  static const body = TextStyle(fontSize: 16, height: 1.5, color: AppColors.text);
-  static const small = TextStyle(fontSize: 13, height: 1.4, color: AppColors.muted);
-  static const mono =
-  TextStyle(fontFamily: AppTheme.mono, fontSize: 15, fontWeight: FontWeight.w500, color: AppColors.text);
+  static const h1 = TextStyle(
+    fontSize: 24,
+    height: 1.2,
+    fontWeight: FontWeight.w600,
+    color: AppColors.text,
+  );
+  static const h2 = TextStyle(
+    fontSize: 16,
+    height: 1.3,
+    fontWeight: FontWeight.w600,
+    color: AppColors.text,
+  );
+  static const lead = TextStyle(
+    fontSize: 15,
+    height: 1.5,
+    color: AppColors.muted,
+  );
+  static const body = TextStyle(
+    fontSize: 16,
+    height: 1.5,
+    color: AppColors.text,
+  );
+  static const small = TextStyle(
+    fontSize: 13,
+    height: 1.4,
+    color: AppColors.muted,
+  );
+  static const mono = TextStyle(
+    fontFamily: AppTheme.mono,
+    fontSize: 15,
+    fontWeight: FontWeight.w500,
+    color: AppColors.text,
+  );
 }

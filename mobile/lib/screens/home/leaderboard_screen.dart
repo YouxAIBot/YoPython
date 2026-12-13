@@ -57,7 +57,11 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   String _resetIn() {
     final wib = DateTime.now().toUtc().add(const Duration(hours: 7));
     final daysToMonday = (8 - wib.weekday) % 7 == 0 ? 7 : (8 - wib.weekday) % 7;
-    final nextMonday = DateTime.utc(wib.year, wib.month, wib.day).add(Duration(days: daysToMonday));
+    final nextMonday = DateTime.utc(
+      wib.year,
+      wib.month,
+      wib.day,
+    ).add(Duration(days: daysToMonday));
     final left = nextMonday.difference(wib);
     return '${left.inDays} hari ${left.inHours % 24} jam';
   }
@@ -68,7 +72,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       children: [
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: 16),
-          child: SizedBox(height: 56, child: Row(children: [Brand(), Spacer(), StatBar()])),
+          child: SizedBox(
+            height: 56,
+            child: Row(children: [Brand(), Spacer(), StatBar()]),
+          ),
         ),
         Expanded(child: _body()),
       ],
@@ -78,14 +85,18 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   Widget _body() {
     final err = error;
     if (err != null && board == null) {
-      return err.isOffline ? OfflineView(onRetry: _load) : ErrorView(message: err.message, onRetry: _load);
+      return err.isOffline
+          ? OfflineView(onRetry: _load)
+          : ErrorView(message: err.message, onRetry: _load);
     }
     final b = board;
     if (b == null) return const YoLoader(message: 'Memuat peringkat...');
 
     final me = b.me;
     final division = AppState.user.value?.division ?? '';
-    final zoneXp = b.entries.length >= b.promoteZone ? b.entries[b.promoteZone - 1].xp : 0;
+    final zoneXp = b.entries.length >= b.promoteZone
+        ? b.entries[b.promoteZone - 1].xp
+        : 0;
     final gap = me == null ? 0 : zoneXp - me.xp + 1;
     final inZone = me != null && me.rank <= b.promoteZone;
 
@@ -100,14 +111,20 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             TextSpan(
               style: AppText.lead,
               children: [
-                TextSpan(text: '${division.isEmpty ? '' : '$division · '}reset dalam ${_resetIn()}. '),
+                TextSpan(
+                  text:
+                      '${division.isEmpty ? '' : '$division · '}reset dalam ${_resetIn()}. ',
+                ),
                 if (inZone)
                   const TextSpan(text: 'Kamu sedang di zona naik!')
                 else if (me != null && gap > 0) ...[
                   const TextSpan(text: 'Kurang '),
                   TextSpan(
                     text: '$gap XP',
-                    style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.text),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.text,
+                    ),
                   ),
                   const TextSpan(text: ' lagi untuk masuk zona naik.'),
                 ],
@@ -115,15 +132,23 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          if (b.entries.isEmpty) const Text('Belum ada pemain minggu ini.', style: AppText.lead),
+          if (b.entries.isEmpty)
+            const Text('Belum ada pemain minggu ini.', style: AppText.lead),
           for (var i = 0; i < b.entries.length; i++) ...[
-            _Row(entry: b.entries[i], color: _avatarColors[i % _avatarColors.length]),
+            _Row(
+              entry: b.entries[i],
+              color: _avatarColors[i % _avatarColors.length],
+            ),
             if (i == b.promoteZone - 1 && b.entries.length > b.promoteZone)
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
                 child: Text(
                   'Zona naik: ${b.promoteZone} teratas naik divisi',
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.muted),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.muted,
+                  ),
                 ),
               ),
           ],
@@ -159,14 +184,23 @@ class _Row extends StatelessWidget {
         children: [
           SizedBox(
             width: 28,
-            child: Text('${entry.rank}', style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.muted)),
+            child: Text(
+              '${entry.rank}',
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                color: AppColors.muted,
+              ),
+            ),
           ),
           CircleAvatar(
             radius: 18,
             backgroundColor: me ? AppColors.accent : color.bg,
             child: Text(
               entry.name.isEmpty ? '?' : entry.name[0].toUpperCase(),
-              style: TextStyle(color: me ? Colors.white : color.fg, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                color: me ? Colors.white : color.fg,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           const SizedBox(width: 14),
@@ -174,10 +208,15 @@ class _Row extends StatelessWidget {
             child: Text(
               me ? '${entry.name} (kamu)' : entry.name,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontWeight: me ? FontWeight.w600 : FontWeight.w500),
+              style: TextStyle(
+                fontWeight: me ? FontWeight.w600 : FontWeight.w500,
+              ),
             ),
           ),
-          Text('${entry.xp} ', style: const TextStyle(fontWeight: FontWeight.w500)),
+          Text(
+            '${entry.xp} ',
+            style: const TextStyle(fontWeight: FontWeight.w500),
+          ),
           const Text('XP', style: AppText.small),
         ],
       ),

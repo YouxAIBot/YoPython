@@ -7,7 +7,8 @@ import 'theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await ApiClient.instance.loadToken(); // token login tersimpan dari sesi sebelumnya
+  await ApiClient.instance
+      .loadToken(); // token login tersimpan dari sesi sebelumnya
   await SoundService.instance.load(); // pilihan suara nyala/mati
   runApp(const YoPythonApp());
 }

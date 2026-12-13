@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
-
+import 'motion.dart';
 
 /// Logo YoPython
 class YoMark extends StatelessWidget {
@@ -10,7 +10,8 @@ class YoMark extends StatelessWidget {
   const YoMark({super.key, this.size = 28, this.color = AppColors.accent});
 
   @override
-  Widget build(BuildContext context) => CustomPaint(size: Size.square(size), painter: _MarkPainter(color));
+  Widget build(BuildContext context) =>
+      CustomPaint(size: Size.square(size), painter: _MarkPainter(color));
 }
 
 class _MarkPainter extends CustomPainter {
@@ -30,9 +31,17 @@ class _MarkPainter extends CustomPainter {
     final p = Path()
       ..moveTo(5 * s, 26 * s)
       ..lineTo(18 * s, 26 * s)
-      ..arcToPoint(Offset(18 * s, 16 * s), radius: Radius.circular(5 * s), clockwise: false)
+      ..arcToPoint(
+        Offset(18 * s, 16 * s),
+        radius: Radius.circular(5 * s),
+        clockwise: false,
+      )
       ..lineTo(14 * s, 16 * s)
-      ..arcToPoint(Offset(14 * s, 6 * s), radius: Radius.circular(5 * s), clockwise: true)
+      ..arcToPoint(
+        Offset(14 * s, 6 * s),
+        radius: Radius.circular(5 * s),
+        clockwise: true,
+      )
       ..lineTo(23 * s, 6 * s);
     canvas.drawPath(p, stroke);
     canvas.drawCircle(Offset(27 * s, 6 * s), 3 * s, Paint()..color = color);
@@ -45,11 +54,17 @@ class _MarkPainter extends CustomPainter {
 class Brand extends StatelessWidget {
   const Brand({super.key});
   @override
-  Widget build(BuildContext context) => const Row(mainAxisSize: MainAxisSize.min, children: [
-    YoMark(),
-    SizedBox(width: 8),
-    Text('YoPython', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
-  ]);
+  Widget build(BuildContext context) => const Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      YoMark(),
+      SizedBox(width: 8),
+      Text(
+        'YoPython',
+        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+      ),
+    ],
+  );
 }
 
 enum BtnKind { primary, ghost, danger, white }
@@ -60,7 +75,13 @@ class AppButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final BtnKind kind;
   final double height;
-  const AppButton(this.label, {super.key, this.onPressed, this.kind = BtnKind.primary, this.height = 52});
+  const AppButton(
+    this.label, {
+    super.key,
+    this.onPressed,
+    this.kind = BtnKind.primary,
+    this.height = 52,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -87,20 +108,30 @@ class AppButton extends StatelessWidget {
       fg = AppColors.muted;
       side = BorderSide.none;
     }
-    return SizedBox(
-      width: double.infinity,
-      height: height,
-      child: TextButton(
-        onPressed: onPressed,
-        style: TextButton.styleFrom(
-          backgroundColor: bg,
-          foregroundColor: fg,
-          disabledBackgroundColor: bg,
-          disabledForegroundColor: fg,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radius), side: side),
-          textStyle: const TextStyle(fontFamily: AppTheme.sans, fontSize: 16, fontWeight: FontWeight.w600),
+    return PressScale(
+      enabled: enabled,
+      child: SizedBox(
+        width: double.infinity,
+        height: height,
+        child: TextButton(
+          onPressed: onPressed,
+          style: TextButton.styleFrom(
+            backgroundColor: bg,
+            foregroundColor: fg,
+            disabledBackgroundColor: bg,
+            disabledForegroundColor: fg,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppTheme.radius),
+              side: side,
+            ),
+            textStyle: const TextStyle(
+              fontFamily: AppTheme.sans,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          child: Text(label),
         ),
-        child: Text(label),
       ),
     );
   }
@@ -110,7 +141,12 @@ class CardBox extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
   final Color? borderColor;
-  const CardBox({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.borderColor});
+  const CardBox({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(16),
+    this.borderColor,
+  });
 
   @override
   Widget build(BuildContext context) => Container(
@@ -146,44 +182,62 @@ class SegmentedChoice extends StatelessWidget {
   final List<String> options;
   final int selected;
   final ValueChanged<int> onChanged;
-  const SegmentedChoice({super.key, required this.options, required this.selected, required this.onChanged});
+  const SegmentedChoice({
+    super.key,
+    required this.options,
+    required this.selected,
+    required this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: AppColors.raised, borderRadius: BorderRadius.circular(AppTheme.radius)),
-      child: Row(children: [
-        for (var i = 0; i < options.length; i++)
-          Expanded(
-            child: Semantics(
-              selected: i == selected,
-              button: true,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(6),
-                onTap: () => onChanged(i),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 150),
-                  height: 40,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: i == selected ? AppColors.surface : Colors.transparent,
-                    border: Border.all(color: i == selected ? AppColors.border : Colors.transparent),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    options[i],
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: i == selected ? FontWeight.w600 : FontWeight.w500,
-                      color: i == selected ? AppColors.text : AppColors.muted,
+      decoration: BoxDecoration(
+        color: AppColors.raised,
+        borderRadius: BorderRadius.circular(AppTheme.radius),
+      ),
+      child: Row(
+        children: [
+          for (var i = 0; i < options.length; i++)
+            Expanded(
+              child: Semantics(
+                selected: i == selected,
+                button: true,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(6),
+                  onTap: () => onChanged(i),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 150),
+                    height: 40,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: i == selected
+                          ? AppColors.surface
+                          : Colors.transparent,
+                      border: Border.all(
+                        color: i == selected
+                            ? AppColors.border
+                            : Colors.transparent,
+                      ),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      options[i],
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: i == selected
+                            ? FontWeight.w600
+                            : FontWeight.w500,
+                        color: i == selected ? AppColors.text : AppColors.muted,
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-      ]),
+        ],
+      ),
     );
   }
 }
@@ -246,20 +300,24 @@ class OptionTile extends StatelessWidget {
             constraints: BoxConstraints(minHeight: minHeight),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Row(children: [
-                Expanded(
-                  child: DefaultTextStyle.merge(
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                      color: state == OptState.dim ? AppColors.muted : AppColors.text,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: DefaultTextStyle.merge(
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: state == OptState.dim
+                            ? AppColors.muted
+                            : AppColors.text,
+                      ),
+                      child: child,
                     ),
-                    child: child,
                   ),
-                ),
-                ?trailing,
-                if (showRadio) _Radio(on: state == OptState.selected),
-              ]),
+                  ?trailing,
+                  if (showRadio) _Radio(on: state == OptState.selected),
+                ],
+              ),
             ),
           ),
         ),
@@ -279,7 +337,10 @@ class _Radio extends StatelessWidget {
     decoration: BoxDecoration(
       shape: BoxShape.circle,
       color: AppColors.soft,
-      border: Border.all(color: on ? AppColors.accent : AppColors.control, width: on ? 6 : 2),
+      border: Border.all(
+        color: on ? AppColors.accent : AppColors.control,
+        width: on ? 6 : 2,
+      ),
     ),
   );
 }
@@ -287,12 +348,23 @@ class _Radio extends StatelessWidget {
 class Pill extends StatelessWidget {
   final String text;
   final Color bg, fg;
-  const Pill(this.text, {super.key, this.bg = AppColors.raised, this.fg = AppColors.text});
+  const Pill(
+    this.text, {
+    super.key,
+    this.bg = AppColors.raised,
+    this.fg = AppColors.text,
+  });
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-    decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(11)),
-    child: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: fg)),
+    decoration: BoxDecoration(
+      color: bg,
+      borderRadius: BorderRadius.circular(11),
+    ),
+    child: Text(
+      text,
+      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: fg),
+    ),
   );
 }
 

@@ -20,21 +20,32 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: IndexedStack(index: tab, children: const [HomeScreen(), LeaderboardScreen(), ProfileScreen()]),
+        child: IndexedStack(
+          index: tab,
+          children: const [HomeScreen(), LeaderboardScreen(), ProfileScreen()],
+        ),
       ),
       bottomNavigationBar: NavigationBarTheme(
         data: NavigationBarThemeData(
           backgroundColor: AppColors.surface,
           indicatorColor: AppColors.soft,
           labelTextStyle: WidgetStateProperty.resolveWith(
-                (s) => TextStyle(
+            (s) => TextStyle(
               fontSize: 12,
-              fontWeight: s.contains(WidgetState.selected) ? FontWeight.w600 : FontWeight.w500,
-              color: s.contains(WidgetState.selected) ? AppColors.ink : AppColors.muted,
+              fontWeight: s.contains(WidgetState.selected)
+                  ? FontWeight.w600
+                  : FontWeight.w500,
+              color: s.contains(WidgetState.selected)
+                  ? AppColors.ink
+                  : AppColors.muted,
             ),
           ),
           iconTheme: WidgetStateProperty.resolveWith(
-                (s) => IconThemeData(color: s.contains(WidgetState.selected) ? AppColors.accent : AppColors.muted),
+            (s) => IconThemeData(
+              color: s.contains(WidgetState.selected)
+                  ? AppColors.accent
+                  : AppColors.muted,
+            ),
           ),
         ),
         child: NavigationBar(
@@ -51,7 +62,11 @@ class _MainShellState extends State<MainShell> {
               selectedIcon: Icon(Icons.emoji_events),
               label: 'Peringkat',
             ),
-            NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profil'),
+            NavigationDestination(
+              icon: Icon(Icons.person_outline),
+              selectedIcon: Icon(Icons.person),
+              label: 'Profil',
+            ),
           ],
         ),
       ),

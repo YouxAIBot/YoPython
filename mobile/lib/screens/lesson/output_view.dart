@@ -10,7 +10,13 @@ class OutputView extends StatefulWidget {
   final bool locked;
   final Solution? solution;
   final ValueChanged<QAnswer> onChanged;
-  const OutputView({super.key, required this.q, required this.locked, required this.solution, required this.onChanged});
+  const OutputView({
+    super.key,
+    required this.q,
+    required this.locked,
+    required this.solution,
+    required this.onChanged,
+  });
 
   @override
   State<OutputView> createState() => _OutputViewState();
@@ -30,7 +36,11 @@ class _OutputViewState extends State<OutputView> with ChoiceLogic<OutputView> {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [CodeBlock(widget.q.code), const SizedBox(height: 16), options()],
+      children: [
+        CodeBlock(widget.q.code),
+        const SizedBox(height: 16),
+        options(),
+      ],
     );
   }
 }

@@ -4,6 +4,7 @@ import '../../models/api_models.dart';
 import '../../models/models.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
+import '../../widgets/motion.dart';
 
 /// 11 Ringkasan lesson. Semua angka (XP, streak, target) berasal dari hasil POST /attempts/{id}/finish.
 class SummaryScreen extends StatelessWidget {
@@ -23,8 +24,11 @@ class SummaryScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final practice = lesson == null;
     final user = result.user;
-    final acc = result.total == 0 ? 0 : (result.correct * 100 / result.total).round();
-    final time = '${duration.inMinutes}:${(duration.inSeconds % 60).toString().padLeft(2, '0')}';
+    final acc = result.total == 0
+        ? 0
+        : (result.correct * 100 / result.total).round();
+    final time =
+        '${duration.inMinutes}:${(duration.inSeconds % 60).toString().padLeft(2, '0')}';
     final subtitle = practice
         ? 'Latihan ulang · ${result.correct} dari ${result.total} soal benar'
         : '${lesson!.title} · ${result.correct} dari ${result.total} soal benar';
@@ -32,16 +36,18 @@ class SummaryScreen extends StatelessWidget {
     final progress = (user.dailyXp / target).clamp(0.0, 1.0);
     final left = target - user.dailyXp;
 
-    Widget kv(String k, String v) => Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Row(
-            children: [
-              Text(k, style: const TextStyle(color: AppColors.muted)),
-              const Spacer(),
-              Text(v, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500)),
-            ],
-          ),
-        );
+    const valueStyle = TextStyle(fontSize: 20, fontWeight: FontWeight.w500);
+    Widget row(String k, Widget v) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: Row(
+        children: [
+          Text(k, style: const TextStyle(color: AppColors.muted)),
+          const Spacer(),
+          v,
+        ],
+      ),
+    );
+    Widget kv(String k, String v) => row(k, Text(v, style: valueStyle));
     const divider = Divider(height: 1, color: AppColors.rule);
 
     return Scaffold(
@@ -56,9 +62,16 @@ class SummaryScreen extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
                 children: [
-                  Text(
-                    practice ? 'Latihan selesai' : (result.perfect ? 'Sempurna!' : 'Lesson selesai'),
-                    style: AppText.h1.copyWith(fontSize: 32),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Pop(
+                      child: Text(
+                        practice
+                            ? 'Latihan selesai'
+                            : (result.perfect ? 'Sempurna!' : 'Lesson selesai'),
+                        style: AppText.h1.copyWith(fontSize: 32),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Text(subtitle, style: AppText.lead),
@@ -67,7 +80,14 @@ class SummaryScreen extends StatelessWidget {
                     padding: EdgeInsets.zero,
                     child: Column(
                       children: [
-                        kv('XP didapat', '+${result.xpEarned}'),
+                        row(
+                          'XP didapat',
+                          CountUp(
+                            result.xpEarned,
+                            prefix: '+',
+                            style: valueStyle,
+                          ),
+                        ),
                         divider,
                         kv('Akurasi', '$acc%'),
                         divider,
@@ -97,7 +117,9 @@ class SummaryScreen extends StatelessWidget {
                                     child: Text(
                                       r.chosenText ?? '',
                                       textAlign: TextAlign.right,
-                                      style: AppText.small.copyWith(fontFamily: AppTheme.mono),
+                                      style: AppText.small.copyWith(
+                                        fontFamily: AppTheme.mono,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -121,14 +143,19 @@ class SummaryScreen extends StatelessWidget {
                           children: [
                             const Text('Target harian', style: AppText.h2),
                             const Spacer(),
-                            Text('${user.dailyXp} dari ${user.dailyTarget} XP', style: AppText.small),
+                            Text(
+                              '${user.dailyXp} dari ${user.dailyTarget} XP',
+                              style: AppText.small,
+                            ),
                           ],
                         ),
                         const SizedBox(height: 10),
                         ProgressTrack(progress),
                         const SizedBox(height: 8),
                         Text(
-                          left <= 0 ? 'Target hari ini tercapai. Mantap!' : '$left XP lagi untuk mencapai targetmu hari ini.',
+                          left <= 0
+                              ? 'Target hari ini tercapai. Mantap!'
+                              : '$left XP lagi untuk mencapai targetmu hari ini.',
                           style: AppText.small,
                         ),
                       ],
@@ -139,7 +166,10 @@ class SummaryScreen extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-              child: AppButton('Kembali ke Home', onPressed: () => Navigator.of(context).pop()),
+              child: AppButton(
+                'Kembali ke Home',
+                onPressed: () => Navigator.of(context).pop(),
+              ),
             ),
           ],
         ),

@@ -273,9 +273,9 @@ class GameService
         return $choiceOk;
     }
 
-    public function answer(User $user, QuizAttempt $attempt, Question $question, array $given): array
+    public function answer(User $user, QuizAttempt $attempt, Question $question, array $given, ?int $durationMs = null): array
     {
-        return DB::transaction(function () use ($user, $attempt, $question, $given) {
+        return DB::transaction(function () use ($user, $attempt, $question, $given, $durationMs) {
             $attempt = QuizAttempt::lockForUpdate()->findOrFail($attempt->id);
             $user = User::lockForUpdate()->findOrFail($user->id);
             $this->refillHearts($user);
@@ -305,6 +305,7 @@ class GameService
                 'round' => $round,
                 'correct' => $correct,
                 'given' => $given,
+                'duration_ms' => $durationMs,
             ]);
             if ($round === 1) {
                 $attempt->increment('answered');

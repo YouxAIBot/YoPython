@@ -7,11 +7,16 @@ final _token = RegExp(
   r'''(#.*$)|("[^"]*"|'[^']*')|(\b\d+(?:\.\d+)?\b)|(\b(?:print|if|else|elif|for|while|in|def|return|type|input|len|int|str|float|True|False|and|or|not)\b)''',
 );
 
-List<InlineSpan> highlightPython(String line, {Color base = AppColors.codeInk}) {
+List<InlineSpan> highlightPython(
+  String line, {
+  Color base = AppColors.codeInk,
+}) {
   final spans = <InlineSpan>[];
   var last = 0;
   for (final m in _token.allMatches(line)) {
-    if (m.start > last) spans.add(TextSpan(text: line.substring(last, m.start)));
+    if (m.start > last) {
+      spans.add(TextSpan(text: line.substring(last, m.start)));
+    }
     final Color c;
     if (m.group(1) != null) {
       c = AppColors.codeComment;
@@ -34,7 +39,12 @@ List<InlineSpan> highlightPython(String line, {Color base = AppColors.codeInk}) 
   return spans;
 }
 
-const codeStyle = TextStyle(fontFamily: AppTheme.mono, fontSize: 15, height: 1.9, color: AppColors.codeInk);
+const codeStyle = TextStyle(
+  fontFamily: AppTheme.mono,
+  fontSize: 15,
+  height: 1.9,
+  color: AppColors.codeInk,
+);
 
 /// Blok kode gelap. [blank] mengganti `___` dengan kotak isian.
 class CodeBlock extends StatelessWidget {
@@ -48,10 +58,16 @@ class CodeBlock extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-      decoration: BoxDecoration(color: AppColors.code, borderRadius: BorderRadius.circular(AppTheme.radius)),
+      decoration: BoxDecoration(
+        color: AppColors.code,
+        borderRadius: BorderRadius.circular(AppTheme.radius),
+      ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [for (final l in lines) _line(l)]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [for (final l in lines) _line(l)],
+        ),
       ),
     );
   }
@@ -77,7 +93,10 @@ class CodeBlock extends StatelessWidget {
                 border: Border.all(color: const Color(0xFF7CA9B6), width: 1.5),
                 borderRadius: BorderRadius.circular(4),
               ),
-              child: Text(blank ?? ' ', style: style.copyWith(color: Colors.white, height: 1.5)),
+              child: Text(
+                blank ?? ' ',
+                style: style.copyWith(color: Colors.white, height: 1.5),
+              ),
             ),
           ),
           ...highlightPython(parts.sublist(1).join('___')),
@@ -97,15 +116,22 @@ class OutputBox extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: double.infinity,
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-    decoration: BoxDecoration(color: AppColors.posSoft, borderRadius: BorderRadius.circular(AppTheme.radius)),
+    decoration: BoxDecoration(
+      color: AppColors.posSoft,
+      borderRadius: BorderRadius.circular(AppTheme.radius),
+    ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
-          padding: EdgeInsets.only(top: 2),
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
           child: Text(
             label,
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.posInk),
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: AppColors.posInk,
+            ),
           ),
         ),
         const SizedBox(width: 12),
@@ -113,4 +139,4 @@ class OutputBox extends StatelessWidget {
       ],
     ),
   );
-}
+}

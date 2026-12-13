@@ -381,3 +381,16 @@ it('mengirim target output di bawah soal, kecuali soal prediksi output', functio
         ->and($questions['u2l1q4'])->not->toHaveKey('target_output')
         ->and($questions['u2l1q2'])->not->toHaveKey('target_output'); // kosong = tidak dikirim
 });
+
+it('mencatat lama menjawab tiap soal (FR-U-33) dan menolak angka yang tidak masuk akal', function () {
+    $h = registerPlayer();
+    $id = $this->postJson('/api/lessons/u2l1/start', [], $h)->assertCreated()->json('attempt_id');
+    $key = App\Models\Question::where('slug', 'u2l1q4')->first();
+
+    $this->postJson("/api/attempts/$id/answer", ['question' => 'u2l1q4', 'choice' => $key->correct_index, 'duration_ms' => -5], $h)
+        ->assertStatus(422);
+    $this->postJson("/api/attempts/$id/answer", ['question' => 'u2l1q4', 'choice' => $key->correct_index, 'duration_ms' => 8450], $h)
+        ->assertOk();
+
+    expect(App\Models\QuizAnswer::where('quiz_attempt_id', $id)->value('duration_ms'))->toBe(8450);
+});

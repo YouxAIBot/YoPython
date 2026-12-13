@@ -76,12 +76,16 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _body() {
     final err = error;
     if (err != null && data == null) {
-      return err.isOffline ? OfflineView(onRetry: _load) : ErrorView(message: err.message, onRetry: _load);
+      return err.isOffline
+          ? OfflineView(onRetry: _load)
+          : ErrorView(message: err.message, onRetry: _load);
     }
     final d = data;
     if (d == null) return const YoLoader(message: 'Memuat materi...');
     if (d.units.isEmpty) {
-      return const Center(child: Text('Belum ada materi yang terbit.', style: AppText.lead));
+      return const Center(
+        child: Text('Belum ada materi yang terbit.', style: AppText.lead),
+      );
     }
 
     return RefreshIndicator(
@@ -93,7 +97,10 @@ class _HomeScreenState extends State<HomeScreen> {
             _UnitHeader(unit: unit),
             const SizedBox(height: 20),
             for (var i = 0; i < unit.lessons.length; i++)
-              _PathItem(lesson: unit.lessons[i], last: i == unit.lessons.length - 1),
+              _PathItem(
+                lesson: unit.lessons[i],
+                last: i == unit.lessons.length - 1,
+              ),
             const SizedBox(height: 28),
           ],
           ValueListenableBuilder<UserStats?>(
@@ -102,15 +109,24 @@ class _HomeScreenState extends State<HomeScreen> {
               final count = user?.wrongToPractice ?? 0;
               if (count == 0) return const SizedBox.shrink();
               return CardBox(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
                 child: Row(
                   children: [
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Ulangi soal yang salah', style: AppText.h2),
-                          Text('$count soal · tanpa nyawa', style: AppText.small),
+                          const Text(
+                            'Ulangi soal yang salah',
+                            style: AppText.h2,
+                          ),
+                          Text(
+                            '$count soal · tanpa nyawa',
+                            style: AppText.small,
+                          ),
                         ],
                       ),
                     ),
@@ -121,7 +137,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         kind: BtnKind.ghost,
                         height: 40,
                         onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const QuizScreen.practice()),
+                          MaterialPageRoute(
+                            builder: (_) => const QuizScreen.practice(),
+                          ),
                         ),
                       ),
                     ),
@@ -143,7 +161,9 @@ class _UnitHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final total = unit.lessons.length;
-    final done = unit.lessons.where((l) => l.status == LessonStatus.done).length;
+    final done = unit.lessons
+        .where((l) => l.status == LessonStatus.done)
+        .length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -175,19 +195,34 @@ class _PathItem extends StatelessWidget {
     void open() {
       // FR-U-15: nyawa habis -> lesson tetap terlihat, tapi pemain diarahkan ke layar pemulihan nyawa.
       if ((AppState.user.value?.hearts ?? 1) <= 0) {
-        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const NoHeartsScreen()));
+        Navigator.of(context)
+            .push(MaterialPageRoute(builder: (_) => const NoHeartsScreen()));
         return;
       }
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => MaterialScreen(lesson: lesson)));
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => MaterialScreen(lesson: lesson)));
     }
 
     final Widget node;
     if (done) {
-      node = _node(AppColors.accent, null, const Icon(Icons.check, color: Colors.white, size: 20));
+      node = _node(
+        AppColors.accent,
+        null,
+        const Icon(Icons.check, color: Colors.white, size: 20),
+      );
     } else if (isCurrent) {
-      node = _node(AppColors.soft, AppColors.accent, const Icon(Icons.play_arrow, color: AppColors.accent, size: 20));
+      node = _node(
+        AppColors.soft,
+        AppColors.accent,
+        const Icon(Icons.play_arrow, color: AppColors.accent, size: 20),
+      );
     } else {
-      node = _node(AppColors.raised, null, const Icon(Icons.lock_outline, color: AppColors.muted, size: 18));
+      node = _node(
+        AppColors.raised,
+        null,
+        const Icon(Icons.lock_outline, color: AppColors.muted, size: 18),
+      );
     }
     final connector = last
         ? const SizedBox(height: 0)
@@ -211,7 +246,13 @@ class _PathItem extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(lesson.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+              Text(
+                lesson.title,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               Text(
                 'Lesson ${lesson.number} · ${lesson.questions.length} soal · sekitar ${lesson.minutes} menit',
                 style: AppText.small,
@@ -230,8 +271,8 @@ class _PathItem extends StatelessWidget {
       final meta = done
           ? 'Lesson ${lesson.number} · selesai, ${lesson.bestCorrect ?? 0} dari ${lesson.questions.length} benar'
           : (lesson.questions.isEmpty
-              ? 'Lesson ${lesson.number} · soal sedang disiapkan'
-              : 'Lesson ${lesson.number} · terbuka setelah lesson sebelumnya selesai');
+                ? 'Lesson ${lesson.number} · soal sedang disiapkan'
+                : 'Lesson ${lesson.number} · terbuka setelah lesson sebelumnya selesai');
       content = Padding(
         padding: EdgeInsets.only(top: 6, bottom: last ? 0 : 22),
         child: Column(
@@ -258,7 +299,11 @@ class _PathItem extends StatelessWidget {
           : () {
               if (locked) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Terkunci. Selesaikan lesson sebelumnya dulu untuk membukanya.')),
+                  const SnackBar(
+                    content: Text(
+                      'Terkunci. Selesaikan lesson sebelumnya dulu untuk membukanya.',
+                    ),
+                  ),
                 );
               } else {
                 open(); // lesson selesai bisa diulang
@@ -278,15 +323,15 @@ class _PathItem extends StatelessWidget {
   }
 
   Widget _node(Color bg, Color? ring, Widget icon) => Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          color: bg,
-          shape: BoxShape.circle,
-          border: ring == null ? null : Border.all(color: ring, width: 2),
-        ),
-        child: Center(child: icon),
-      );
+    width: 40,
+    height: 40,
+    decoration: BoxDecoration(
+      color: bg,
+      shape: BoxShape.circle,
+      border: ring == null ? null : Border.all(color: ring, width: 2),
+    ),
+    child: Center(child: icon),
+  );
 }
 
 /// Info nyawa saat status bar diketuk.
@@ -297,7 +342,9 @@ void showHeartsSheet(BuildContext context) {
   showModalBottomSheet(
     context: context,
     backgroundColor: AppColors.surface,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+    ),
     builder: (ctx) => Padding(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
       child: Column(
@@ -311,7 +358,11 @@ void showHeartsSheet(BuildContext context) {
               for (var i = 0; i < max; i++)
                 Padding(
                   padding: const EdgeInsets.only(right: 6),
-                  child: Icon(i < hearts ? Icons.favorite : Icons.favorite_border, color: AppColors.neg, size: 28),
+                  child: Icon(
+                    i < hearts ? Icons.favorite : Icons.favorite_border,
+                    color: AppColors.neg,
+                    size: 28,
+                  ),
                 ),
             ],
           ),
@@ -321,7 +372,10 @@ void showHeartsSheet(BuildContext context) {
             style: AppText.lead,
           ),
           const SizedBox(height: 4),
-          Text('Streak ${user?.streak ?? 0} hari · ${user?.xp ?? 0} XP total', style: AppText.small),
+          Text(
+            'Streak ${user?.streak ?? 0} hari · ${user?.xp ?? 0} XP total',
+            style: AppText.small,
+          ),
         ],
       ),
     ),

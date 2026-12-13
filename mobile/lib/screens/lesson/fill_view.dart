@@ -12,7 +12,13 @@ class FillView extends StatefulWidget {
   final bool locked;
   final Solution? solution;
   final ValueChanged<QAnswer> onChanged;
-  const FillView({super.key, required this.q, required this.locked, required this.solution, required this.onChanged});
+  const FillView({
+    super.key,
+    required this.q,
+    required this.locked,
+    required this.solution,
+    required this.onChanged,
+  });
 
   @override
   State<FillView> createState() => _FillViewState();
@@ -33,7 +39,10 @@ class _FillViewState extends State<FillView> with ChoiceLogic<FillView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CodeBlock(widget.q.code, blank: selected == null ? null : widget.q.choices[selected!]),
+        CodeBlock(
+          widget.q.code,
+          blank: selected == null ? null : widget.q.choices[selected!],
+        ),
         const SizedBox(height: 16),
         const Text('Pilih jawaban untuk kotak kosong', style: AppText.small),
         const SizedBox(height: 10),
@@ -48,7 +57,9 @@ class _FillViewState extends State<FillView> with ChoiceLogic<FillView> {
                   minHeight: 48,
                   state: stateOf(i),
                   onTap: () => pick(i),
-                  child: Center(child: Text(widget.q.choices[i], style: AppText.mono)),
+                  child: Center(
+                    child: Text(widget.q.choices[i], style: AppText.mono),
+                  ),
                 ),
               ),
           ],

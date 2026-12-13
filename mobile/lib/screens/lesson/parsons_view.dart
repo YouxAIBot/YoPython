@@ -8,10 +8,17 @@ import 'question_views.dart';
 /// 06 Susun kode: ketuk baris dari bank untuk mengisi slot.
 class ParsonsView extends StatefulWidget {
   final ParsonsQuestion q;
-  final bool locked; // true setelah Periksa: tidak bisa diubah, warna hasil tampil
+  final bool
+  locked; // true setelah Periksa: tidak bisa diubah, warna hasil tampil
   final Solution? solution;
   final ValueChanged<QAnswer> onChanged;
-  const ParsonsView({super.key, required this.q, required this.locked, required this.solution, required this.onChanged});
+  const ParsonsView({
+    super.key,
+    required this.q,
+    required this.locked,
+    required this.solution,
+    required this.onChanged,
+  });
 
   @override
   State<ParsonsView> createState() => _ParsonsViewState();
@@ -32,7 +39,11 @@ class _ParsonsViewState extends State<ParsonsView> {
   }
 
   void _place(int i) {
-    if (widget.locked || placed.contains(i) || placed.length >= widget.q.answerLength) return;
+    if (widget.locked ||
+        placed.contains(i) ||
+        placed.length >= widget.q.answerLength) {
+      return;
+    }
     setState(() => placed.add(i));
     _emit();
   }
@@ -55,7 +66,9 @@ class _ParsonsViewState extends State<ParsonsView> {
   @override
   Widget build(BuildContext context) {
     final q = widget.q;
-    final OptState placedState = !widget.locked ? OptState.selected : (_isRight ? OptState.correct : OptState.wrong);
+    final OptState placedState = !widget.locked
+        ? OptState.selected
+        : (_isRight ? OptState.correct : OptState.wrong);
     final order = widget.solution?.order;
 
     return Column(
@@ -71,7 +84,11 @@ class _ParsonsViewState extends State<ParsonsView> {
               ],
               for (var s = 0; s < q.answerLength; s++) ...[
                 if (s < placed.length)
-                  _CodeLine(q.bank[placed[s]], state: placedState, onTap: () => _remove(s))
+                  _CodeLine(
+                    q.bank[placed[s]],
+                    state: placedState,
+                    onTap: () => _remove(s),
+                  )
                 else
                   const _Slot(),
                 if (s < q.answerLength - 1) const SizedBox(height: 8),
@@ -89,10 +106,16 @@ class _ParsonsViewState extends State<ParsonsView> {
           ],
         ],
         const SizedBox(height: 12),
-        const Text('Ketuk baris untuk memindahkannya ke atas. Ketuk lagi untuk mengeluarkannya.', style: AppText.small),
+        const Text(
+          'Ketuk baris untuk memindahkannya ke atas. Ketuk lagi untuk mengeluarkannya.',
+          style: AppText.small,
+        ),
         const SizedBox(height: 12),
         for (var i = 0; i < q.bank.length; i++) ...[
-          if (placed.contains(i)) const _Slot(dotted: true) else _CodeLine(q.bank[i], onTap: () => _place(i)),
+          if (placed.contains(i))
+            const _Slot(dotted: true)
+          else
+            _CodeLine(q.bank[i], onTap: () => _place(i)),
           const SizedBox(height: 10),
         ],
       ],
@@ -105,7 +128,12 @@ class _CodeLine extends StatelessWidget {
   final OptState state;
   final VoidCallback? onTap;
   final Color? fill;
-  const _CodeLine(this.text, {this.state = OptState.idle, this.onTap, this.fill});
+  const _CodeLine(
+    this.text, {
+    this.state = OptState.idle,
+    this.onTap,
+    this.fill,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -114,7 +142,10 @@ class _CodeLine extends StatelessWidget {
         height: 48,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         alignment: Alignment.centerLeft,
-        decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(AppTheme.radius)),
+        decoration: BoxDecoration(
+          color: fill,
+          borderRadius: BorderRadius.circular(AppTheme.radius),
+        ),
         child: Text(text, style: AppText.mono),
       );
     }
@@ -133,11 +164,11 @@ class _Slot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        height: 48,
-        decoration: BoxDecoration(
-          color: dotted ? AppColors.ground : null,
-          border: Border.all(color: AppColors.control, width: 1.5),
-          borderRadius: BorderRadius.circular(AppTheme.radius),
-        ),
-      );
+    height: 48,
+    decoration: BoxDecoration(
+      color: dotted ? AppColors.ground : null,
+      border: Border.all(color: AppColors.control, width: 1.5),
+      borderRadius: BorderRadius.circular(AppTheme.radius),
+    ),
+  );
 }

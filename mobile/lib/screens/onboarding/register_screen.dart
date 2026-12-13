@@ -14,7 +14,11 @@ import '../home/main_shell.dart';
 class RegisterScreen extends StatefulWidget {
   final int dailyGoalXp;
   final bool startWithLogin;
-  const RegisterScreen({super.key, this.dailyGoalXp = 20, this.startWithLogin = false});
+  const RegisterScreen({
+    super.key,
+    this.dailyGoalXp = 20,
+    this.startWithLogin = false,
+  });
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -57,10 +61,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
             )
           : await api.login(email: _email.text.trim(), password: _pass.text);
       if (!mounted) return;
-      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const MainShell()), (_) => false);
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const MainShell()),
+        (_) => false,
+      );
     } on ApiException catch (e) {
       if (!mounted) return;
-      setState(() => serverError = e.isOffline ? 'Tidak bisa terhubung ke server. Cek internetmu.' : e.message);
+      setState(
+        () => serverError = e.isOffline
+            ? 'Tidak bisa terhubung ke server. Cek internetmu.'
+            : e.message,
+      );
     } finally {
       if (mounted) setState(() => loading = false);
     }
@@ -68,7 +79,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   void _forgot() {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Fitur atur ulang kata sandi menyusul di sprint berikutnya.')),
+      const SnackBar(
+        content: Text(
+          'Fitur atur ulang kata sandi menyusul di sprint berikutnya.',
+        ),
+      ),
     );
   }
 
@@ -98,7 +113,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Widget _label(String t) => Padding(
     padding: const EdgeInsets.only(bottom: 6, top: 14),
-    child: Text(t, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+    child: Text(
+      t,
+      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+    ),
   );
 
   @override
@@ -117,10 +135,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     SegmentedChoice(
                       options: const ['Daftar', 'Masuk'],
                       selected: mode,
-                      onChanged: (i) => setState(() => mode = i),
+                      onChanged: (i) => setState(() {
+                        mode = i;
+                        serverError =
+                            null; // pesan error tab lain tidak ikut terbawa
+                      }),
                     ),
                     const SizedBox(height: 16),
-                    Text(isRegister ? 'Buat akunmu' : 'Masuk ke akunmu', style: AppText.h1),
+                    Text(
+                      isRegister ? 'Buat akunmu' : 'Masuk ke akunmu',
+                      style: AppText.h1,
+                    ),
                     const SizedBox(height: 6),
                     Text(
                       isRegister
@@ -134,7 +159,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         controller: _name,
                         textInputAction: TextInputAction.next,
                         decoration: _deco('Contoh: Rina'),
-                        validator: (v) => (v == null || v.trim().isEmpty) ? 'Nama panggilan wajib diisi' : null,
+                        validator: (v) => (v == null || v.trim().isEmpty)
+                            ? 'Nama panggilan wajib diisi'
+                            : null,
                       ),
                     ],
                     _label('Email'),
@@ -146,7 +173,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       validator: (v) {
                         final t = v?.trim() ?? '';
                         if (t.isEmpty) return 'Email wajib diisi';
-                        if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(t)) return 'Format email belum benar';
+                        if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(t)) {
+                          return 'Format email belum benar';
+                        }
                         return null;
                       },
                     ),
@@ -157,20 +186,34 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       decoration: _deco(
                         'Minimal 8 karakter',
                         suffix: IconButton(
-                          tooltip: hidePass ? 'Tampilkan kata sandi' : 'Sembunyikan kata sandi',
-                          icon: Icon(hidePass ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                          tooltip: hidePass
+                              ? 'Tampilkan kata sandi'
+                              : 'Sembunyikan kata sandi',
+                          icon: Icon(
+                            hidePass
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                          ),
                           onPressed: () => setState(() => hidePass = !hidePass),
                         ),
                       ),
-                      validator: (v) => (v == null || v.length < 8) ? 'Kata sandi minimal 8 karakter' : null,
+                      validator: (v) => (v == null || v.length < 8)
+                          ? 'Kata sandi minimal 8 karakter'
+                          : null,
                     ),
                     if (!isRegister)
                       Align(
                         alignment: Alignment.centerLeft,
                         child: TextButton(
                           onPressed: _forgot,
-                          style: TextButton.styleFrom(foregroundColor: AppColors.ink, padding: EdgeInsets.zero),
-                          child: const Text('Lupa kata sandi?', style: TextStyle(fontWeight: FontWeight.w600)),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.ink,
+                            padding: EdgeInsets.zero,
+                          ),
+                          child: const Text(
+                            'Lupa kata sandi?',
+                            style: TextStyle(fontWeight: FontWeight.w600),
+                          ),
                         ),
                       ),
                     if (serverError != null)
@@ -180,9 +223,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
                             color: AppColors.negSoft,
-                            borderRadius: BorderRadius.circular(AppTheme.radius),
+                            borderRadius: BorderRadius.circular(
+                              AppTheme.radius,
+                            ),
                           ),
-                          child: Text(serverError!, style: const TextStyle(color: AppColors.negInk)),
+                          child: Text(
+                            serverError!,
+                            style: const TextStyle(color: AppColors.negInk),
+                          ),
                         ),
                       ),
                   ],

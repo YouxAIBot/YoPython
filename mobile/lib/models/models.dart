@@ -5,7 +5,11 @@ class Unit {
   final int number;
   final String title;
   final List<Lesson> lessons;
-  const Unit({required this.number, required this.title, required this.lessons});
+  const Unit({
+    required this.number,
+    required this.title,
+    required this.lessons,
+  });
 }
 
 /// Status lesson di Home (FR-U-11).
@@ -17,7 +21,8 @@ class Lesson {
   final int number;
   final String title;
   final LessonStatus status;
-  final int? bestCorrect; // jumlah benar terbaik, null kalau belum pernah selesai
+  final int?
+  bestCorrect; // jumlah benar terbaik, null kalau belum pernah selesai
   final LessonIntro intro;
   final List<Question> questions;
   const Lesson({
@@ -40,7 +45,12 @@ class LessonIntro {
   final String body;
   final List<String> code;
   final String output;
-  const LessonIntro({required this.heading, required this.body, required this.code, required this.output});
+  const LessonIntro({
+    required this.heading,
+    required this.body,
+    required this.code,
+    required this.output,
+  });
 }
 
 /// Semua tipe soal turunan dari Question.
@@ -114,7 +124,12 @@ class SpotBugQuestion extends ChoiceQuestion {
 
 /// Prediksi output.
 class OutputQuestion extends ChoiceQuestion {
-  const OutputQuestion({required super.id, required super.prompt, required super.code, required super.choices});
+  const OutputQuestion({
+    required super.id,
+    required super.prompt,
+    required super.code,
+    required super.choices,
+  });
 
   @override
   String get kindLabel => 'Prediksi output';

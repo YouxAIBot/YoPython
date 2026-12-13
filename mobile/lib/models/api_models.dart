@@ -44,30 +44,36 @@ class UserStats {
   });
 
   factory UserStats.fromJson(Map<String, dynamic> j) => UserStats(
-        id: j['id'] as int,
-        name: j['name'] as String,
-        email: j['email'] as String,
-        joinedAt: j['joined_at'] == null ? null : DateTime.tryParse(j['joined_at'] as String),
-        division: j['division'] as String? ?? '',
-        xp: j['xp'] as int,
-        hearts: j['hearts'] as int,
-        maxHearts: j['max_hearts'] as int,
-        nextHeartIn: j['next_heart_in'] == null ? null : Duration(seconds: j['next_heart_in'] as int),
-        streak: j['streak'] as int,
-        bestStreak: j['best_streak'] as int,
-        dailyTarget: j['daily_target'] as int,
-        dailyXp: j['daily_xp'] as int? ?? 0,
-        lessonsToday: j['lessons_today'] as int? ?? 0,
-        lessonsDone: j['lessons_done'] as int,
-        accuracy: j['accuracy'] as int,
-        wrongToPractice: j['wrong_to_practice'] as int? ?? 0,
-        activity: [for (final a in (j['activity'] as List? ?? const [])) a as int],
-      );
+    id: j['id'] as int,
+    name: j['name'] as String,
+    email: j['email'] as String,
+    joinedAt: j['joined_at'] == null
+        ? null
+        : DateTime.tryParse(j['joined_at'] as String),
+    division: j['division'] as String? ?? '',
+    xp: j['xp'] as int,
+    hearts: j['hearts'] as int,
+    maxHearts: j['max_hearts'] as int,
+    nextHeartIn: j['next_heart_in'] == null
+        ? null
+        : Duration(seconds: j['next_heart_in'] as int),
+    streak: j['streak'] as int,
+    bestStreak: j['best_streak'] as int,
+    dailyTarget: j['daily_target'] as int,
+    dailyXp: j['daily_xp'] as int? ?? 0,
+    lessonsToday: j['lessons_today'] as int? ?? 0,
+    lessonsDone: j['lessons_done'] as int,
+    accuracy: j['accuracy'] as int,
+    wrongToPractice: j['wrong_to_practice'] as int? ?? 0,
+    activity: [for (final a in (j['activity'] as List? ?? const [])) a as int],
+  );
 }
 
 // ------------------------------------------------------------ Kurikulum & kuis
 
-List<String> _strings(dynamic list) => [for (final s in (list as List? ?? const [])) s.toString()];
+List<String> _strings(dynamic list) => [
+  for (final s in (list as List? ?? const [])) s.toString(),
+];
 
 /// Hasil GET /api/curriculum.
 class CurriculumData {
@@ -78,16 +84,19 @@ class CurriculumData {
   List<Lesson> get allLessons => [for (final u in units) ...u.lessons];
 
   factory CurriculumData.fromJson(Map<String, dynamic> j) => CurriculumData(
-        currentLessonId: j['current_lesson'] as String?,
-        units: [
-          for (final u in j['units'] as List)
-            Unit(
-              number: (u as Map<String, dynamic>)['number'] as int,
-              title: u['title'] as String,
-              lessons: [for (final l in u['lessons'] as List) lessonFromJson(l as Map<String, dynamic>)],
-            ),
-        ],
-      );
+    currentLessonId: j['current_lesson'] as String?,
+    units: [
+      for (final u in j['units'] as List)
+        Unit(
+          number: (u as Map<String, dynamic>)['number'] as int,
+          title: u['title'] as String,
+          lessons: [
+            for (final l in u['lessons'] as List)
+              lessonFromJson(l as Map<String, dynamic>),
+          ],
+        ),
+    ],
+  );
 }
 
 Lesson lessonFromJson(Map<String, dynamic> j) {
@@ -105,7 +114,10 @@ Lesson lessonFromJson(Map<String, dynamic> j) {
       code: _strings(intro['code']),
       output: intro['output'] as String? ?? '',
     ),
-    questions: [for (final q in j['questions'] as List) questionFromJson(q as Map<String, dynamic>)],
+    questions: [
+      for (final q in j['questions'] as List)
+        questionFromJson(q as Map<String, dynamic>),
+    ],
   );
 }
 
@@ -140,7 +152,12 @@ Question questionFromJson(Map<String, dynamic> j) {
         choices: _strings(j['choices']),
       );
     default:
-      return OutputQuestion(id: id, prompt: prompt, code: _strings(j['code']), choices: _strings(j['choices']));
+      return OutputQuestion(
+        id: id,
+        prompt: prompt,
+        code: _strings(j['code']),
+        choices: _strings(j['choices']),
+      );
   }
 }
 
@@ -149,13 +166,20 @@ class QuizSession {
   final int attemptId;
   final bool practice;
   final List<Question> questions;
-  const QuizSession({required this.attemptId, required this.practice, required this.questions});
+  const QuizSession({
+    required this.attemptId,
+    required this.practice,
+    required this.questions,
+  });
 
   factory QuizSession.fromJson(Map<String, dynamic> j) => QuizSession(
-        attemptId: j['attempt_id'] as int,
-        practice: j['mode'] == 'practice',
-        questions: [for (final q in j['questions'] as List) questionFromJson(q as Map<String, dynamic>)],
-      );
+    attemptId: j['attempt_id'] as int,
+    practice: j['mode'] == 'practice',
+    questions: [
+      for (final q in j['questions'] as List)
+        questionFromJson(q as Map<String, dynamic>),
+    ],
+  );
 }
 
 AnswerCheck answerCheckFromJson(Map<String, dynamic> j) {
@@ -166,10 +190,14 @@ AnswerCheck answerCheckFromJson(Map<String, dynamic> j) {
     solution: Solution(
       choice: s['choice'] as int?,
       line: s['line'] as int?,
-      order: s['order'] == null ? null : [for (final o in s['order'] as List) o as int],
+      order: s['order'] == null
+          ? null
+          : [for (final o in s['order'] as List) o as int],
     ),
     hearts: j['hearts'] as int,
-    nextHeartIn: j['next_heart_in'] == null ? null : Duration(seconds: j['next_heart_in'] as int),
+    nextHeartIn: j['next_heart_in'] == null
+        ? null
+        : Duration(seconds: j['next_heart_in'] as int),
     retryLater: j['retry_later'] as bool? ?? false,
   );
 }
@@ -194,14 +222,14 @@ class FinishResult {
   });
 
   factory FinishResult.fromJson(Map<String, dynamic> j) => FinishResult(
-        xpEarned: j['xp_earned'] as int,
-        correct: j['correct'] as int,
-        retriedCorrect: j['retried_correct'] as int? ?? 0,
-        total: j['total'] as int,
-        completed: j['completed'] as bool,
-        perfect: j['perfect'] as bool,
-        user: UserStats.fromJson(j['user'] as Map<String, dynamic>),
-      );
+    xpEarned: j['xp_earned'] as int,
+    correct: j['correct'] as int,
+    retriedCorrect: j['retried_correct'] as int? ?? 0,
+    total: j['total'] as int,
+    completed: j['completed'] as bool,
+    perfect: j['perfect'] as bool,
+    user: UserStats.fromJson(j['user'] as Map<String, dynamic>),
+  );
 }
 
 class LeaderboardEntry {
@@ -209,25 +237,39 @@ class LeaderboardEntry {
   final String name;
   final int xp;
   final bool isMe;
-  const LeaderboardEntry({required this.rank, required this.name, required this.xp, required this.isMe});
+  const LeaderboardEntry({
+    required this.rank,
+    required this.name,
+    required this.xp,
+    required this.isMe,
+  });
 
   factory LeaderboardEntry.fromJson(Map<String, dynamic> j) => LeaderboardEntry(
-        rank: j['rank'] as int,
-        name: j['name'] as String,
-        xp: j['xp'] as int,
-        isMe: j['is_me'] as bool,
-      );
+    rank: j['rank'] as int,
+    name: j['name'] as String,
+    xp: j['xp'] as int,
+    isMe: j['is_me'] as bool,
+  );
 }
 
 class Leaderboard {
   final List<LeaderboardEntry> entries;
   final LeaderboardEntry? me;
   final int promoteZone;
-  const Leaderboard({required this.entries, required this.me, required this.promoteZone});
+  const Leaderboard({
+    required this.entries,
+    required this.me,
+    required this.promoteZone,
+  });
 
   factory Leaderboard.fromJson(Map<String, dynamic> j) => Leaderboard(
-        entries: [for (final e in j['entries'] as List) LeaderboardEntry.fromJson(e as Map<String, dynamic>)],
-        me: j['me'] == null ? null : LeaderboardEntry.fromJson(j['me'] as Map<String, dynamic>),
-        promoteZone: j['promote_zone'] as int,
-      );
+    entries: [
+      for (final e in j['entries'] as List)
+        LeaderboardEntry.fromJson(e as Map<String, dynamic>),
+    ],
+    me: j['me'] == null
+        ? null
+        : LeaderboardEntry.fromJson(j['me'] as Map<String, dynamic>),
+    promoteZone: j['promote_zone'] as int,
+  );
 }
