@@ -534,6 +534,7 @@ class GameService
         $weekStart = Carbon::now()->startOfWeek()->toDateString();
 
         $rows = User::role('player')
+            ->whereNull('users.suspended_at')
             ->leftJoin('daily_activities as da', function ($join) use ($weekStart) {
                 $join->on('da.user_id', '=', 'users.id')->where('da.date', '>=', $weekStart);
             })

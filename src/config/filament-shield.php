@@ -78,7 +78,10 @@ return [
             'FilamentInfoWidget',
         ],
 
-        'resources' => [],
+        // PlayerResource memakai model User, jadi izinnya ikut UserPolicy (update_user). Shield tidak perlu membuat policy lagi.
+        'resources' => [
+            'PlayerResource',
+        ],
     ],
 
     'discovery' => [

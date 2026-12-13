@@ -394,3 +394,42 @@ it('mencatat lama menjawab tiap soal (FR-U-33) dan menolak angka yang tidak masu
 
     expect(App\Models\QuizAnswer::where('quiz_attempt_id', $id)->value('duration_ms'))->toBe(8450);
 });
+
+it('admin mengelola pemain: isi nyawa, reset streak, suspend, dan aktifkan lagi', function () {
+    $h = registerPlayer();
+    $rina = User::where('email', 'rina@email.com')->first();
+    $rina->forceFill(['hearts' => 1, 'streak' => 7])->save();
+
+    $this->artisan('shield:generate', ['--all' => true, '--panel' => 'admin', '--option' => 'permissions', '--minimal' => true]);
+    $this->actingAs(User::where('email', 'admin@admin.com')->first());
+
+    // Halaman Pemain hanya berisi pemain, bukan akun admin.
+    $this->get(App\Filament\Admin\Resources\PlayerResource::getUrl())->assertOk();
+    $list = Livewire\Livewire::test(App\Filament\Admin\Resources\PlayerResource\Pages\ListPlayers::class)
+        ->assertCanSeeTableRecords([$rina])
+        ->assertCanNotSeeTableRecords(User::where('email', 'admin@admin.com')->get());
+
+    $list->callTableAction('refill', $rina)->callTableAction('reset_streak', $rina)->callTableAction('suspend', $rina);
+    $rina->refresh();
+    expect($rina->hearts)->toBe(config('yopython.max_hearts'))
+        ->and($rina->streak)->toBe(0)
+        ->and($rina->isSuspended())->toBeTrue()
+        ->and($rina->tokens()->count())->toBe(0); // aplikasi pemain langsung keluar
+
+    // Akun yang disuspend: token lama mati, login ditolak, tidak muncul di peringkat.
+    app('auth')->forgetGuards();
+    $this->getJson('/api/me', $h)->assertUnauthorized();
+    $this->postJson('/api/auth/login', ['email' => 'rina@email.com', 'password' => 'rahasia123'])
+        ->assertForbidden()->assertJsonPath('code', 'account_suspended');
+    $other = registerPlayer('budi@email.com');
+    $entries = $this->getJson('/api/leaderboard', $other)->json('entries');
+    expect($entries)->toHaveCount(1)->and($entries[0]['is_me'])->toBeTrue(); // hanya Budi, Rina tidak ikut
+
+    // Diaktifkan lagi: bisa login dengan progres yang sama.
+    app('auth')->shouldUse('web'); // request API tadi memindah guard aktif ke sanctum
+    $this->actingAs(User::where('email', 'admin@admin.com')->first(), 'web');
+    Livewire\Livewire::test(App\Filament\Admin\Resources\PlayerResource\Pages\ListPlayers::class)
+        ->callTableAction('unsuspend', $rina);
+    app('auth')->forgetGuards();
+    $this->postJson('/api/auth/login', ['email' => 'rina@email.com', 'password' => 'rahasia123'])->assertOk();
+});

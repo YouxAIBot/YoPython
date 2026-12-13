@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\GameException;
 use App\Services\GameService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -70,6 +71,11 @@ class AuthController extends Controller
         }
 
         RateLimiter::clear($key);
+
+        // Dicek setelah password benar, supaya orang lain tidak bisa menebak akun mana yang disuspend.
+        if ($user->isSuspended()) {
+            throw new GameException('account_suspended', 'Akun ini dinonaktifkan admin. Hubungi admin YoPython.', 403);
+        }
 
         return response()->json([
             'token' => $user->createToken($data['device_name'] ?? 'yopython-app')->plainTextToken,

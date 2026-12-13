@@ -52,6 +52,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'hearts_updated_at' => 'datetime',
+            'suspended_at' => 'datetime',
             'last_active_date' => 'date',
         ];
     }
@@ -73,7 +74,12 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
      */
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->hasAnyRole(['super_admin', 'user']);
+        return ! $this->isSuspended() && $this->hasAnyRole(['super_admin', 'user']);
+    }
+
+    public function isSuspended(): bool
+    {
+        return $this->suspended_at !== null;
     }
 
     public function lessonProgress(): HasMany
