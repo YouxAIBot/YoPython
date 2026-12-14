@@ -6495,6 +6495,3702 @@
               "number": 6
             }
           ]
+        },
+        {
+          "number": 9,
+          "title": "List",
+          "lessons": [
+            {
+              "slug": "u9l1",
+              "title": "Membuat list dan indeks",
+              "kind": "lesson",
+              "intro_heading": "List: banyak nilai dalam satu variabel",
+              "intro_body": "List ditulis di dalam kurung siku, isinya dipisah koma. Seperti teks, isi list punya indeks mulai dari 0, dan -1 adalah isi terakhir.",
+              "intro_code": "buah = [\"apel\", \"jeruk\", \"mangga\"]\nprint(buah[0])\nprint(buah[-1])\nprint(len(buah))",
+              "intro_output": "apel\nmangga\n3",
+              "questions": [
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "angka = [10, 20, 30]\nprint(angka[1])",
+                  "choices": [
+                    "10",
+                    "30",
+                    "[20]",
+                    "20"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "Indeks 1 adalah isi kedua: 20.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u9l1q1",
+                  "sort": 1
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "angka = [10, 20, 30]\nprint(angka[-1])",
+                  "choices": [
+                    "10",
+                    "-1",
+                    "[30]",
+                    "30"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "-1 adalah isi terakhir: 30.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u9l1q2",
+                  "sort": 2
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "hari = [\"Senin\", \"Selasa\"]\nprint(len(hari))",
+                  "choices": [
+                    "2",
+                    "1",
+                    "12",
+                    "Senin"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "Ada 2 isi di dalam list.",
+                  "wrong_notes": {
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u9l1q3",
+                  "sort": 3
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa yang terjadi saat kode ini dijalankan?",
+                  "code": "warna = [\"merah\", \"biru\"]\nprint(warna[2])",
+                  "choices": [
+                    "IndexError",
+                    "biru",
+                    "merah",
+                    "(tidak ada output)"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "Indeks terakhir adalah 1, jadi indeks 2 di luar batas: IndexError.",
+                  "wrong_notes": {
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u9l1q4",
+                  "sort": 4
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Isi bagian kosong agar hasilnya sama dengan target output",
+                  "code": "kota = [\"Bogor\", \"Depok\", \"Bekasi\"]\nprint(kota[___])",
+                  "choices": [
+                    "2",
+                    "0",
+                    "1"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "Depok ada di indeks 1.",
+                  "target_output": "Depok",
+                  "wrong_notes": {
+                    "0": "Indeks 2 adalah Bekasi.",
+                    "1": "Indeks 0 adalah Bogor."
+                  },
+                  "slug": "u9l1q5",
+                  "sort": 5
+                },
+                {
+                  "type": "write_code",
+                  "prompt": "Buat list nilai berisi 80, 75, 90, lalu cetak isi yang terakhir memakai indeks -1.",
+                  "target_output": "90",
+                  "accepted_answers": [
+                    "nilai = [80, 75, 90]\nprint(nilai[-1])",
+                    "nilai = [80, 75, 90]\nprint(nilai[2])"
+                  ],
+                  "correct_note": "nilai[-1] adalah 90.",
+                  "wrong_note": "Buat list dengan [ ], lalu print(nilai[-1]).",
+                  "slug": "u9l1q6",
+                  "sort": 6
+                }
+              ],
+              "number": 1
+            },
+            {
+              "slug": "u9l2",
+              "title": "Menambah dan menghapus isi",
+              "kind": "lesson",
+              "intro_heading": "append, remove, dan mengubah isi",
+              "intro_body": "list.append(x) menambah x di akhir. list.remove(x) menghapus x yang pertama ditemukan. Isi pada indeks tertentu bisa diganti: list[0] = nilai_baru.",
+              "intro_code": "belanja = [\"telur\"]\nbelanja.append(\"roti\")\nbelanja.remove(\"telur\")\nbelanja[0] = \"susu\"\nprint(belanja)",
+              "intro_output": "['susu']",
+              "questions": [
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "a = [1, 2]\na.append(3)\nprint(a)",
+                  "choices": [
+                    "[3, 1, 2]",
+                    "[1, 2]",
+                    "[1, 2, 3, 3]",
+                    "[1, 2, 3]"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "append menambah di akhir: [1, 2, 3].",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u9l2q1",
+                  "sort": 1
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "a = [\"x\", \"y\", \"x\"]\na.remove(\"x\")\nprint(a)",
+                  "choices": [
+                    "['y', 'x']",
+                    "[\"y\"]",
+                    "['y']",
+                    "['x', 'y']"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "remove hanya menghapus x yang pertama.",
+                  "wrong_notes": {
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u9l2q2",
+                  "sort": 2
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "a = [5, 6, 7]\na[1] = 0\nprint(a)",
+                  "choices": [
+                    "[0, 6, 7]",
+                    "[5, 6, 7]",
+                    "[5, 0, 6, 7]",
+                    "[5, 0, 7]"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "Indeks 1 diganti 0.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u9l2q3",
+                  "sort": 3
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "a = []\na.append(\"A\")\na.append(\"B\")\nprint(len(a))",
+                  "choices": [
+                    "2",
+                    "0",
+                    "1",
+                    "AB"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "Dua kali append: 2 isi.",
+                  "wrong_notes": {
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u9l2q4",
+                  "sort": 4
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Isi bagian kosong agar hasilnya sama dengan target output",
+                  "code": "tim = [\"Ani\", \"Budi\"]\ntim.___(\"Caca\")\nprint(tim)",
+                  "choices": [
+                    "remove",
+                    "add",
+                    "append"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "append menambah Caca di akhir.",
+                  "target_output": "['Ani', 'Budi', 'Caca']",
+                  "wrong_notes": {
+                    "0": "remove menghapus, dan Caca tidak ada di list: ValueError.",
+                    "1": "List tidak punya method add."
+                  },
+                  "slug": "u9l2q5",
+                  "sort": 5
+                },
+                {
+                  "type": "write_code",
+                  "prompt": "Ada list angka = [1, 2, 3]. Tambahkan 4 di akhir dengan append, lalu cetak list-nya.",
+                  "target_output": "[1, 2, 3, 4]",
+                  "starter_code": "angka = [1, 2, 3]",
+                  "accepted_answers": [
+                    "angka = [1, 2, 3]\nangka.append(4)\nprint(angka)"
+                  ],
+                  "correct_note": "Hasilnya [1, 2, 3, 4].",
+                  "wrong_note": "Pakai angka.append(4) lalu print(angka).",
+                  "slug": "u9l2q6",
+                  "sort": 6
+                }
+              ],
+              "number": 2
+            },
+            {
+              "slug": "u9l3",
+              "title": "Perulangan pada list",
+              "kind": "lesson",
+              "intro_heading": "Memproses setiap isi list",
+              "intro_body": "for item in list: mengambil isi list satu per satu dari depan. Ini cara paling umum mengolah semua data di dalam list.",
+              "intro_code": "nama = [\"Ani\", \"Budi\", \"Caca\"]\nfor n in nama:\n    print(f\"Halo, {n}\")",
+              "intro_output": "Halo, Ani\nHalo, Budi\nHalo, Caca",
+              "questions": [
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "for x in [3, 1, 2]:\n    print(x)",
+                  "choices": [
+                    "1\n2\n3",
+                    "3",
+                    "3\n1\n2",
+                    "[3, 1, 2]"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "Urutannya mengikuti isi list: 3, 1, 2.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u9l3q1",
+                  "sort": 1
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "for x in [1, 2, 3]:\n    print(x * 10)",
+                  "choices": [
+                    "10",
+                    "123",
+                    "1\n2\n3",
+                    "10\n20\n30"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "Setiap isi dikali 10: 10, 20, 30.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u9l3q2",
+                  "sort": 2
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "total = 0\nfor h in [2000, 3000]:\n    total = total + h\nprint(total)",
+                  "choices": [
+                    "20003000",
+                    "2000",
+                    "5000",
+                    "3000"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "2000 + 3000 = 5000.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u9l3q3",
+                  "sort": 3
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "kata = [\"a\", \"bb\", \"ccc\"]\nfor k in kata:\n    print(len(k), end=\",\")",
+                  "choices": [
+                    "3,",
+                    "1,2,3,",
+                    "a,bb,ccc,",
+                    "1,1,1,"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "Panjang tiap kata: 1, 2, 3.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u9l3q4",
+                  "sort": 4
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Isi bagian kosong agar hasilnya sama dengan target output",
+                  "code": "nilai = [70, 85, 90]\nfor n in nilai:\n    if n ___ 80:\n        print(n)",
+                  "choices": [
+                    ">=",
+                    "<",
+                    "=="
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "Mencetak nilai yang minimal 80: 85 dan 90.",
+                  "target_output": "85\n90",
+                  "wrong_notes": {
+                    "1": "< 80 hanya mencetak 70.",
+                    "2": "== 80 tidak mencetak apa pun."
+                  },
+                  "slug": "u9l3q5",
+                  "sort": 5
+                },
+                {
+                  "type": "write_code",
+                  "prompt": "Ada list harga = [1000, 2500, 500]. Cetak setiap harga dikali 2, satu per baris.",
+                  "target_output": "2000\n5000\n1000",
+                  "starter_code": "harga = [1000, 2500, 500]",
+                  "accepted_answers": [
+                    "harga = [1000, 2500, 500]\nfor h in harga:\n    print(h * 2)"
+                  ],
+                  "correct_note": "Hasilnya 2000, 5000, 1000.",
+                  "wrong_note": "Pakai for h in harga: lalu print(h * 2).",
+                  "slug": "u9l3q6",
+                  "sort": 6
+                }
+              ],
+              "number": 3
+            },
+            {
+              "slug": "u9l4",
+              "title": "len, sum, max, min",
+              "kind": "lesson",
+              "intro_heading": "Fungsi bawaan untuk list angka",
+              "intro_body": "len(list) menghitung jumlah isi, sum(list) menjumlahkan semua angka, max(list) dan min(list) mengambil angka terbesar dan terkecil. Rata-rata = sum(list) / len(list).",
+              "intro_code": "nilai = [70, 80, 90]\nprint(sum(nilai))\nprint(max(nilai), min(nilai))\nprint(sum(nilai) / len(nilai))",
+              "intro_output": "240\n90 70\n80.0",
+              "questions": [
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "print(sum([4, 5, 6]))",
+                  "choices": [
+                    "456",
+                    "6",
+                    "3",
+                    "15"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "4 + 5 + 6 = 15.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u9l4q1",
+                  "sort": 1
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "print(max([3, 9, 2]))",
+                  "choices": [
+                    "9",
+                    "2",
+                    "3",
+                    "[9]"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "Terbesar: 9.",
+                  "wrong_notes": {
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u9l4q2",
+                  "sort": 2
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "print(min([3, 9, 2]))",
+                  "choices": [
+                    "2",
+                    "9",
+                    "3",
+                    "0"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "Terkecil: 2.",
+                  "wrong_notes": {
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u9l4q3",
+                  "sort": 3
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "n = [10, 20]\nprint(sum(n) / len(n))",
+                  "choices": [
+                    "15",
+                    "30",
+                    "2",
+                    "15.0"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "30 dibagi 2 = 15.0 (pembagian / menghasilkan float).",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u9l4q4",
+                  "sort": 4
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Isi bagian kosong agar hasilnya sama dengan target output",
+                  "code": "tinggi = [160, 175, 168]\nprint(___(tinggi))",
+                  "choices": [
+                    "min",
+                    "len",
+                    "max"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "Yang paling tinggi: 175.",
+                  "target_output": "175",
+                  "wrong_notes": {
+                    "0": "min memberi 160.",
+                    "1": "len memberi 3."
+                  },
+                  "slug": "u9l4q5",
+                  "sort": 5
+                },
+                {
+                  "type": "write_code",
+                  "prompt": "Ada list skor = [60, 75, 90]. Cetak rata-ratanya memakai sum dan len.",
+                  "target_output": "75.0",
+                  "starter_code": "skor = [60, 75, 90]",
+                  "accepted_answers": [
+                    "skor = [60, 75, 90]\nprint(sum(skor) / len(skor))"
+                  ],
+                  "correct_note": "Rata-ratanya 75.0.",
+                  "wrong_note": "Pakai sum(skor) / len(skor).",
+                  "slug": "u9l4q6",
+                  "sort": 6
+                }
+              ],
+              "number": 4
+            },
+            {
+              "slug": "u9l5",
+              "title": "Studi kasus: daftar belanja",
+              "kind": "lesson",
+              "intro_heading": "Menghitung total belanja",
+              "intro_body": "Studi kasus: daftar belanja disimpan di list harga. Total dihitung dengan perulangan atau sum(). Kalau total melebihi anggaran, tampilkan peringatan dengan if.",
+              "intro_code": "harga = [12000, 8000, 5000]\ntotal = sum(harga)\nanggaran = 20000\nif total > anggaran:\n    print(f\"Total {total}, lebih {total - anggaran}\")\nelse:\n    print(\"Cukup\")",
+              "intro_output": "Total 25000, lebih 5000",
+              "questions": [
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "harga = [5000, 7000]\nprint(f\"Total: {sum(harga)}\")",
+                  "choices": [
+                    "Total: 50007000",
+                    "Total: {sum(harga)}",
+                    "Total: 2",
+                    "Total: 12000"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "sum(harga) = 12000.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u9l5q1",
+                  "sort": 1
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "harga = [5000, 7000]\nharga.append(3000)\nprint(len(harga), sum(harga))",
+                  "choices": [
+                    "2 12000",
+                    "3 15000",
+                    "3 12000",
+                    "15000 3"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "Ada 3 barang dengan total 15000.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u9l5q2",
+                  "sort": 2
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "belanja = [\"gula\", \"kopi\"]\nif \"teh\" in belanja:\n    print(\"Ada\")\nelse:\n    print(\"Belum ada\")",
+                  "choices": [
+                    "Ada",
+                    "teh",
+                    "Belum ada",
+                    "False"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "\"teh\" tidak ada di list: Belum ada.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u9l5q3",
+                  "sort": 3
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Isi bagian kosong agar hasilnya sama dengan target output",
+                  "code": "harga = [3000, 4000, 5000]\ntotal = 0\nfor h in harga:\n    total = total ___ h\nprint(total)",
+                  "choices": [
+                    "+",
+                    "*",
+                    "-"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "Total belanja: 12000.",
+                  "target_output": "12000",
+                  "wrong_notes": {
+                    "1": "Hasilnya tidak sama dengan target output.",
+                    "2": "Hasilnya tidak sama dengan target output."
+                  },
+                  "slug": "u9l5q4",
+                  "sort": 4
+                },
+                {
+                  "type": "parsons",
+                  "prompt": "Susun baris kode agar hasilnya sama dengan target output",
+                  "fixed_top": "",
+                  "bank": [
+                    "    print(\"Uang cukup\")",
+                    "harga = [2000, 3000]",
+                    "total = sum(harga)",
+                    "print(total)",
+                    "if total <= 10000:"
+                  ],
+                  "answer": [
+                    1,
+                    2,
+                    4,
+                    0
+                  ],
+                  "correct_note": "Hitung total dulu, lalu cek dengan if.",
+                  "wrong_note": "Urutan: list, total, if, print yang menjorok.",
+                  "target_output": "Uang cukup",
+                  "slug": "u9l5q5",
+                  "sort": 5
+                },
+                {
+                  "type": "write_code",
+                  "prompt": "Ada list harga = [15000, 20000, 10000]. Cetak \"Mahal\" kalau total lebih dari 40000, selain itu \"Murah\".",
+                  "target_output": "Mahal",
+                  "starter_code": "harga = [15000, 20000, 10000]",
+                  "accepted_answers": [
+                    "harga = [15000, 20000, 10000]\nif sum(harga) > 40000:\n    print(\"Mahal\")\nelse:\n    print(\"Murah\")",
+                    "harga = [15000, 20000, 10000]\ntotal = sum(harga)\nif total > 40000:\n    print(\"Mahal\")\nelse:\n    print(\"Murah\")"
+                  ],
+                  "correct_note": "Total 45000 > 40000: Mahal.",
+                  "wrong_note": "Hitung sum(harga) lalu bandingkan dengan if.",
+                  "slug": "u9l5q6",
+                  "sort": 6
+                }
+              ],
+              "number": 5
+            },
+            {
+              "slug": "u9f",
+              "title": "Final: List",
+              "kind": "final",
+              "intro_heading": "Final: List",
+              "intro_body": "Final ini menguji semua materi List. Ada 10 soal dengan waktu terbatas, nyawa tidak berkurang, dan pembahasan tampil setelah selesai. Lulus kalau minimal 80% benar.",
+              "intro_code": "",
+              "intro_output": "",
+              "questions": [
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "a = [7, 8, 9]\nprint(a[0])",
+                  "choices": [
+                    "8",
+                    "9",
+                    "[7]",
+                    "7"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "Indeks 0: 7.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u9fq1",
+                  "sort": 1
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "a = [7, 8, 9]\nprint(a[-2])",
+                  "choices": [
+                    "7",
+                    "9",
+                    "8",
+                    "-2"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "-2 adalah isi kedua dari belakang: 8.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u9fq2",
+                  "sort": 2
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "a = [1]\na.append(2)\na.append(3)\nprint(a)",
+                  "choices": [
+                    "[1]",
+                    "[3, 2, 1]",
+                    "[1, 2]",
+                    "[1, 2, 3]"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "append menambah di akhir: [1, 2, 3].",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u9fq3",
+                  "sort": 3
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "a = [1, 2, 3]\na.remove(2)\nprint(a)",
+                  "choices": [
+                    "[1, 2]",
+                    "[2, 3]",
+                    "[1, 3, 2]",
+                    "[1, 3]"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "2 dihapus: [1, 3].",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u9fq4",
+                  "sort": 4
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "print(len([0, 0, 0, 0]))",
+                  "choices": [
+                    "0",
+                    "4",
+                    "1",
+                    "[4]"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "Ada 4 isi.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u9fq5",
+                  "sort": 5
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "print(sum([1, 2, 3]) * 2)",
+                  "choices": [
+                    "12",
+                    "6",
+                    "123123",
+                    "7"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "(1 + 2 + 3) * 2 = 12.",
+                  "wrong_notes": {
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u9fq6",
+                  "sort": 6
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "print(max([2, 8]) - min([2, 8]))",
+                  "choices": [
+                    "8",
+                    "10",
+                    "2",
+                    "6"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "8 - 2 = 6.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u9fq7",
+                  "sort": 7
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "for x in [\"a\", \"b\"]:\n    print(x.upper())",
+                  "choices": [
+                    "a\nb",
+                    "AB",
+                    "A\nB",
+                    "[\"A\", \"B\"]"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "Setiap huruf jadi besar: A, B.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u9fq8",
+                  "sort": 8
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Isi bagian kosong agar hasilnya sama dengan target output",
+                  "code": "a = [3, 6, 9]\nprint(a[___])",
+                  "choices": [
+                    "0",
+                    "-1",
+                    "1"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "a[1] adalah 6.",
+                  "target_output": "6",
+                  "wrong_notes": {
+                    "0": "Hasilnya tidak sama dengan target output.",
+                    "1": "Hasilnya tidak sama dengan target output."
+                  },
+                  "slug": "u9fq9",
+                  "sort": 9
+                },
+                {
+                  "type": "write_code",
+                  "prompt": "Ada list n = [4, 8, 6]. Cetak angka terbesarnya.",
+                  "target_output": "8",
+                  "starter_code": "n = [4, 8, 6]",
+                  "accepted_answers": [
+                    "n = [4, 8, 6]\nprint(max(n))"
+                  ],
+                  "correct_note": "max(n) adalah 8.",
+                  "wrong_note": "Pakai print(max(n)).",
+                  "slug": "u9fq10",
+                  "sort": 10
+                }
+              ],
+              "time_limit_seconds": 360,
+              "number": 6
+            }
+          ]
+        },
+        {
+          "number": 10,
+          "title": "Fungsi (def)",
+          "lessons": [
+            {
+              "slug": "u10l1",
+              "title": "def tanpa parameter",
+              "kind": "lesson",
+              "intro_heading": "Membuat perintah sendiri",
+              "intro_body": "def nama(): membuat fungsi, yaitu kumpulan kode yang diberi nama. Isinya menjorok di bawah def. Fungsi baru berjalan saat DIPANGGIL dengan nama(). Satu fungsi bisa dipanggil berkali-kali.",
+              "intro_code": "def sapa():\n    print(\"Halo!\")\nsapa()\nsapa()",
+              "intro_output": "Halo!\nHalo!",
+              "questions": [
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "def salam():\n    print(\"Pagi\")",
+                  "choices": [
+                    "Pagi",
+                    "salam",
+                    "(tidak ada output)",
+                    "Pagi\nPagi"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "Fungsi hanya dibuat, tidak pernah dipanggil, jadi tidak ada output.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u10l1q1",
+                  "sort": 1
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "def salam():\n    print(\"Pagi\")\nsalam()\nsalam()",
+                  "choices": [
+                    "Pagi",
+                    "Pagi\nPagi",
+                    "salam()",
+                    "(tidak ada output)"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "Dipanggil dua kali: Pagi dua kali.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u10l1q2",
+                  "sort": 2
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa yang terjadi saat kode ini dijalankan?",
+                  "code": "halo()\ndef halo():\n    print(\"Hai\")",
+                  "choices": [
+                    "NameError",
+                    "Hai",
+                    "(tidak ada output)",
+                    "halo"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "Fungsi dipanggil sebelum dibuat: NameError.",
+                  "wrong_notes": {
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u10l1q3",
+                  "sort": 3
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Isi bagian kosong agar hasilnya sama dengan target output",
+                  "code": "___ garis():\n    print(\"-----\")\ngaris()",
+                  "choices": [
+                    "fun",
+                    "function",
+                    "def"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "Fungsi dibuat dengan def.",
+                  "target_output": "-----",
+                  "wrong_notes": {
+                    "0": "fun bukan kata kunci Python.",
+                    "1": "function dipakai di JavaScript, bukan Python."
+                  },
+                  "slug": "u10l1q4",
+                  "sort": 4
+                },
+                {
+                  "type": "parsons",
+                  "prompt": "Susun baris kode agar hasilnya sama dengan target output",
+                  "fixed_top": "",
+                  "bank": [
+                    "judul()",
+                    "judul",
+                    "print(\"judul\")",
+                    "def judul():",
+                    "    print(\"YoPython\")"
+                  ],
+                  "answer": [
+                    3,
+                    4,
+                    0
+                  ],
+                  "correct_note": "Buat fungsinya dulu, lalu panggil dengan tanda kurung.",
+                  "wrong_note": "Panggil fungsi dengan judul(), bukan judul saja.",
+                  "target_output": "YoPython",
+                  "slug": "u10l1q5",
+                  "sort": 5
+                },
+                {
+                  "type": "write_code",
+                  "prompt": "Buat fungsi bintang() yang mencetak \"***\", lalu panggil fungsinya satu kali.",
+                  "target_output": "***",
+                  "accepted_answers": [
+                    "def bintang():\n    print(\"***\")\nbintang()"
+                  ],
+                  "correct_note": "Fungsi dibuat lalu dipanggil: ***.",
+                  "wrong_note": "Tulis def bintang():, isi print(\"***\") menjorok, lalu bintang().",
+                  "slug": "u10l1q6",
+                  "sort": 6
+                }
+              ],
+              "number": 1
+            },
+            {
+              "slug": "u10l2",
+              "title": "Parameter",
+              "kind": "lesson",
+              "intro_heading": "Memberi masukan ke fungsi",
+              "intro_body": "Parameter adalah variabel di dalam kurung def. Nilainya diisi saat fungsi dipanggil. Dengan parameter, satu fungsi bisa dipakai untuk data yang berbeda-beda.",
+              "intro_code": "def sapa(nama):\n    print(f\"Halo, {nama}!\")\nsapa(\"Rina\")\nsapa(\"Budi\")",
+              "intro_output": "Halo, Rina!\nHalo, Budi!",
+              "questions": [
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "def kuadrat(x):\n    print(x * x)\nkuadrat(4)",
+                  "choices": [
+                    "8",
+                    "44",
+                    "16",
+                    "x * x"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "4 * 4 = 16.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u10l2q1",
+                  "sort": 1
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "def info(nama, umur):\n    print(nama, umur)\ninfo(\"Ani\", 19)",
+                  "choices": [
+                    "Ani 19",
+                    "Ani19",
+                    "nama umur",
+                    "19 Ani"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "Isinya disisipkan sesuai urutan: Ani 19.",
+                  "wrong_notes": {
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u10l2q2",
+                  "sort": 2
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "def tambah(a, b):\n    print(a + b)\ntambah(\"2\", \"3\")",
+                  "choices": [
+                    "5",
+                    "2 3",
+                    "TypeError",
+                    "23"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "Yang dikirim teks, jadi + menggabungkan: 23.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u10l2q3",
+                  "sort": 3
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa yang terjadi saat kode ini dijalankan?",
+                  "code": "def sapa(nama):\n    print(nama)\nsapa()",
+                  "choices": [
+                    "TypeError",
+                    "nama",
+                    "(tidak ada output)",
+                    "None"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "Fungsi butuh 1 nilai, tapi tidak dikirim: TypeError.",
+                  "wrong_notes": {
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u10l2q4",
+                  "sort": 4
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Isi bagian kosong agar hasilnya sama dengan target output",
+                  "code": "def kali3(n):\n    print(n * 3)\nkali3(___)",
+                  "choices": [
+                    "\"5\"",
+                    "5",
+                    "n"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "kali3(5) mencetak 15.",
+                  "target_output": "15",
+                  "wrong_notes": {
+                    "0": "\"5\" * 3 menjadi 555.",
+                    "2": "n tidak ada di luar fungsi: NameError."
+                  },
+                  "slug": "u10l2q5",
+                  "sort": 5
+                },
+                {
+                  "type": "write_code",
+                  "prompt": "Buat fungsi ucap(nama) yang mencetak \"Selamat datang, \" diikuti nama. Panggil dengan \"Sari\".",
+                  "target_output": "Selamat datang, Sari",
+                  "accepted_answers": [
+                    "def ucap(nama):\n    print(\"Selamat datang, \" + nama)\nucap(\"Sari\")",
+                    "def ucap(nama):\n    print(f\"Selamat datang, {nama}\")\nucap(\"Sari\")"
+                  ],
+                  "correct_note": "Hasilnya: Selamat datang, Sari.",
+                  "wrong_note": "Gunakan parameter nama di dalam print, lalu panggil ucap(\"Sari\").",
+                  "slug": "u10l2q6",
+                  "sort": 6
+                }
+              ],
+              "number": 2
+            },
+            {
+              "slug": "u10l3",
+              "title": "return",
+              "kind": "lesson",
+              "intro_heading": "Mengembalikan hasil dari fungsi",
+              "intro_body": "return mengirim hasil keluar dari fungsi, sehingga bisa disimpan ke variabel atau dihitung lagi. Bedanya dengan print: print hanya menampilkan, return memberi nilai yang bisa dipakai. Fungsi tanpa return menghasilkan None.",
+              "intro_code": "def luas(p, l):\n    return p * l\nhasil = luas(4, 5)\nprint(hasil + 1)",
+              "intro_output": "21",
+              "questions": [
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "def dua_kali(x):\n    return x * 2\nprint(dua_kali(6))",
+                  "choices": [
+                    "6",
+                    "x * 2",
+                    "12",
+                    "(tidak ada output)"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "return mengirim 12, lalu print mencetaknya.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u10l3q1",
+                  "sort": 1
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "def dua_kali(x):\n    return x * 2\ndua_kali(6)",
+                  "choices": [
+                    "(tidak ada output)",
+                    "12",
+                    "6",
+                    "None"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "Hasilnya dikembalikan tapi tidak dicetak: tidak ada output.",
+                  "wrong_notes": {
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u10l3q2",
+                  "sort": 2
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "def cetak(x):\n    print(x)\nhasil = cetak(3)\nprint(hasil)",
+                  "choices": [
+                    "3\n3",
+                    "3",
+                    "None",
+                    "3\nNone"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "cetak(3) menampilkan 3, tapi tidak punya return, jadi hasil berisi None.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u10l3q3",
+                  "sort": 3
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "def f():\n    return 1\n    print(\"setelah\")\nprint(f())",
+                  "choices": [
+                    "1",
+                    "setelah\n1",
+                    "1\nsetelah",
+                    "setelah"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "return langsung keluar dari fungsi, baris sesudahnya tidak dijalankan.",
+                  "wrong_notes": {
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u10l3q4",
+                  "sort": 4
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Isi bagian kosong agar hasilnya sama dengan target output",
+                  "code": "def keliling(s):\n    ___ 4 * s\nprint(keliling(5))",
+                  "choices": [
+                    "print",
+                    "return",
+                    "def"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "return mengembalikan 20 untuk dicetak.",
+                  "target_output": "20",
+                  "wrong_notes": {
+                    "0": "print di dalam fungsi mencetak 20 lalu fungsi mengembalikan None, jadi tercetak 20 dan None.",
+                    "2": "def bukan untuk mengembalikan nilai."
+                  },
+                  "slug": "u10l3q5",
+                  "sort": 5
+                },
+                {
+                  "type": "write_code",
+                  "prompt": "Buat fungsi rata(a, b) yang MENGEMBALIKAN rata-rata a dan b. Cetak rata(80, 90).",
+                  "target_output": "85.0",
+                  "accepted_answers": [
+                    "def rata(a, b):\n    return (a + b) / 2\nprint(rata(80, 90))"
+                  ],
+                  "correct_note": "Hasilnya 85.0.",
+                  "wrong_note": "Pakai return (a + b) / 2, lalu print(rata(80, 90)).",
+                  "slug": "u10l3q6",
+                  "sort": 6
+                }
+              ],
+              "number": 3
+            },
+            {
+              "slug": "u10l4",
+              "title": "Nilai default",
+              "kind": "lesson",
+              "intro_heading": "Parameter yang boleh dikosongkan",
+              "intro_body": "Parameter bisa diberi nilai bawaan: def sapa(nama=\"teman\"). Kalau saat memanggil tidak dikirim, nilai bawaan yang dipakai.",
+              "intro_code": "def sapa(nama=\"teman\"):\n    print(f\"Halo, {nama}\")\nsapa()\nsapa(\"Rina\")",
+              "intro_output": "Halo, teman\nHalo, Rina",
+              "questions": [
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "def pangkat(x, n=2):\n    return x ** n\nprint(pangkat(3))",
+                  "choices": [
+                    "9",
+                    "3",
+                    "6",
+                    "TypeError"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "n tidak dikirim, jadi pakai 2: 3 ** 2 = 9.",
+                  "wrong_notes": {
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u10l4q1",
+                  "sort": 1
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "def pangkat(x, n=2):\n    return x ** n\nprint(pangkat(2, 3))",
+                  "choices": [
+                    "8",
+                    "4",
+                    "6",
+                    "9"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "n = 3: 2 ** 3 = 8.",
+                  "wrong_notes": {
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u10l4q2",
+                  "sort": 2
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "def sapa(nama=\"kamu\"):\n    print(\"Hai\", nama)\nsapa()",
+                  "choices": [
+                    "Hai kamu",
+                    "Hai",
+                    "Hai nama",
+                    "TypeError"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "Tanpa argumen, pakai \"kamu\": Hai kamu.",
+                  "wrong_notes": {
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u10l4q3",
+                  "sort": 3
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Isi bagian kosong agar hasilnya sama dengan target output",
+                  "code": "def harga(total, diskon=___):\n    return total - diskon\nprint(harga(10000))",
+                  "choices": [
+                    "0",
+                    "1000",
+                    "\"0\""
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "Tanpa diskon, harga tetap 10000.",
+                  "target_output": "10000",
+                  "wrong_notes": {
+                    "1": "Diskon bawaan 1000 membuat hasilnya 9000.",
+                    "2": "\"0\" adalah teks: angka dikurangi teks error."
+                  },
+                  "slug": "u10l4q4",
+                  "sort": 4
+                },
+                {
+                  "type": "spot_bug",
+                  "prompt": "Kode ini seharusnya mencetak Selamat pagi. Ketuk baris yang salah, lalu pilih perbaikannya.",
+                  "code": "def pesan(teks=\"Halo\"):\n    print(teks)\npesan(\"Selamat pagi\"",
+                  "bug_line": 2,
+                  "choices": [
+                    "pesan(Selamat pagi)",
+                    "pesan(\"Selamat pagi\")",
+                    "pesan[\"Selamat pagi\"]"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "Pemanggilan fungsi harus ditutup kurung.",
+                  "target_output": "Selamat pagi",
+                  "wrong_notes": {
+                    "0": "Teks wajib diapit kutip.",
+                    "2": "Fungsi dipanggil dengan kurung biasa ( )."
+                  },
+                  "slug": "u10l4q5",
+                  "sort": 5
+                },
+                {
+                  "type": "write_code",
+                  "prompt": "Buat fungsi ongkir(jarak, tarif=2000) yang mengembalikan jarak * tarif. Cetak ongkir(5).",
+                  "target_output": "10000",
+                  "accepted_answers": [
+                    "def ongkir(jarak, tarif=2000):\n    return jarak * tarif\nprint(ongkir(5))"
+                  ],
+                  "correct_note": "Tarif bawaan 2000: 5 * 2000 = 10000.",
+                  "wrong_note": "Tulis def ongkir(jarak, tarif=2000): return jarak * tarif.",
+                  "slug": "u10l4q6",
+                  "sort": 6
+                }
+              ],
+              "number": 4
+            },
+            {
+              "slug": "u10l5",
+              "title": "Studi kasus: kalkulator",
+              "kind": "lesson",
+              "intro_heading": "Fungsi memanggil fungsi",
+              "intro_body": "Studi kasus: membuat kalkulator kecil. Setiap operasi dibuat menjadi fungsi sendiri, lalu satu fungsi utama memilih operasi dengan if/elif. Fungsi boleh memanggil fungsi lain.",
+              "intro_code": "def tambah(a, b):\n    return a + b\ndef kali(a, b):\n    return a * b\ndef hitung(a, op, b):\n    if op == \"+\":\n        return tambah(a, b)\n    elif op == \"*\":\n        return kali(a, b)\nprint(hitung(3, \"*\", 4))",
+              "intro_output": "12",
+              "questions": [
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "def tambah(a, b):\n    return a + b\nprint(tambah(tambah(1, 2), 3))",
+                  "choices": [
+                    "3",
+                    "33",
+                    "6",
+                    "123"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "tambah(1, 2) = 3, lalu tambah(3, 3) = 6.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u10l5q1",
+                  "sort": 1
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "def kali(a, b):\n    return a * b\ndef kuadrat(x):\n    return kali(x, x)\nprint(kuadrat(5))",
+                  "choices": [
+                    "10",
+                    "25",
+                    "55",
+                    "5"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "kuadrat(5) memanggil kali(5, 5) = 25.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u10l5q2",
+                  "sort": 2
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "def hitung(a, op, b):\n    if op == \"+\":\n        return a + b\n    return a - b\nprint(hitung(9, \"-\", 4))",
+                  "choices": [
+                    "13",
+                    "9-4",
+                    "5",
+                    "None"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "op bukan \"+\", jadi baris return terakhir: 9 - 4 = 5.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u10l5q3",
+                  "sort": 3
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Isi bagian kosong agar hasilnya sama dengan target output",
+                  "code": "def bagi(a, b):\n    if b == 0:\n        return \"Tidak bisa dibagi nol\"\n    return a ___ b\nprint(bagi(10, 4))",
+                  "choices": [
+                    "//",
+                    "/",
+                    "%"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "10 / 4 = 2.5.",
+                  "target_output": "2.5",
+                  "wrong_notes": {
+                    "0": "10 // 4 = 2.",
+                    "2": "10 % 4 = 2."
+                  },
+                  "slug": "u10l5q4",
+                  "sort": 4
+                },
+                {
+                  "type": "parsons",
+                  "prompt": "Susun baris kode agar hasilnya sama dengan target output",
+                  "fixed_top": "",
+                  "bank": [
+                    "print(kurang)",
+                    "    return a - b",
+                    "print(hasil)",
+                    "hasil = kurang(10, 3)",
+                    "def kurang(a, b):"
+                  ],
+                  "answer": [
+                    4,
+                    1,
+                    3,
+                    2
+                  ],
+                  "correct_note": "Buat fungsi, panggil, simpan hasilnya, lalu cetak.",
+                  "wrong_note": "Fungsi harus dibuat sebelum dipanggil.",
+                  "target_output": "7",
+                  "slug": "u10l5q5",
+                  "sort": 5
+                },
+                {
+                  "type": "write_code",
+                  "prompt": "Buat fungsi diskon(harga) yang mengembalikan harga dikurangi 10% (harga * 0.9). Cetak diskon(50000).",
+                  "target_output": "45000.0",
+                  "accepted_answers": [
+                    "def diskon(harga):\n    return harga * 0.9\nprint(diskon(50000))",
+                    "def diskon(harga):\n    return harga - harga * 0.1\nprint(diskon(50000))"
+                  ],
+                  "correct_note": "Hasilnya 45000.0.",
+                  "wrong_note": "Pakai return harga * 0.9.",
+                  "slug": "u10l5q6",
+                  "sort": 6
+                }
+              ],
+              "number": 5
+            },
+            {
+              "slug": "u10f",
+              "title": "Final: Fungsi",
+              "kind": "final",
+              "intro_heading": "Final: Fungsi",
+              "intro_body": "Final ini menguji semua materi Fungsi. Ada 12 soal dengan waktu terbatas, nyawa tidak berkurang, dan pembahasan tampil setelah selesai. Lulus kalau minimal 80% benar.",
+              "intro_code": "",
+              "intro_output": "",
+              "questions": [
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "def a():\n    print(\"A\")\na()",
+                  "choices": [
+                    "a",
+                    "A",
+                    "(tidak ada output)",
+                    "a()"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "Fungsi dipanggil: A.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u10fq1",
+                  "sort": 1
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "def a():\n    print(\"A\")",
+                  "choices": [
+                    "A",
+                    "a",
+                    "(tidak ada output)",
+                    "None"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "Tidak dipanggil: tidak ada output.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u10fq2",
+                  "sort": 2
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "def f(x):\n    return x + 1\nprint(f(9))",
+                  "choices": [
+                    "9",
+                    "x + 1",
+                    "10",
+                    "91"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "9 + 1 = 10.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u10fq3",
+                  "sort": 3
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "def f(x):\n    x + 1\nprint(f(9))",
+                  "choices": [
+                    "10",
+                    "None",
+                    "9",
+                    "(tidak ada output)"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "Tidak ada return, jadi hasilnya None.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u10fq4",
+                  "sort": 4
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "def g(a, b=10):\n    return a + b\nprint(g(5))",
+                  "choices": [
+                    "15",
+                    "5",
+                    "15 10",
+                    "TypeError"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "b bawaan 10: 15.",
+                  "wrong_notes": {
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u10fq5",
+                  "sort": 5
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "def g(a, b=10):\n    return a + b\nprint(g(5, 1))",
+                  "choices": [
+                    "15",
+                    "6",
+                    "51",
+                    "110"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "b = 1: 6.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u10fq6",
+                  "sort": 6
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "def h(n):\n    return n * 2\nprint(h(h(2)))",
+                  "choices": [
+                    "4",
+                    "16",
+                    "22",
+                    "8"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "h(2) = 4, lalu h(4) = 8.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u10fq7",
+                  "sort": 7
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa yang terjadi saat kode ini dijalankan?",
+                  "code": "def s(nama):\n    print(nama)\ns()",
+                  "choices": [
+                    "nama",
+                    "None",
+                    "(tidak ada output)",
+                    "TypeError"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "Argumen kurang: TypeError.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u10fq8",
+                  "sort": 8
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "def c():\n    return 1\n    return 2\nprint(c())",
+                  "choices": [
+                    "2",
+                    "1\n2",
+                    "1",
+                    "3"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "return pertama langsung keluar: 1.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u10fq9",
+                  "sort": 9
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Isi bagian kosong agar hasilnya sama dengan target output",
+                  "code": "def luas(s):\n    ___ s * s\nprint(luas(3))",
+                  "choices": [
+                    "return",
+                    "print",
+                    "def"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "return mengembalikan 9 untuk dicetak.",
+                  "target_output": "9",
+                  "wrong_notes": {
+                    "1": "Hasilnya tidak sama dengan target output.",
+                    "2": "Hasilnya tidak sama dengan target output."
+                  },
+                  "slug": "u10fq10",
+                  "sort": 10
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Isi bagian kosong agar hasilnya sama dengan target output",
+                  "code": "___ sapa():\n    print(\"Hai\")\nsapa()",
+                  "choices": [
+                    "fun",
+                    "def",
+                    "func"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "Fungsi dibuat dengan def.",
+                  "target_output": "Hai",
+                  "wrong_notes": {
+                    "0": "Hasilnya tidak sama dengan target output.",
+                    "2": "Hasilnya tidak sama dengan target output."
+                  },
+                  "slug": "u10fq11",
+                  "sort": 11
+                },
+                {
+                  "type": "write_code",
+                  "prompt": "Buat fungsi genap(n) yang mengembalikan True kalau n genap. Cetak genap(10).",
+                  "target_output": "True",
+                  "accepted_answers": [
+                    "def genap(n):\n    return n % 2 == 0\nprint(genap(10))",
+                    "def genap(n):\n    if n % 2 == 0:\n        return True\n    return False\nprint(genap(10))"
+                  ],
+                  "correct_note": "genap(10) bernilai True.",
+                  "wrong_note": "Pakai return n % 2 == 0.",
+                  "slug": "u10fq12",
+                  "sort": 12
+                }
+              ],
+              "time_limit_seconds": 420,
+              "number": 6
+            }
+          ]
+        },
+        {
+          "number": 11,
+          "title": "Dictionary dan tuple",
+          "lessons": [
+            {
+              "slug": "u11l1",
+              "title": "Membuat dictionary",
+              "kind": "lesson",
+              "intro_heading": "Dictionary: data dengan kunci",
+              "intro_body": "Dictionary menyimpan pasangan kunci: nilai di dalam kurung kurawal { }. Isi diambil dengan kuncinya, bukan dengan nomor urut. Contoh: siswa[\"nama\"].",
+              "intro_code": "siswa = {\"nama\": \"Rina\", \"umur\": 17}\nprint(siswa[\"nama\"])\nprint(siswa[\"umur\"])",
+              "intro_output": "Rina\n17",
+              "questions": [
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "harga = {\"kopi\": 8000, \"teh\": 5000}\nprint(harga[\"teh\"])",
+                  "choices": [
+                    "8000",
+                    "5000",
+                    "teh",
+                    "{\"teh\": 5000}"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "Kunci \"teh\" bernilai 5000.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u11l1q1",
+                  "sort": 1
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "d = {\"a\": 1, \"b\": 2}\nprint(len(d))",
+                  "choices": [
+                    "4",
+                    "2",
+                    "1",
+                    "3"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "Ada 2 pasangan kunci-nilai.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u11l1q2",
+                  "sort": 2
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa yang terjadi saat kode ini dijalankan?",
+                  "code": "d = {\"a\": 1}\nprint(d[\"b\"])",
+                  "choices": [
+                    "None",
+                    "0",
+                    "(tidak ada output)",
+                    "KeyError"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "Kunci \"b\" tidak ada: KeyError.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u11l1q3",
+                  "sort": 3
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa yang terjadi saat kode ini dijalankan?",
+                  "code": "d = {\"x\": 10}\nprint(d[0])",
+                  "choices": [
+                    "KeyError",
+                    "10",
+                    "x",
+                    "(tidak ada output)"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "Dictionary tidak memakai nomor urut. Kunci 0 tidak ada: KeyError.",
+                  "wrong_notes": {
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u11l1q4",
+                  "sort": 4
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Isi bagian kosong agar hasilnya sama dengan target output",
+                  "code": "buku = {\"judul\": \"Laskar Pelangi\", \"tahun\": 2005}\nprint(buku[___])",
+                  "choices": [
+                    "\"tahun\"",
+                    "tahun",
+                    "1"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "Kunci teks ditulis dengan kutip.",
+                  "target_output": "2005",
+                  "wrong_notes": {
+                    "1": "Tanpa kutip, tahun dianggap variabel: NameError.",
+                    "2": "Tidak ada kunci 1: KeyError."
+                  },
+                  "slug": "u11l1q5",
+                  "sort": 5
+                },
+                {
+                  "type": "write_code",
+                  "prompt": "Buat dictionary hp = {\"merek\": \"Xiaomi\", \"harga\": 2500000}, lalu cetak mereknya.",
+                  "target_output": "Xiaomi",
+                  "accepted_answers": [
+                    "hp = {\"merek\": \"Xiaomi\", \"harga\": 2500000}\nprint(hp[\"merek\"])"
+                  ],
+                  "correct_note": "hp[\"merek\"] adalah Xiaomi.",
+                  "wrong_note": "Ambil dengan hp[\"merek\"].",
+                  "slug": "u11l1q6",
+                  "sort": 6
+                }
+              ],
+              "number": 1
+            },
+            {
+              "slug": "u11l2",
+              "title": "Mengubah isi dictionary",
+              "kind": "lesson",
+              "intro_heading": "Menambah, mengganti, dan mengecek kunci",
+              "intro_body": "d[\"kunci\"] = nilai akan MENGGANTI nilai kalau kuncinya sudah ada, atau MENAMBAH pasangan baru kalau belum ada. \"kunci\" in d mengecek apakah kunci itu ada. d.get(\"kunci\", cadangan) mengambil nilai tanpa error kalau kunci tidak ada.",
+              "intro_code": "stok = {\"apel\": 5}\nstok[\"apel\"] = 3\nstok[\"jeruk\"] = 10\nprint(stok)\nprint(stok.get(\"mangga\", 0))",
+              "intro_output": "{'apel': 3, 'jeruk': 10}\n0",
+              "questions": [
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "d = {\"a\": 1}\nd[\"a\"] = 5\nprint(d)",
+                  "choices": [
+                    "{'a': 1}",
+                    "{'a': 5}",
+                    "{'a': 1, 'a': 5}",
+                    "{'a': 6}"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "Kunci sudah ada, jadi nilainya diganti 5.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u11l2q1",
+                  "sort": 1
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "d = {\"a\": 1}\nd[\"b\"] = 2\nprint(len(d))",
+                  "choices": [
+                    "1",
+                    "2",
+                    "3",
+                    "\"b\""
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "Kunci baru ditambahkan: 2 pasangan.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u11l2q2",
+                  "sort": 2
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "d = {\"a\": 1}\nprint(\"a\" in d, \"z\" in d)",
+                  "choices": [
+                    "True True",
+                    "False True",
+                    "True False",
+                    "1 None"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "\"a\" ada, \"z\" tidak.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u11l2q3",
+                  "sort": 3
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "d = {\"a\": 1}\nprint(d.get(\"z\", \"kosong\"))",
+                  "choices": [
+                    "kosong",
+                    "None",
+                    "KeyError",
+                    "z"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "Kunci z tidak ada, jadi pakai cadangan: kosong.",
+                  "wrong_notes": {
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u11l2q4",
+                  "sort": 4
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Isi bagian kosong agar hasilnya sama dengan target output",
+                  "code": "nilai = {\"Ani\": 80}\nnilai[\"Ani\"] = nilai[\"Ani\"] ___ 5\nprint(nilai[\"Ani\"])",
+                  "choices": [
+                    "-",
+                    "*",
+                    "+"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "Nilai Ani naik 5: 85.",
+                  "target_output": "85",
+                  "wrong_notes": {
+                    "0": "Hasilnya tidak sama dengan target output.",
+                    "1": "Hasilnya tidak sama dengan target output."
+                  },
+                  "slug": "u11l2q5",
+                  "sort": 5
+                },
+                {
+                  "type": "write_code",
+                  "prompt": "Ada dictionary skor = {\"Budi\": 70}. Ubah skor Budi menjadi 95, lalu cetak skor[\"Budi\"].",
+                  "target_output": "95",
+                  "starter_code": "skor = {\"Budi\": 70}",
+                  "accepted_answers": [
+                    "skor = {\"Budi\": 70}\nskor[\"Budi\"] = 95\nprint(skor[\"Budi\"])"
+                  ],
+                  "correct_note": "Nilai lama diganti: 95.",
+                  "wrong_note": "Tulis skor[\"Budi\"] = 95.",
+                  "slug": "u11l2q6",
+                  "sort": 6
+                }
+              ],
+              "number": 2
+            },
+            {
+              "slug": "u11l3",
+              "title": "Perulangan pada dictionary",
+              "kind": "lesson",
+              "intro_heading": "Membaca semua kunci dan nilai",
+              "intro_body": "for k in d: mengambil setiap KUNCI. Untuk mengambil kunci dan nilai sekaligus, pakai for k, v in d.items():",
+              "intro_code": "harga = {\"kopi\": 8000, \"teh\": 5000}\nfor menu, h in harga.items():\n    print(f\"{menu}: {h}\")",
+              "intro_output": "kopi: 8000\nteh: 5000",
+              "questions": [
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "d = {\"a\": 1, \"b\": 2}\nfor k in d:\n    print(k)",
+                  "choices": [
+                    "1\n2",
+                    "a1\nb2",
+                    "a\nb",
+                    "{'a': 1, 'b': 2}"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "for k in d mengambil kuncinya: a, b.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u11l3q1",
+                  "sort": 1
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "d = {\"a\": 1, \"b\": 2}\nfor k, v in d.items():\n    print(k, v)",
+                  "choices": [
+                    "a\nb",
+                    "a 1\nb 2",
+                    "1\n2",
+                    "a b\n1 2"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "items() memberi kunci dan nilai: a 1, b 2.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u11l3q2",
+                  "sort": 2
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "d = {\"x\": 3, \"y\": 4}\ntotal = 0\nfor v in d.values():\n    total = total + v\nprint(total)",
+                  "choices": [
+                    "7",
+                    "34",
+                    "xy",
+                    "2"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "values() mengambil nilainya saja: 3 + 4 = 7.",
+                  "wrong_notes": {
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u11l3q3",
+                  "sort": 3
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Isi bagian kosong agar hasilnya sama dengan target output",
+                  "code": "stok = {\"pensil\": 0, \"buku\": 4}\nfor barang, jml in stok.___():\n    if jml == 0:\n        print(barang)",
+                  "choices": [
+                    "keys",
+                    "values",
+                    "items"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "items() memberi pasangan barang dan jumlah: pensil habis.",
+                  "target_output": "pensil",
+                  "wrong_notes": {
+                    "0": "keys() hanya memberi kunci, tidak bisa dipecah jadi dua.",
+                    "1": "values() hanya memberi angka."
+                  },
+                  "slug": "u11l3q4",
+                  "sort": 4
+                },
+                {
+                  "type": "parsons",
+                  "prompt": "Susun baris kode agar hasilnya sama dengan target output",
+                  "fixed_top": "",
+                  "bank": [
+                    "        print(nama)",
+                    "    if n >= 75:",
+                    "nilai = {\"Ani\": 90, \"Budi\": 70}",
+                    "for nama, n in nilai.items():",
+                    "for nama in nilai.values():"
+                  ],
+                  "answer": [
+                    2,
+                    3,
+                    1,
+                    0
+                  ],
+                  "correct_note": "Ambil nama dan nilai, lalu cetak yang lulus.",
+                  "wrong_note": "Pakai items() supaya dapat nama dan nilai.",
+                  "target_output": "Ani",
+                  "slug": "u11l3q5",
+                  "sort": 5
+                },
+                {
+                  "type": "write_code",
+                  "prompt": "Ada dictionary harga = {\"nasi\": 5000, \"ayam\": 12000}. Cetak total semua harga memakai sum(harga.values()).",
+                  "target_output": "17000",
+                  "starter_code": "harga = {\"nasi\": 5000, \"ayam\": 12000}",
+                  "accepted_answers": [
+                    "harga = {\"nasi\": 5000, \"ayam\": 12000}\nprint(sum(harga.values()))"
+                  ],
+                  "correct_note": "Total 17000.",
+                  "wrong_note": "Pakai print(sum(harga.values())).",
+                  "slug": "u11l3q6",
+                  "sort": 6
+                }
+              ],
+              "number": 3
+            },
+            {
+              "slug": "u11l4",
+              "title": "Tuple",
+              "kind": "lesson",
+              "intro_heading": "Data yang tidak bisa diubah",
+              "intro_body": "Tuple mirip list, tapi ditulis dengan kurung biasa ( ) dan isinya tidak bisa diubah setelah dibuat. Cocok untuk data tetap, misalnya koordinat. Tuple juga bisa dibongkar: x, y = titik.",
+              "intro_code": "titik = (3, 4)\nprint(titik[0])\nx, y = titik\nprint(x + y)",
+              "intro_output": "3\n7",
+              "questions": [
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "t = (10, 20, 30)\nprint(t[1])",
+                  "choices": [
+                    "10",
+                    "(20)",
+                    "20",
+                    "30"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "Indeks 1: 20.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u11l4q1",
+                  "sort": 1
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa yang terjadi saat kode ini dijalankan?",
+                  "code": "t = (1, 2)\nt[0] = 5\nprint(t)",
+                  "choices": [
+                    "(5, 2)",
+                    "(1, 2)",
+                    "IndexError",
+                    "TypeError"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "Isi tuple tidak bisa diganti: TypeError.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u11l4q2",
+                  "sort": 2
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "a, b = (7, 9)\nprint(b - a)",
+                  "choices": [
+                    "-2",
+                    "79",
+                    "2",
+                    "(7, 9)"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "a = 7, b = 9, jadi 9 - 7 = 2.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u11l4q3",
+                  "sort": 3
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "print(len((1, 2, 3)))",
+                  "choices": [
+                    "1",
+                    "6",
+                    "(3)",
+                    "3"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "Tuple berisi 3 nilai.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u11l4q4",
+                  "sort": 4
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Isi bagian kosong agar hasilnya sama dengan target output",
+                  "code": "ukuran = (1920, 1080)\nlebar, tinggi = ___\nprint(lebar * tinggi)",
+                  "choices": [
+                    "ukuran",
+                    "ukuran[0]",
+                    "[ukuran]"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "Tuple dibongkar menjadi dua variabel.",
+                  "target_output": "2073600",
+                  "wrong_notes": {
+                    "1": "ukuran[0] hanya satu angka, tidak bisa dibagi dua.",
+                    "2": "[ukuran] berisi satu isi saja."
+                  },
+                  "slug": "u11l4q5",
+                  "sort": 5
+                },
+                {
+                  "type": "write_code",
+                  "prompt": "Buat tuple warna = (\"merah\", \"hijau\", \"biru\"), lalu cetak isi terakhirnya.",
+                  "target_output": "biru",
+                  "accepted_answers": [
+                    "warna = (\"merah\", \"hijau\", \"biru\")\nprint(warna[-1])",
+                    "warna = (\"merah\", \"hijau\", \"biru\")\nprint(warna[2])"
+                  ],
+                  "correct_note": "Isi terakhir: biru.",
+                  "wrong_note": "Pakai warna[-1].",
+                  "slug": "u11l4q6",
+                  "sort": 6
+                }
+              ],
+              "number": 4
+            },
+            {
+              "slug": "u11l5",
+              "title": "Studi kasus: buku kontak",
+              "kind": "lesson",
+              "intro_heading": "Menyimpan dan mencari kontak",
+              "intro_body": "Studi kasus: buku kontak menyimpan nama sebagai kunci dan nomor HP sebagai nilai. Untuk mencari, cek dulu dengan in supaya program tidak error kalau nama tidak ada.",
+              "intro_code": "kontak = {\"Ani\": \"0812\", \"Budi\": \"0857\"}\ncari = \"Budi\"\nif cari in kontak:\n    print(f\"{cari}: {kontak[cari]}\")\nelse:\n    print(\"Tidak ditemukan\")",
+              "intro_output": "Budi: 0857",
+              "questions": [
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "kontak = {\"Ani\": \"0812\"}\nkontak[\"Caca\"] = \"0899\"\nprint(len(kontak))",
+                  "choices": [
+                    "1",
+                    "2",
+                    "3",
+                    "0899"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "Kontak baru ditambahkan: 2.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u11l5q1",
+                  "sort": 1
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "kontak = {\"Ani\": \"0812\"}\ncari = \"Dodi\"\nif cari in kontak:\n    print(kontak[cari])\nelse:\n    print(\"Tidak ditemukan\")",
+                  "choices": [
+                    "Tidak ditemukan",
+                    "0812",
+                    "KeyError",
+                    "Dodi"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "Dodi tidak ada: Tidak ditemukan.",
+                  "wrong_notes": {
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u11l5q2",
+                  "sort": 2
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "kontak = {\"Ani\": \"0812\", \"Budi\": \"0857\"}\nfor nama in kontak:\n    print(nama[0], end=\"\")",
+                  "choices": [
+                    "AB",
+                    "AniBudi",
+                    "A\nB",
+                    "08"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "Huruf pertama setiap nama: AB.",
+                  "wrong_notes": {
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u11l5q3",
+                  "sort": 3
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Isi bagian kosong agar hasilnya sama dengan target output",
+                  "code": "kontak = {\"Ani\": \"0812\"}\nprint(kontak.get(\"Eko\", ___))",
+                  "choices": [
+                    "Eko",
+                    "\"-\"",
+                    "0"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "Kalau tidak ada, tampilkan tanda -.",
+                  "target_output": "-",
+                  "wrong_notes": {
+                    "0": "Eko tanpa kutip dianggap variabel: NameError.",
+                    "2": "Hasilnya 0, bukan tanda -."
+                  },
+                  "slug": "u11l5q4",
+                  "sort": 4
+                },
+                {
+                  "type": "spot_bug",
+                  "prompt": "Kode ini seharusnya mencetak 0812. Ketuk baris yang salah, lalu pilih perbaikannya.",
+                  "code": "kontak = {\"Ani\": \"0812\"}\nprint(kontak[Ani])",
+                  "bug_line": 1,
+                  "choices": [
+                    "print(kontak[\"Ani\"])",
+                    "print(kontak[0])",
+                    "print(kontak.Ani)"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "Kunci teks harus diapit kutip.",
+                  "target_output": "0812",
+                  "wrong_notes": {
+                    "1": "Dictionary tidak memakai nomor urut.",
+                    "2": "Isi dictionary diambil dengan [ ], bukan titik."
+                  },
+                  "slug": "u11l5q5",
+                  "sort": 5
+                },
+                {
+                  "type": "write_code",
+                  "prompt": "Ada kontak = {\"Ani\": \"0812\"}. Tambahkan \"Budi\" dengan nomor \"0857\", lalu cetak kontak[\"Budi\"].",
+                  "target_output": "0857",
+                  "starter_code": "kontak = {\"Ani\": \"0812\"}",
+                  "accepted_answers": [
+                    "kontak = {\"Ani\": \"0812\"}\nkontak[\"Budi\"] = \"0857\"\nprint(kontak[\"Budi\"])"
+                  ],
+                  "correct_note": "Kontak baru ditambahkan lalu dicetak: 0857.",
+                  "wrong_note": "Tulis kontak[\"Budi\"] = \"0857\".",
+                  "slug": "u11l5q6",
+                  "sort": 6
+                }
+              ],
+              "number": 5
+            },
+            {
+              "slug": "u11f",
+              "title": "Final: Dictionary dan tuple",
+              "kind": "final",
+              "intro_heading": "Final: Dictionary dan tuple",
+              "intro_body": "Final ini menguji semua materi Dictionary dan tuple. Ada 10 soal dengan waktu terbatas, nyawa tidak berkurang, dan pembahasan tampil setelah selesai. Lulus kalau minimal 80% benar.",
+              "intro_code": "",
+              "intro_output": "",
+              "questions": [
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "d = {\"k\": \"v\"}\nprint(d[\"k\"])",
+                  "choices": [
+                    "k",
+                    "{\"k\": \"v\"}",
+                    "KeyError",
+                    "v"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "Nilai dari kunci k: v.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u11fq1",
+                  "sort": 1
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "d = {\"k\": 1}\nd[\"k\"] = 2\nprint(d[\"k\"])",
+                  "choices": [
+                    "1",
+                    "3",
+                    "2",
+                    "[1, 2]"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "Nilai diganti: 2.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u11fq2",
+                  "sort": 2
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "d = {}\nd[\"a\"] = 1\nd[\"b\"] = 1\nprint(len(d))",
+                  "choices": [
+                    "0",
+                    "2",
+                    "1",
+                    "{}"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "Dua kunci: 2.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u11fq3",
+                  "sort": 3
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "d = {\"a\": 1}\nprint(\"b\" in d)",
+                  "choices": [
+                    "True",
+                    "False",
+                    "b",
+                    "KeyError"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "Kunci b tidak ada: False.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u11fq4",
+                  "sort": 4
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "d = {\"a\": 1}\nprint(d.get(\"b\"))",
+                  "choices": [
+                    "KeyError",
+                    "0",
+                    "b",
+                    "None"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "get tanpa cadangan mengembalikan None.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u11fq5",
+                  "sort": 5
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "d = {\"a\": 2, \"b\": 3}\nprint(sum(d.values()))",
+                  "choices": [
+                    "5",
+                    "ab",
+                    "23",
+                    "2"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "2 + 3 = 5.",
+                  "wrong_notes": {
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u11fq6",
+                  "sort": 6
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "t = (4, 5)\nprint(t[0] * t[1])",
+                  "choices": [
+                    "9",
+                    "45",
+                    "(4, 5)",
+                    "20"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "4 * 5 = 20.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u11fq7",
+                  "sort": 7
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa yang terjadi saat kode ini dijalankan?",
+                  "code": "t = (1, 2)\nt.append(3)",
+                  "choices": [
+                    "(1, 2, 3)",
+                    "(tidak ada output)",
+                    "AttributeError",
+                    "TypeError"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "Tuple tidak punya append: AttributeError.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u11fq8",
+                  "sort": 8
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Isi bagian kosong agar hasilnya sama dengan target output",
+                  "code": "d = {\"Ani\": 90}\nfor nama, n in d.___():\n    print(nama, n)",
+                  "choices": [
+                    "items",
+                    "keys",
+                    "values"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "items() memberi nama dan nilai.",
+                  "target_output": "Ani 90",
+                  "wrong_notes": {
+                    "1": "Hasilnya tidak sama dengan target output.",
+                    "2": "Hasilnya tidak sama dengan target output."
+                  },
+                  "slug": "u11fq9",
+                  "sort": 9
+                },
+                {
+                  "type": "write_code",
+                  "prompt": "Buat dictionary nilai = {\"mtk\": 80, \"ipa\": 90}. Cetak rata-ratanya dengan sum dan len.",
+                  "target_output": "85.0",
+                  "accepted_answers": [
+                    "nilai = {\"mtk\": 80, \"ipa\": 90}\nprint(sum(nilai.values()) / len(nilai))"
+                  ],
+                  "correct_note": "Rata-ratanya 85.0.",
+                  "wrong_note": "Pakai sum(nilai.values()) / len(nilai).",
+                  "slug": "u11fq10",
+                  "sort": 10
+                }
+              ],
+              "time_limit_seconds": 360,
+              "number": 6
+            }
+          ]
+        },
+        {
+          "number": 12,
+          "title": "Studi kasus gabungan",
+          "lessons": [
+            {
+              "slug": "u12l1",
+              "title": "Membaca soal cerita",
+              "kind": "lesson",
+              "intro_heading": "Dari cerita menjadi langkah program",
+              "intro_body": "Sebelum menulis kode, pecah soal cerita menjadi tiga bagian: apa datanya (input), apa yang dihitung (proses), dan apa yang ditampilkan (output). Contoh: \"Hitung total bayar 3 buku seharga 15000\" → data: jumlah dan harga, proses: kali, output: total.",
+              "intro_code": "jumlah = 3\nharga = 15000\ntotal = jumlah * harga\nprint(f\"Total bayar: {total}\")",
+              "intro_output": "Total bayar: 45000",
+              "questions": [
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "menit = 135\njam = menit // 60\nsisa = menit % 60\nprint(jam, \"jam\", sisa, \"menit\")",
+                  "choices": [
+                    "2.25 jam",
+                    "135 jam 0 menit",
+                    "2 jam 25 menit",
+                    "2 jam 15 menit"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "135 menit = 2 jam 15 menit.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u12l1q1",
+                  "sort": 1
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "celsius = 30\nfahrenheit = celsius * 9 / 5 + 32\nprint(fahrenheit)",
+                  "choices": [
+                    "86",
+                    "30",
+                    "54.0",
+                    "86.0"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "30 * 9 / 5 + 32 = 86.0.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u12l1q2",
+                  "sort": 2
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "uang = 50000\nharga = 12000\nprint(uang // harga, uang % harga)",
+                  "choices": [
+                    "4 2000",
+                    "4.16 2000",
+                    "2000 4",
+                    "5 0"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "Bisa beli 4, sisa uang 2000.",
+                  "wrong_notes": {
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u12l1q3",
+                  "sort": 3
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Isi bagian kosong agar hasilnya sama dengan target output",
+                  "code": "panjang = 8\nlebar = 5\nkeliling = ___\nprint(keliling)",
+                  "choices": [
+                    "panjang * lebar",
+                    "2 * (panjang + lebar)",
+                    "2 * panjang + lebar"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "Keliling persegi panjang = 2 x (p + l) = 26.",
+                  "target_output": "26",
+                  "wrong_notes": {
+                    "0": "Itu rumus luas.",
+                    "2": "Lebar juga harus dikali 2."
+                  },
+                  "slug": "u12l1q4",
+                  "sort": 4
+                },
+                {
+                  "type": "parsons",
+                  "prompt": "Susun baris kode agar hasilnya sama dengan target output",
+                  "fixed_top": "",
+                  "bank": [
+                    "bayar = harga - diskon",
+                    "harga = 20000",
+                    "bayar = harga + diskon",
+                    "print(bayar)",
+                    "diskon = harga * 0.1"
+                  ],
+                  "answer": [
+                    1,
+                    4,
+                    0,
+                    3
+                  ],
+                  "correct_note": "Data, hitung diskon, hitung bayar, lalu tampilkan.",
+                  "wrong_note": "Diskon mengurangi harga, bukan menambah.",
+                  "target_output": "18000.0",
+                  "slug": "u12l1q5",
+                  "sort": 5
+                },
+                {
+                  "type": "write_code",
+                  "prompt": "Sebuah motor menempuh 150 km dengan 3 liter bensin. Simpan jarak dan liter ke variabel, lalu cetak km per liter.",
+                  "target_output": "50.0",
+                  "accepted_answers": [
+                    "jarak = 150\nliter = 3\nprint(jarak / liter)"
+                  ],
+                  "correct_note": "150 / 3 = 50.0 km per liter.",
+                  "wrong_note": "Buat variabel jarak dan liter, lalu print(jarak / liter).",
+                  "slug": "u12l1q6",
+                  "sort": 6
+                }
+              ],
+              "number": 1
+            },
+            {
+              "slug": "u12l2",
+              "title": "Menangani input salah",
+              "kind": "lesson",
+              "intro_heading": "try dan except",
+              "intro_body": "Kalau pengguna mengetik huruf saat diminta angka, int() akan error dan program berhenti. Bungkus bagian yang berisiko dengan try. Kalau terjadi error, blok except yang dijalankan, dan program tetap lanjut.",
+              "intro_code": "try:\n    umur = int(\"dua puluh\")\n    print(umur)\nexcept ValueError:\n    print(\"Masukkan angka, ya\")",
+              "intro_output": "Masukkan angka, ya",
+              "questions": [
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "try:\n    print(int(\"12\") + 1)\nexcept ValueError:\n    print(\"Bukan angka\")",
+                  "choices": [
+                    "Bukan angka",
+                    "121",
+                    "13",
+                    "12\nBukan angka"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "Tidak ada error, jadi blok try jalan: 13.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u12l2q1",
+                  "sort": 1
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "try:\n    print(int(\"abc\"))\nexcept ValueError:\n    print(\"Bukan angka\")",
+                  "choices": [
+                    "Bukan angka",
+                    "abc",
+                    "ValueError",
+                    "(tidak ada output)"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "int(\"abc\") error, jadi except: Bukan angka.",
+                  "wrong_notes": {
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u12l2q2",
+                  "sort": 2
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "try:\n    print(10 / 0)\nexcept ZeroDivisionError:\n    print(\"Tidak bisa dibagi nol\")",
+                  "choices": [
+                    "0",
+                    "inf",
+                    "ZeroDivisionError",
+                    "Tidak bisa dibagi nol"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "Pembagian dengan nol ditangkap except.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u12l2q3",
+                  "sort": 3
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "try:\n    x = int(\"5\")\nexcept ValueError:\n    x = 0\nprint(x * 2)",
+                  "choices": [
+                    "0",
+                    "10",
+                    "55",
+                    "ValueError"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "Tidak error, x = 5, jadi 10.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u12l2q4",
+                  "sort": 4
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Isi bagian kosong agar hasilnya sama dengan target output",
+                  "code": "angka = \"7a\"\ntry:\n    print(int(angka))\n___ ValueError:\n    print(\"Input tidak valid\")",
+                  "choices": [
+                    "catch",
+                    "else",
+                    "except"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "Pasangan try adalah except.",
+                  "target_output": "Input tidak valid",
+                  "wrong_notes": {
+                    "0": "catch dipakai di bahasa lain, bukan Python.",
+                    "1": "else bukan untuk menangkap error."
+                  },
+                  "slug": "u12l2q5",
+                  "sort": 5
+                },
+                {
+                  "type": "write_code",
+                  "prompt": "Coba ubah teks \"sepuluh\" menjadi int di dalam try. Kalau ValueError, cetak \"Harus angka\".",
+                  "target_output": "Harus angka",
+                  "accepted_answers": [
+                    "try:\n    print(int(\"sepuluh\"))\nexcept ValueError:\n    print(\"Harus angka\")",
+                    "try:\n    n = int(\"sepuluh\")\n    print(n)\nexcept ValueError:\n    print(\"Harus angka\")"
+                  ],
+                  "correct_note": "int(\"sepuluh\") error, jadi except yang jalan.",
+                  "wrong_note": "Tulis try: ... except ValueError: print(\"Harus angka\").",
+                  "slug": "u12l2q6",
+                  "sort": 6
+                }
+              ],
+              "number": 2
+            },
+            {
+              "slug": "u12l3",
+              "title": "Menyusun program dari langkah",
+              "kind": "lesson",
+              "intro_heading": "Studi kasus: kasir sederhana",
+              "intro_body": "Studi kasus: kasir menghitung total belanja dari dictionary harga dan list pesanan, lalu memberi diskon 10% kalau total minimal 50000. Susun programnya langkah demi langkah: data, hitung total, cek diskon, tampilkan.",
+              "intro_code": "harga = {\"kopi\": 18000, \"roti\": 15000}\npesanan = [\"kopi\", \"roti\", \"kopi\"]\ntotal = 0\nfor p in pesanan:\n    total = total + harga[p]\nif total >= 50000:\n    total = total * 0.9\nprint(f\"Bayar: {total:.0f}\")",
+              "intro_output": "Bayar: 45900",
+              "questions": [
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "harga = {\"a\": 1000, \"b\": 2000}\ntotal = 0\nfor p in [\"a\", \"b\", \"b\"]:\n    total = total + harga[p]\nprint(total)",
+                  "choices": [
+                    "3000",
+                    "1000",
+                    "abb",
+                    "5000"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "1000 + 2000 + 2000 = 5000.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u12l3q1",
+                  "sort": 1
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "total = 60000\nif total >= 50000:\n    total = total * 0.9\nprint(total)",
+                  "choices": [
+                    "60000",
+                    "6000.0",
+                    "50000",
+                    "54000.0"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "Dapat diskon 10%: 54000.0.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u12l3q2",
+                  "sort": 2
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "total = 40000\nif total >= 50000:\n    total = total * 0.9\nprint(total)",
+                  "choices": [
+                    "36000.0",
+                    "40000",
+                    "50000",
+                    "4000.0"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "Tidak dapat diskon: 40000.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u12l3q3",
+                  "sort": 3
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Isi bagian kosong agar hasilnya sama dengan target output",
+                  "code": "harga = {\"teh\": 5000}\npesanan = [\"teh\", \"teh\"]\ntotal = 0\nfor p in pesanan:\n    total = total + ___\nprint(total)",
+                  "choices": [
+                    "p",
+                    "harga[p]",
+                    "harga"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "Harga diambil dari dictionary dengan kuncinya: 10000.",
+                  "target_output": "10000",
+                  "wrong_notes": {
+                    "0": "p adalah teks, tidak bisa ditambah ke angka.",
+                    "2": "harga adalah dictionary utuh, tidak bisa dijumlah."
+                  },
+                  "slug": "u12l3q4",
+                  "sort": 4
+                },
+                {
+                  "type": "parsons",
+                  "prompt": "Susun baris kode agar hasilnya sama dengan target output",
+                  "fixed_top": "",
+                  "bank": [
+                    "total = harga * jumlah",
+                    "total = harga[\"mi\"] * jumlah",
+                    "harga = {\"mi\": 3500}",
+                    "jumlah = 4",
+                    "print(f\"Total: {total}\")"
+                  ],
+                  "answer": [
+                    2,
+                    3,
+                    1,
+                    4
+                  ],
+                  "correct_note": "Ambil harga mi, kali jumlah, lalu cetak.",
+                  "wrong_note": "Harga diambil dengan harga[\"mi\"].",
+                  "target_output": "Total: 14000",
+                  "slug": "u12l3q5",
+                  "sort": 5
+                },
+                {
+                  "type": "write_code",
+                  "prompt": "Ada harga = {\"susu\": 7000} dan jumlah = 3. Cetak total harga susu (harga dikali jumlah).",
+                  "target_output": "21000",
+                  "starter_code": "harga = {\"susu\": 7000}\njumlah = 3",
+                  "accepted_answers": [
+                    "harga = {\"susu\": 7000}\njumlah = 3\nprint(harga[\"susu\"] * jumlah)"
+                  ],
+                  "correct_note": "Totalnya 21000.",
+                  "wrong_note": "Pakai harga[\"susu\"] * jumlah.",
+                  "slug": "u12l3q6",
+                  "sort": 6
+                }
+              ],
+              "number": 3
+            },
+            {
+              "slug": "u12l4",
+              "title": "Studi kasus: nilai kelas",
+              "kind": "lesson",
+              "intro_heading": "Mengolah daftar nilai satu kelas",
+              "intro_body": "Studi kasus terakhir: menggabungkan list, perulangan, if, dan fungsi. Data nilai satu kelas diolah untuk mencari rata-rata, nilai tertinggi, dan jumlah siswa yang lulus.",
+              "intro_code": "nilai = [78, 92, 55, 66, 88]\ndef jumlah_lulus(daftar, batas=70):\n    hitung = 0\n    for n in daftar:\n        if n >= batas:\n            hitung = hitung + 1\n    return hitung\nprint(sum(nilai) / len(nilai))\nprint(max(nilai))\nprint(jumlah_lulus(nilai))",
+              "intro_output": "75.8\n92\n3",
+              "questions": [
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "nilai = [60, 80, 100]\nprint(sum(nilai) / len(nilai))",
+                  "choices": [
+                    "80",
+                    "240",
+                    "80.0",
+                    "3"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "Rata-rata: 240 / 3 = 80.0.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u12l4q1",
+                  "sort": 1
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "nilai = [60, 80, 100]\nlulus = 0\nfor n in nilai:\n    if n >= 75:\n        lulus = lulus + 1\nprint(lulus)",
+                  "choices": [
+                    "1",
+                    "3",
+                    "180",
+                    "2"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "80 dan 100 lulus: 2.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u12l4q2",
+                  "sort": 2
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "def tertinggi(d):\n    return max(d)\nprint(tertinggi([5, 9, 7]))",
+                  "choices": [
+                    "5",
+                    "9",
+                    "7",
+                    "[9]"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "max([5, 9, 7]) = 9.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u12l4q3",
+                  "sort": 3
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Isi bagian kosong agar hasilnya sama dengan target output",
+                  "code": "nilai = [70, 90]\nprint(sum(nilai) ___ len(nilai))",
+                  "choices": [
+                    "/",
+                    "*",
+                    "-"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "Rata-rata = jumlah dibagi banyaknya: 80.0.",
+                  "target_output": "80.0",
+                  "wrong_notes": {
+                    "1": "Hasilnya tidak sama dengan target output.",
+                    "2": "Hasilnya tidak sama dengan target output."
+                  },
+                  "slug": "u12l4q4",
+                  "sort": 4
+                },
+                {
+                  "type": "spot_bug",
+                  "prompt": "Kode ini seharusnya mencetak [90, 80]. Ketuk baris yang salah, lalu pilih perbaikannya.",
+                  "code": "nilai = [50, 90, 80]\nlulus = []\nfor n in nilai:\n    if n >= 75:\n        lulus = n\nprint(lulus)",
+                  "bug_line": 4,
+                  "choices": [
+                    "        lulus + n",
+                    "        lulus.append(n)",
+                    "        lulus.remove(n)"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "append menambahkan setiap nilai lulus ke list.",
+                  "target_output": "[90, 80]",
+                  "wrong_notes": {
+                    "0": "lulus + n error karena list tidak bisa ditambah angka.",
+                    "2": "remove menghapus, dan n tidak ada di list: ValueError."
+                  },
+                  "slug": "u12l4q5",
+                  "sort": 5
+                },
+                {
+                  "type": "write_code",
+                  "prompt": "Buat fungsi rata_rata(daftar) yang mengembalikan sum(daftar) / len(daftar). Cetak rata_rata([70, 80, 90]).",
+                  "target_output": "80.0",
+                  "accepted_answers": [
+                    "def rata_rata(daftar):\n    return sum(daftar) / len(daftar)\nprint(rata_rata([70, 80, 90]))"
+                  ],
+                  "correct_note": "Hasilnya 80.0.",
+                  "wrong_note": "Pakai return sum(daftar) / len(daftar).",
+                  "slug": "u12l4q6",
+                  "sort": 6
+                }
+              ],
+              "number": 4
+            },
+            {
+              "slug": "u12f",
+              "title": "Final: Studi kasus",
+              "kind": "final",
+              "intro_heading": "Final: Studi kasus gabungan",
+              "intro_body": "Final ini menguji semua materi Studi kasus gabungan. Ada 12 soal dengan waktu terbatas, nyawa tidak berkurang, dan pembahasan tampil setelah selesai. Lulus kalau minimal 80% benar.",
+              "intro_code": "",
+              "intro_output": "",
+              "questions": [
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "detik = 125\nprint(detik // 60, detik % 60)",
+                  "choices": [
+                    "2.08 5",
+                    "5 2",
+                    "2 5",
+                    "125 0"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "125 detik = 2 menit 5 detik.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u12fq1",
+                  "sort": 1
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "try:\n    print(int(\"3\") * 3)\nexcept ValueError:\n    print(\"salah\")",
+                  "choices": [
+                    "333",
+                    "9",
+                    "salah",
+                    "33"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "Tidak error: 9.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u12fq2",
+                  "sort": 2
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "try:\n    print(int(\"x\"))\nexcept ValueError:\n    print(\"salah\")",
+                  "choices": [
+                    "x",
+                    "ValueError",
+                    "salah",
+                    "0"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "Error ditangkap: salah.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u12fq3",
+                  "sort": 3
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "h = {\"a\": 2000}\nprint(h[\"a\"] * 3)",
+                  "choices": [
+                    "2000",
+                    "20002000",
+                    "6000",
+                    "a"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "2000 * 3 = 6000.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u12fq4",
+                  "sort": 4
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "t = 0\nfor x in [1, 2, 3, 4]:\n    if x % 2 == 0:\n        t = t + x\nprint(t)",
+                  "choices": [
+                    "10",
+                    "6",
+                    "4",
+                    "2"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "Hanya genap: 2 + 4 = 6.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u12fq5",
+                  "sort": 5
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "def f(x):\n    if x > 0:\n        return \"positif\"\n    return \"bukan\"\nprint(f(-1))",
+                  "choices": [
+                    "positif",
+                    "None",
+                    "bukan",
+                    "-1"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "-1 tidak > 0: bukan.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u12fq6",
+                  "sort": 6
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "d = {\"A\": 90, \"B\": 60}\nfor k, v in d.items():\n    if v >= 75:\n        print(k)",
+                  "choices": [
+                    "B",
+                    "A\nB",
+                    "A",
+                    "90"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "Hanya A yang >= 75.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u12fq7",
+                  "sort": 7
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "total = 80000\nif total >= 50000:\n    total = total * 0.9\nprint(f\"{total:.0f}\")",
+                  "choices": [
+                    "80000",
+                    "72000",
+                    "8000",
+                    "72000.0"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "Diskon 10%: 72000.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u12fq8",
+                  "sort": 8
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "n = [3, 7, 5]\nn.append(10)\nprint(max(n) - min(n))",
+                  "choices": [
+                    "4",
+                    "10",
+                    "3",
+                    "7"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "max 10 - min 3 = 7.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "u12fq9",
+                  "sort": 9
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Isi bagian kosong agar hasilnya sama dengan target output",
+                  "code": "angka = \"lima\"\ntry:\n    print(int(angka))\nexcept ___:\n    print(\"bukan angka\")",
+                  "choices": [
+                    "TypeError",
+                    "ValueError",
+                    "KeyError"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "int(\"lima\") menghasilkan ValueError.",
+                  "target_output": "bukan angka",
+                  "wrong_notes": {
+                    "0": "Hasilnya tidak sama dengan target output.",
+                    "2": "Hasilnya tidak sama dengan target output."
+                  },
+                  "slug": "u12fq10",
+                  "sort": 10
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Isi bagian kosong agar hasilnya sama dengan target output",
+                  "code": "def luas(p, l):\n    ___ p * l\nprint(luas(4, 6))",
+                  "choices": [
+                    "print",
+                    "yield",
+                    "return"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "return mengembalikan 24.",
+                  "target_output": "24",
+                  "wrong_notes": {
+                    "0": "Hasilnya tidak sama dengan target output.",
+                    "1": "Hasilnya tidak sama dengan target output."
+                  },
+                  "slug": "u12fq11",
+                  "sort": 11
+                },
+                {
+                  "type": "write_code",
+                  "prompt": "Ada list belanja = [12000, 8000, 30000]. Cetak \"Gratis ongkir\" kalau total minimal 50000, selain itu \"Bayar ongkir\".",
+                  "target_output": "Gratis ongkir",
+                  "starter_code": "belanja = [12000, 8000, 30000]",
+                  "accepted_answers": [
+                    "belanja = [12000, 8000, 30000]\nif sum(belanja) >= 50000:\n    print(\"Gratis ongkir\")\nelse:\n    print(\"Bayar ongkir\")"
+                  ],
+                  "correct_note": "Total 50000, jadi Gratis ongkir.",
+                  "wrong_note": "Hitung sum(belanja) lalu cek dengan if.",
+                  "slug": "u12fq12",
+                  "sort": 12
+                }
+              ],
+              "time_limit_seconds": 480,
+              "number": 5
+            },
+            {
+              "slug": "b2ujian",
+              "title": "Ujian Beginner 2",
+              "kind": "exam",
+              "intro_heading": "Ujian Beginner 2",
+              "intro_body": "Ujian ini mencampur semua materi Beginner 2: percabangan, perulangan, list, fungsi, dictionary, tuple, dan try/except. Ada 20 soal dalam 15 menit. Nyawa tidak berkurang, dan pembahasan tampil setelah selesai. Lulus minimal 80%.",
+              "intro_code": "",
+              "intro_output": "",
+              "questions": [
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "x = 12\nif x > 10:\n    print(\"A\")\nelif x > 5:\n    print(\"B\")",
+                  "choices": [
+                    "B",
+                    "A\nB",
+                    "A",
+                    "12"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "Syarat pertama True: A.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "b2ujianq1",
+                  "sort": 1
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "x = 7\nif x % 2 == 0:\n    print(\"genap\")\nelse:\n    print(\"ganjil\")",
+                  "choices": [
+                    "genap",
+                    "ganjil",
+                    "1",
+                    "7"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "7 ganjil.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "b2ujianq2",
+                  "sort": 2
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "umur = 16\nizin = True\nif umur >= 17 or izin:\n    print(\"Boleh\")\nelse:\n    print(\"Tidak\")",
+                  "choices": [
+                    "Tidak",
+                    "Boleh",
+                    "True",
+                    "Boleh\nTidak"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "izin True, jadi or True: Boleh.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "b2ujianq3",
+                  "sort": 3
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "for i in range(1, 4):\n    print(i * i, end=\",\")",
+                  "choices": [
+                    "1,2,3,",
+                    "2,4,6,",
+                    "1,4,9,16,",
+                    "1,4,9,"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "Kuadrat 1, 2, 3: 1, 4, 9.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "b2ujianq4",
+                  "sort": 4
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "n = 1\nwhile n < 50:\n    n = n * 3\nprint(n)",
+                  "choices": [
+                    "81",
+                    "27",
+                    "50",
+                    "3"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "1, 3, 9, 27, 81. Berhenti di 81.",
+                  "wrong_notes": {
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "b2ujianq5",
+                  "sort": 5
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "for i in range(6):\n    if i == 4:\n        break\n    if i % 2 == 0:\n        continue\n    print(i)",
+                  "choices": [
+                    "1\n3",
+                    "0\n2",
+                    "1\n3\n5",
+                    "4"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "Genap dilewati, berhenti di 4: 1, 3.",
+                  "wrong_notes": {
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "b2ujianq6",
+                  "sort": 6
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "a = [4, 2, 6]\na.append(1)\nprint(len(a), max(a))",
+                  "choices": [
+                    "3 6",
+                    "4 4",
+                    "6 4",
+                    "4 6"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "Isi 4, terbesar 6.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "b2ujianq7",
+                  "sort": 7
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "a = [10, 20, 30]\na[0] = a[1] + a[2]\nprint(a)",
+                  "choices": [
+                    "[10, 20, 30]",
+                    "[30, 20, 10]",
+                    "[50, 20, 30]",
+                    "[60, 20, 30]"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "a[0] menjadi 20 + 30 = 50.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "b2ujianq8",
+                  "sort": 8
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "t = 0\nfor x in [5, 10, 15]:\n    t = t + x\nprint(t / 3)",
+                  "choices": [
+                    "30",
+                    "10",
+                    "10.0",
+                    "15"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "Rata-rata 30 / 3 = 10.0.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "b2ujianq9",
+                  "sort": 9
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "def f(a, b=2):\n    return a * b\nprint(f(4) + f(4, 3))",
+                  "choices": [
+                    "32",
+                    "8",
+                    "12",
+                    "20"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "f(4) = 8, f(4, 3) = 12, totalnya 20.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "b2ujianq10",
+                  "sort": 10
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "def g(x):\n    print(x)\ny = g(5)\nprint(y)",
+                  "choices": [
+                    "5\n5",
+                    "5\nNone",
+                    "5",
+                    "None"
+                  ],
+                  "correct_index": 1,
+                  "correct_note": "g mencetak 5, tidak ada return, jadi y berisi None.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "b2ujianq11",
+                  "sort": 11
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "d = {\"a\": 1, \"b\": 2}\nd[\"c\"] = d[\"a\"] + d[\"b\"]\nprint(d[\"c\"])",
+                  "choices": [
+                    "3",
+                    "ab",
+                    "12",
+                    "KeyError"
+                  ],
+                  "correct_index": 0,
+                  "correct_note": "c = 1 + 2 = 3.",
+                  "wrong_notes": {
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "b2ujianq12",
+                  "sort": 12
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "d = {\"x\": 5}\nprint(d.get(\"y\", 0) + d[\"x\"])",
+                  "choices": [
+                    "KeyError",
+                    "0",
+                    "None",
+                    "5"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "y tidak ada, pakai 0: 0 + 5 = 5.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "b2ujianq13",
+                  "sort": 13
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "t = (2, 3)\na, b = t\nprint(a ** b)",
+                  "choices": [
+                    "6",
+                    "9",
+                    "(2, 3)",
+                    "8"
+                  ],
+                  "correct_index": 3,
+                  "correct_note": "2 ** 3 = 8.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "2": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "b2ujianq14",
+                  "sort": 14
+                },
+                {
+                  "type": "output",
+                  "prompt": "Apa output kode ini?",
+                  "code": "try:\n    print(5 / 0)\nexcept ZeroDivisionError:\n    print(\"nol\")\nprint(\"lanjut\")",
+                  "choices": [
+                    "nol",
+                    "inf\nlanjut",
+                    "nol\nlanjut",
+                    "ZeroDivisionError"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "Error ditangkap, program lanjut: nol, lanjut.",
+                  "wrong_notes": {
+                    "0": "Coba telusuri kodenya baris demi baris.",
+                    "1": "Coba telusuri kodenya baris demi baris.",
+                    "3": "Coba telusuri kodenya baris demi baris."
+                  },
+                  "slug": "b2ujianq15",
+                  "sort": 15
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Isi bagian kosong agar hasilnya sama dengan target output",
+                  "code": "nilai = 68\nif nilai >= 70:\n    print(\"Lulus\")\n___\n    print(\"Remedial\")",
+                  "choices": [
+                    "elif:",
+                    "else",
+                    "else:"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "else diakhiri titik dua.",
+                  "target_output": "Remedial",
+                  "wrong_notes": {
+                    "0": "Hasilnya tidak sama dengan target output.",
+                    "1": "Hasilnya tidak sama dengan target output."
+                  },
+                  "slug": "b2ujianq16",
+                  "sort": 16
+                },
+                {
+                  "type": "fill",
+                  "prompt": "Isi bagian kosong agar hasilnya sama dengan target output",
+                  "code": "total = 0\nfor i in range(1, 6):\n    total = total ___ i\nprint(total)",
+                  "choices": [
+                    "*",
+                    "-",
+                    "+"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "1 + 2 + 3 + 4 + 5 = 15.",
+                  "target_output": "15",
+                  "wrong_notes": {
+                    "0": "Hasilnya tidak sama dengan target output.",
+                    "1": "Hasilnya tidak sama dengan target output."
+                  },
+                  "slug": "b2ujianq17",
+                  "sort": 17
+                },
+                {
+                  "type": "parsons",
+                  "prompt": "Susun baris kode agar hasilnya sama dengan target output",
+                  "fixed_top": "",
+                  "bank": [
+                    "def kuadrat(x):",
+                    "hasil = kuadrat(7)",
+                    "print(hasil)",
+                    "print(kuadrat)",
+                    "    return x * x"
+                  ],
+                  "answer": [
+                    0,
+                    4,
+                    1,
+                    2
+                  ],
+                  "correct_note": "Buat fungsi, panggil, simpan, cetak.",
+                  "wrong_note": "Fungsi dibuat sebelum dipanggil.",
+                  "target_output": "49",
+                  "slug": "b2ujianq18",
+                  "sort": 18
+                },
+                {
+                  "type": "spot_bug",
+                  "prompt": "Kode ini seharusnya mencetak kopi 10000. Ketuk baris yang salah, lalu pilih perbaikannya.",
+                  "code": "harga = {\"kopi\": 10000}\nfor menu, h in harga:\n    print(menu, h)",
+                  "bug_line": 1,
+                  "choices": [
+                    "for menu in harga.values():",
+                    "for menu, h in harga.keys():",
+                    "for menu, h in harga.items():"
+                  ],
+                  "correct_index": 2,
+                  "correct_note": "Untuk mengambil kunci dan nilai sekaligus, pakai .items().",
+                  "target_output": "kopi 10000",
+                  "wrong_notes": {
+                    "0": "values() hanya memberi nilai, dan h jadi tidak dikenal.",
+                    "1": "keys() hanya memberi kunci."
+                  },
+                  "slug": "b2ujianq19",
+                  "sort": 19
+                },
+                {
+                  "type": "write_code",
+                  "prompt": "Buat fungsi hitung_lulus(daftar) yang mengembalikan banyaknya nilai >= 75. Cetak hitung_lulus([80, 60, 75, 90]).",
+                  "target_output": "3",
+                  "accepted_answers": [
+                    "def hitung_lulus(daftar):\n    jumlah = 0\n    for n in daftar:\n        if n >= 75:\n            jumlah = jumlah + 1\n    return jumlah\nprint(hitung_lulus([80, 60, 75, 90]))",
+                    "def hitung_lulus(daftar):\n    jumlah = 0\n    for n in daftar:\n        if n >= 75:\n            jumlah += 1\n    return jumlah\nprint(hitung_lulus([80, 60, 75, 90]))"
+                  ],
+                  "correct_note": "Ada 3 nilai yang >= 75.",
+                  "wrong_note": "Pakai penghitung jumlah = 0, for, if, lalu return jumlah.",
+                  "slug": "b2ujianq20",
+                  "sort": 20
+                }
+              ],
+              "time_limit_seconds": 900,
+              "number": 6
+            }
+          ]
         }
       ]
     }
