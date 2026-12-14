@@ -734,3 +734,19 @@ it('soal Perbaiki kode: kode salah tampil di editor, pemain harus mengetik perba
     $this->postJson("/api/attempts/$id/answer", ['question' => $q->slug, 'code' => "print('Halo')"], $h)
         ->assertOk()->assertJsonPath('correct', true);
 });
+
+it('susun kode: baris kembar boleh ditukar, tapi satu baris tidak boleh dipakai dua kali', function () {
+    $q = new App\Models\Question([
+        'type' => 'parsons',
+        'bank' => ['nama = "Ana"', 'print(nama)', 'nama = "Bayu"', 'print(nama)'],
+        'answer' => [0, 1, 2, 3],
+    ]);
+    $game = app(App\Services\GameService::class);
+
+    expect($game->isCorrect($q, ['order' => [0, 1, 2, 3]]))->toBeTrue()
+        ->and($game->isCorrect($q, ['order' => [0, 3, 2, 1]]))->toBeTrue()     // dua print(nama) ditukar: isinya sama
+        ->and($game->isCorrect($q, ['order' => [2, 1, 0, 3]]))->toBeFalse()    // urutan isi memang beda
+        ->and($game->isCorrect($q, ['order' => [0, 1, 2, 1]]))->toBeFalse()    // baris 1 dipakai dua kali
+        ->and($game->isCorrect($q, ['order' => [0, 1, 2, 9]]))->toBeFalse()    // nomor baris tidak ada
+        ->and($game->isCorrect($q, ['order' => [0, 1, 2]]))->toBeFalse();      // kurang satu baris
+});

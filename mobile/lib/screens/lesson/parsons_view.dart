@@ -54,11 +54,14 @@ class _ParsonsViewState extends State<ParsonsView> {
     _emit();
   }
 
+  /// Dibandingkan per ISI baris (sama seperti server): baris kembar, misalnya dua
+  /// print(nama), boleh ditukar posisinya.
   bool get _isRight {
     final order = widget.solution?.order;
     if (order == null || order.length != placed.length) return false;
+    final bank = widget.q.bank;
     for (var i = 0; i < order.length; i++) {
-      if (order[i] != placed[i]) return false;
+      if (bank[order[i]].trim() != bank[placed[i]].trim()) return false;
     }
     return true;
   }

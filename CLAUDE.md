@@ -92,6 +92,10 @@ Tahap: **Beginner 1** = Unit 1–6, **Beginner 2** = Unit 7–12.
 - Tingkat kesulitan naik per unit, tapi tetap sesuai kemampuan di unit itu.
 - **Setiap kunci jawaban diverifikasi dengan menjalankan kodenya** di Python. Jangan menulis output dari kepala.
 - Pilihan jawaban yang salah tidak boleh ada yang ternyata benar juga.
+- **Soal yang jawabannya error** (SyntaxError, NameError, dll.) wajib punya konteks: tulis dulu baris yang benar, baru baris yang salah. Contoh: `nama1 = "Budi"` lalu `print(1nama)`, bukan satu baris `1nama = "Budi"` saja.
+- Soal error tidak boleh sempat mencetak sesuatu sebelum error, supaya jawabannya tidak ambigu.
+- Nama error baru boleh ditanyakan kalau sudah dijelaskan di kartu materi lesson itu atau lesson sebelumnya.
+- **Penjelasan salah harus menjelaskan kenapa**, bukan kalimat umum seperti "Coba telusuri kodenya" atau "Tidak ada yang dicetak", dan bukan sekadar kunci jawaban.
 - Soal **Perbaiki kode**: kode awalnya harus benar-benar salah (error atau output beda dari target).
 - Tipe soal yang ada: `output`, `fill`, `parsons`, `spot_bug`, `write_code`, `fix_code`. Jangan menambah tipe baru tanpa izin.
 - Setelah mengubah `curriculum.json`: jalankan seeder (aman diulang, tidak membuat soal dobel) dan test materi.

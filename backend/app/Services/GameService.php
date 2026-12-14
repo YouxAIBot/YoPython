@@ -309,9 +309,27 @@ class GameService
         }
 
         if ($q->type === 'parsons') {
+            // Dibandingkan per ISI baris, bukan nomor baris: bank bisa punya baris kembar
+            // (misalnya dua kali print(nama)), dan urutan keduanya bebas ditukar.
+            $bank = array_values($q->bank ?? []);
             $order = array_map('intval', (array) ($given['order'] ?? []));
+            if (count($order) !== count(array_unique($order))) {
+                return false;   // satu baris dipakai dua kali
+            }
+            $text = function (array $ids) use ($bank): ?array {
+                $out = [];
+                foreach ($ids as $i) {
+                    if (! array_key_exists($i, $bank)) {
+                        return null;
+                    }
+                    $out[] = trim((string) $bank[$i]);
+                }
 
-            return $order === array_map('intval', $q->answer ?? []);
+                return $out;
+            };
+            $given = $text($order);
+
+            return $given !== null && $given === $text(array_map('intval', $q->answer ?? []));
         }
 
         $choiceOk = array_key_exists('choice', $given) && (int) $given['choice'] === (int) $q->correct_index;
