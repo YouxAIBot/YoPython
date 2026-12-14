@@ -118,17 +118,21 @@ class ParsonsQuestion extends Question {
 }
 
 /// Tulis kode: pemain mengetik kode sendiri sampai hasilnya sama dengan target output.
+/// [fix] = soal Perbaiki kode: editor berisi kode yang salah, pemain mengetik perbaikannya.
 class WriteCodeQuestion extends Question {
-  final List<String> starter; // kode awal yang sudah terisi di editor
+  final List<String>
+  starter; // kode awal (atau kode salah) yang sudah terisi di editor
+  final bool fix;
   const WriteCodeQuestion({
     required super.id,
     required super.prompt,
     super.targetOutput,
     required this.starter,
+    this.fix = false,
   });
 
   @override
-  String get kindLabel => 'Tulis kode';
+  String get kindLabel => fix ? 'Perbaiki kode' : 'Tulis kode';
 }
 
 /// Soal pilihan (isian, temukan bug, prediksi output) punya pola yang sama.

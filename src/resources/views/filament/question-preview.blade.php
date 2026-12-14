@@ -34,9 +34,9 @@
                 @endforeach
             </div>
         @endif
-    @elseif ($question['type'] === 'write_code')
+    @elseif (in_array($question['type'], \App\Models\Question::TYPED_TYPES, true))
         @if (count($question['starter']))
-            <div style="font-size:13px;color:#52525b">Kode awal di editor:</div>
+            <div style="font-size:13px;color:#52525b">{{ $question['type'] === 'fix_code' ? 'Kode salah yang harus diperbaiki:' : 'Kode awal di editor:' }}</div>
             <div style="{{ $codeBox }}">{{ implode("\n", $question['starter']) }}</div>
         @endif
         <div style="font-size:13px;color:#52525b">Jawaban yang diterima (spasi, kutip, dan komentar tidak berpengaruh):</div>

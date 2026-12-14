@@ -16,7 +16,16 @@ class Question extends Model
         'spot_bug' => 'Temukan bug',
         'output'   => 'Prediksi output',
         'write_code' => 'Tulis kode',
+        'fix_code' => 'Perbaiki kode (ketik)',
     ];
+
+    /** Soal yang dijawab dengan mengetik kode: tulis kode dan perbaiki kode. Dinilai dengan cara yang sama. */
+    public const TYPED_TYPES = ['write_code', 'fix_code'];
+
+    public function isTyped(): bool
+    {
+        return in_array($this->type, self::TYPED_TYPES, true);
+    }
 
     public const CHOICE_TYPES = ['fill', 'spot_bug', 'output'];
 

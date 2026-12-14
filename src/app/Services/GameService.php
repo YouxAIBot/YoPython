@@ -192,7 +192,7 @@ class GameService
             ];
         }
 
-        if ($q->type === 'write_code') {
+        if ($q->isTyped()) {
             return $base + ['starter' => $this->lines($q->starter_code)];   // jawaban-jawaban benar tidak dikirim
         }
 
@@ -217,7 +217,7 @@ class GameService
         if ($q->type === 'parsons') {
             return ['order' => array_map('intval', $q->answer ?? [])];
         }
-        if ($q->type === 'write_code') {
+        if ($q->isTyped()) {
             return ['code' => (string) ($q->accepted_answers[0] ?? '')];   // contoh jawaban yang benar
         }
 
@@ -304,7 +304,7 @@ class GameService
      */
     public function isCorrect(Question $q, array $given): bool
     {
-        if ($q->type === 'write_code') {
+        if ($q->isTyped()) {
             return CodeNormalizer::matches((string) ($given['code'] ?? ''), $q->accepted_answers ?? []);
         }
 
@@ -404,7 +404,7 @@ class GameService
 
     private function wrongNote(Question $q, array $given): string
     {
-        if (in_array($q->type, ['parsons', 'write_code'], true)) {
+        if ($q->type === 'parsons' || $q->isTyped()) {
             return $q->wrong_note ?? '';
         }
         $notes = $q->wrong_notes ?? [];

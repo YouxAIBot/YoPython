@@ -131,8 +131,10 @@ class _WriteCodeViewState extends State<WriteCodeView> {
             ],
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Spasi dan jenis tanda kutip tidak berpengaruh. Huruf besar dan kecil berpengaruh.',
+          Text(
+            widget.q.fix
+                ? 'Kode di atas masih salah. Ubah langsung di editor sampai hasilnya sama dengan target output.'
+                : 'Spasi dan jenis tanda kutip tidak berpengaruh. Huruf besar dan kecil berpengaruh.',
             style: AppText.small,
           ),
         ],

@@ -350,7 +350,7 @@ it('materi asli valid, dimulai dari Pengenalan, dan bisa dipasang di atas materi
     $json = json_decode(file_get_contents(database_path('data/curriculum.json')), true);
     $lessons = collect($json['tracks'])->flatMap(fn ($t) => $t['units'])->flatMap(fn ($u) => $u['lessons']);
 
-    expect(App\Models\Unit::orderBy('number')->limit(3)->pluck('title')->all())->toBe(['Pengenalan', 'Tipe Data', 'Variabel'])
+    expect(App\Models\Unit::orderBy('number')->limit(3)->pluck('title')->all())->toBe(['Pengenalan', 'Variabel', 'Tipe Data'])
         ->and(Lesson::where('slug', 'u2l1')->first()->unit->title)->toBe('Operator')      // lesson lama pindah topik, progres ikut
         ->and(Lesson::count())->toBe($lessons->count())
         ->and(App\Models\Question::count())->toBe($lessons->sum(fn ($l) => count($l['questions'])))
@@ -365,8 +365,8 @@ it('materi asli valid, dimulai dari Pengenalan, dan bisa dipasang di atas materi
     }
 
     foreach (App\Models\Question::all() as $q) {
-        if ($q->type === 'write_code') {
-            expect($q->accepted_answers)->not->toBeEmpty()->and($q->target_output)->not->toBeEmpty();
+        if ($q->isTyped()) {
+            expect($q->accepted_answers)->not->toBeEmpty()->and($q->target_output)->toBeString()->not->toBe(''); // '0' juga target yang sah
         } elseif ($q->type === 'parsons') {
             foreach ($q->answer as $i) {
                 expect((int) $i)->toBeLessThan(count($q->bank));
@@ -713,4 +713,24 @@ it('admin bisa membuat soal Tulis kode dan mem-preview-nya', function () {
     expect($q->accepted_answers)->toBe(['print("Halo")', "print('Halo')"]);
     $rm->mountTableAction('preview', $q)->assertSee('Jawaban yang diterima')->assertSee('contoh di aplikasi');
     $undoFake();
+});
+
+it('soal Perbaiki kode: kode salah tampil di editor, pemain harus mengetik perbaikannya', function () {
+    $lesson = Lesson::where('slug', 'u2l1')->first();
+    $q = App\Models\Question::create(['lesson_id' => $lesson->id, 'sort' => 0, 'type' => 'fix_code',
+        'prompt' => 'Perbaiki kode ini.', 'target_output' => 'Halo',
+        'starter_code' => 'print("Halo"', 'accepted_answers' => ['print("Halo")'],
+        'correct_note' => 'Kurungnya ditutup.', 'wrong_note' => 'Tutup kurungnya.', 'status' => 'published']);
+
+    $h = registerPlayer();
+    $start = $this->postJson('/api/lessons/u2l1/start', [], $h)->assertCreated();
+    $payload = collect($start->json('questions'))->firstWhere('id', $q->slug);
+    expect($payload)->toMatchArray(['type' => 'fix_code', 'starter' => ['print("Halo"']]);
+
+    $id = $start->json('attempt_id');
+    // Mengirim kode salah apa adanya tetap dinilai salah.
+    $this->postJson("/api/attempts/$id/answer", ['question' => $q->slug, 'code' => 'print("Halo"'], $h)
+        ->assertOk()->assertJsonPath('correct', false)->assertJsonPath('solution.code', 'print("Halo")');
+    $this->postJson("/api/attempts/$id/answer", ['question' => $q->slug, 'code' => "print('Halo')"], $h)
+        ->assertOk()->assertJsonPath('correct', true);
 });

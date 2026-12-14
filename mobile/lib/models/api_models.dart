@@ -155,12 +155,13 @@ Question questionFromJson(Map<String, dynamic> j) {
         code: _strings(j['code']),
         choices: _strings(j['choices']),
       );
-    case 'write_code':
+    case 'write_code' || 'fix_code':
       return WriteCodeQuestion(
         id: id,
         prompt: prompt,
         targetOutput: target,
         starter: _strings(j['starter']),
+        fix: j['type'] == 'fix_code',
       );
     case 'spot_bug':
       return SpotBugQuestion(

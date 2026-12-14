@@ -35,7 +35,7 @@ class QuestionResource extends Resource
     {
         $isChoice = fn (Get $get) => in_array($get('type'), Question::CHOICE_TYPES, true);
         $isParsons = fn (Get $get) => $get('type') === 'parsons';
-        $isWrite = fn (Get $get) => $get('type') === 'write_code';
+        $isWrite = fn (Get $get) => in_array($get('type'), Question::TYPED_TYPES, true);
 
         return [
             ...($withLesson ? [
@@ -97,9 +97,13 @@ class QuestionResource extends Resource
                 ->visible($isParsons)->required($isParsons),
             // Soal tulis kode: write_code
             Forms\Components\Textarea::make('starter_code')
-                ->label('Kode awal (opsional)')->rows(3)->columnSpanFull()
-                ->helperText('Sudah terisi saat soal dibuka, pemain tinggal melengkapi.')
-                ->visible($isWrite),
+                ->label(fn (Get $get) => $get('type') === 'fix_code' ? 'Kode yang salah (wajib)' : 'Kode awal (opsional)')
+                ->rows(4)->columnSpanFull()
+                ->helperText(fn (Get $get) => $get('type') === 'fix_code'
+                    ? 'Kode yang masih error atau hasilnya salah. Pemain mengetik ulang perbaikannya di editor.'
+                    : 'Sudah terisi saat soal dibuka, pemain tinggal melengkapi.')
+                ->visible($isWrite)
+                ->required(fn (Get $get) => $get('type') === 'fix_code'),
             Forms\Components\Repeater::make('accepted_answers')
                 ->label('Jawaban yang diterima')
                 ->simple(Forms\Components\Textarea::make('code')->rows(3)->required())
