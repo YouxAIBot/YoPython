@@ -1,5 +1,3 @@
-# Hasil build Flutter Web: tidak dihitung di statistik bahasa GitHub
-src/public/app/** linguist-generated
 # Aset bawaan Filament (vendor)
 src/public/js/** linguist-vendored
 src/public/css/** linguist-vendored
