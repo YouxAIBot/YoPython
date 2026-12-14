@@ -346,13 +346,28 @@ it('materi asli valid, dimulai dari Pengenalan, dan bisa dipasang di atas materi
     CurriculumSeeder::$path = null;
     $this->seed(CurriculumSeeder::class);
 
-    expect(App\Models\Unit::orderBy('number')->pluck('title')->all())->toBe(['Pengenalan', 'Tipe Data', 'Operator dan Input'])
-        ->and(Lesson::where('slug', 'u2l1')->first()->unit->title)->toBe('Operator dan Input')
-        ->and(Lesson::count())->toBe(9)
-        ->and(App\Models\Question::count())->toBe(45);
+    // Jumlah dihitung dari file materi, jadi test tidak perlu diubah setiap ada soal baru.
+    $json = json_decode(file_get_contents(database_path('data/curriculum.json')), true);
+    $lessons = collect($json['tracks'])->flatMap(fn ($t) => $t['units'])->flatMap(fn ($u) => $u['lessons']);
+
+    expect(App\Models\Unit::orderBy('number')->limit(3)->pluck('title')->all())->toBe(['Pengenalan', 'Tipe Data', 'Variabel'])
+        ->and(Lesson::where('slug', 'u2l1')->first()->unit->title)->toBe('Operator')      // lesson lama pindah topik, progres ikut
+        ->and(Lesson::count())->toBe($lessons->count())
+        ->and(App\Models\Question::count())->toBe($lessons->sum(fn ($l) => count($l['questions'])))
+        ->and(Lesson::where('kind', 'exam')->value('slug'))->toBe('b1ujian');
+
+    // Setiap topik ditutup final, dan setiap final/ujian punya minimal 10 soal.
+    foreach (App\Models\Unit::with('lessons.questions')->get() as $unit) {
+        expect($unit->lessons->where('kind', 'final'))->toHaveCount(1);
+    }
+    foreach (Lesson::whereIn('kind', ['final', 'exam'])->withCount('questions')->get() as $final) {
+        expect($final->questions_count)->toBeGreaterThanOrEqual(10);
+    }
 
     foreach (App\Models\Question::all() as $q) {
-        if ($q->type === 'parsons') {
+        if ($q->type === 'write_code') {
+            expect($q->accepted_answers)->not->toBeEmpty()->and($q->target_output)->not->toBeEmpty();
+        } elseif ($q->type === 'parsons') {
             foreach ($q->answer as $i) {
                 expect((int) $i)->toBeLessThan(count($q->bank));
             }
