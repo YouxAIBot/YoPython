@@ -66,7 +66,9 @@ class _ParsonsViewState extends State<ParsonsView> {
   @override
   Widget build(BuildContext context) {
     final q = widget.q;
-    final OptState placedState = !widget.locked
+    // Saat Periksa ditekan, jawaban dikunci dulu sambil menunggu server (solution masih null).
+    // Selama itu warnanya tetap "dipilih"; merah/hijau baru tampil setelah kunci jawaban datang.
+    final OptState placedState = (!widget.locked || widget.solution == null)
         ? OptState.selected
         : (_isRight ? OptState.correct : OptState.wrong);
     final order = widget.solution?.order;
