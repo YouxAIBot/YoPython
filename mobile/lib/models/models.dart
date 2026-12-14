@@ -117,6 +117,20 @@ class ParsonsQuestion extends Question {
   String get kindLabel => 'Susun kode';
 }
 
+/// Tulis kode: pemain mengetik kode sendiri sampai hasilnya sama dengan target output.
+class WriteCodeQuestion extends Question {
+  final List<String> starter; // kode awal yang sudah terisi di editor
+  const WriteCodeQuestion({
+    required super.id,
+    required super.prompt,
+    super.targetOutput,
+    required this.starter,
+  });
+
+  @override
+  String get kindLabel => 'Tulis kode';
+}
+
 /// Soal pilihan (isian, temukan bug, prediksi output) punya pola yang sama.
 sealed class ChoiceQuestion extends Question {
   final List<String> code;
@@ -176,7 +190,8 @@ class Solution {
   final int? choice; // soal pilihan
   final int? line; // temukan bug: baris yang salah (mulai 0)
   final List<int>? order; // susun kode: urutan indeks bank
-  const Solution({this.choice, this.line, this.order});
+  final String? code; // tulis kode: contoh jawaban yang benar
+  const Solution({this.choice, this.line, this.order, this.code});
 }
 
 /// Hasil pemeriksaan satu jawaban dari server.

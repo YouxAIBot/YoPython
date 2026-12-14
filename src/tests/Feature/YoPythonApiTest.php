@@ -649,3 +649,53 @@ it('final: jawaban setelah waktu habis ditolak server, soal yang kosong dihitung
         ->assertJsonPath('time_up', true)->assertJsonPath('passed', false)
         ->assertJsonPath('review.1.answered', false)->assertJsonPath('review.1.correct', false);
 });
+
+it('soal Tulis kode: jawaban dirapikan sebelum dibandingkan, kunci tidak ikut dikirim', function () {
+    $lesson = Lesson::where('slug', 'u2l1')->first();
+    $q = App\Models\Question::create(['lesson_id' => $lesson->id, 'sort' => 0, 'type' => 'write_code',
+        'prompt' => 'Cetak salam untuk Budi memakai variabel nama.', 'target_output' => 'Halo, Budi!',
+        'starter_code' => 'nama = "Budi"',
+        'accepted_answers' => ["nama = \"Budi\"\nprint(f\"Halo, {nama}!\")", "nama = \"Budi\"\nprint(\"Halo, \" + nama + \"!\")"],
+        'correct_note' => 'Mantap.', 'wrong_note' => 'Gabungkan teks dengan f-string atau +.', 'status' => 'published']);
+
+    $h = registerPlayer();
+    $start = $this->postJson('/api/lessons/u2l1/start', [], $h)->assertCreated();
+    $payload = collect($start->json('questions'))->firstWhere('id', $q->slug);
+    expect($payload)->toMatchArray(['type' => 'write_code', 'starter' => ['nama = "Budi"'], 'target_output' => 'Halo, Budi!'])
+        ->and($payload)->not->toHaveKey('accepted_answers');
+
+    $id = $start->json('attempt_id');
+    // Salah (huruf kecil) -> umpan balik + contoh jawaban, soal diulang di akhir sesi.
+    $this->postJson("/api/attempts/$id/answer", ['question' => $q->slug, 'code' => "nama = 'Budi'\nprint(f'halo, {nama}!')"], $h)
+        ->assertOk()->assertJsonPath('correct', false)
+        ->assertJsonPath('note', 'Gabungkan teks dengan f-string atau +.')
+        ->assertJsonPath('solution.code', "nama = \"Budi\"\nprint(f\"Halo, {nama}!\")");
+    // Putaran 2: variasi kedua dengan spasi dan kutip berbeda tetap diterima.
+    $this->postJson("/api/attempts/$id/answer", ['question' => $q->slug, 'code' => "nama='Budi'\n\nprint( 'Halo, ' + nama + '!' )  # salam"], $h)
+        ->assertOk()->assertJsonPath('correct', true);
+
+    // Kode terlalu panjang ditolak sebelum diproses.
+    $this->postJson("/api/attempts/$id/answer", ['question' => 'u2l1q1', 'code' => str_repeat('x', 2001)], $h)->assertStatus(422);
+});
+
+it('admin bisa membuat soal Tulis kode dan mem-preview-nya', function () {
+    $this->artisan('shield:generate', ['--all' => true, '--panel' => 'admin', '--option' => 'permissions', '--minimal' => true]);
+    $this->actingAs(User::where('email', 'admin@admin.com')->first());
+    $lesson = Lesson::where('slug', 'u2l1')->first();
+
+    $undoFake = Filament\Forms\Components\Repeater::fake();   // kunci item repeater jadi angka supaya bisa diisi dari test
+    $rm = Livewire\Livewire::test(App\Filament\Admin\Resources\LessonResource\RelationManagers\QuestionsRelationManager::class, [
+        'ownerRecord' => $lesson,
+        'pageClass' => App\Filament\Admin\Resources\LessonResource\Pages\EditLesson::class,
+    ]);
+    $rm->callTableAction('create', data: [
+        'type' => 'write_code', 'status' => 'draft', 'prompt' => 'Cetak Halo',
+        'target_output' => 'Halo', 'correct_note' => 'Benar.', 'wrong_note' => 'Pakai print.',
+        'accepted_answers' => [['code' => 'print("Halo")'], ['code' => "print('Halo')"]],
+    ])->assertHasNoTableActionErrors();
+
+    $q = App\Models\Question::where('type', 'write_code')->firstOrFail();
+    expect($q->accepted_answers)->toBe(['print("Halo")', "print('Halo')"]);
+    $rm->mountTableAction('preview', $q)->assertSee('Jawaban yang diterima')->assertSee('contoh di aplikasi');
+    $undoFake();
+});

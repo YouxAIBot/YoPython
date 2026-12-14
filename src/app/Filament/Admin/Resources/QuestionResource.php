@@ -35,6 +35,7 @@ class QuestionResource extends Resource
     {
         $isChoice = fn (Get $get) => in_array($get('type'), Question::CHOICE_TYPES, true);
         $isParsons = fn (Get $get) => $get('type') === 'parsons';
+        $isWrite = fn (Get $get) => $get('type') === 'write_code';
 
         return [
             ...($withLesson ? [
@@ -54,8 +55,9 @@ class QuestionResource extends Resource
                 ->label('Pertanyaan')->required()->columnSpanFull(),
             Forms\Components\Textarea::make('target_output')
                 ->label('Target output')->rows(2)->columnSpanFull()
-                ->helperText('Hasil yang muncul kalau kodenya benar. Tampil di bawah soal. Kosongkan kalau tidak perlu.')
-                ->hidden(fn (Get $get) => $get('type') === 'output'),
+                ->helperText('Hasil yang muncul kalau kodenya benar. Tampil di bawah soal. Wajib untuk soal Tulis kode.')
+                ->hidden(fn (Get $get) => $get('type') === 'output')
+                ->required($isWrite),
             Forms\Components\Textarea::make('correct_note')
                 ->label('Penjelasan saat benar')->required()->columnSpanFull(),
 
@@ -93,9 +95,23 @@ class QuestionResource extends Resource
                 ->label('Urutan indeks benar')->reorderable()
                 ->helperText('Indeks dari bank, contoh: 1 lalu 0')
                 ->visible($isParsons)->required($isParsons),
+            // Soal tulis kode: write_code
+            Forms\Components\Textarea::make('starter_code')
+                ->label('Kode awal (opsional)')->rows(3)->columnSpanFull()
+                ->helperText('Sudah terisi saat soal dibuka, pemain tinggal melengkapi.')
+                ->visible($isWrite),
+            Forms\Components\Repeater::make('accepted_answers')
+                ->label('Jawaban yang diterima')
+                ->simple(Forms\Components\Textarea::make('code')->rows(3)->required())
+                ->helperText('Spasi, tanda kutip \' atau ", baris kosong, dan komentar tidak berpengaruh. Tambahkan variasi lain yang juga benar, contoh f-string dan koma.')
+                ->addActionLabel('Tambah jawaban lain')
+                ->minItems(1)->defaultItems(1)->columnSpanFull()
+                ->visible($isWrite)->required($isWrite),
+
             Forms\Components\Textarea::make('wrong_note')
                 ->label('Penjelasan saat salah')->columnSpanFull()
-                ->visible($isParsons)->required($isParsons),
+                ->visible(fn (Get $get) => $isParsons($get) || $isWrite($get))
+                ->required(fn (Get $get) => $isParsons($get) || $isWrite($get)),
         ];
     }
 

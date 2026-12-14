@@ -155,6 +155,13 @@ Question questionFromJson(Map<String, dynamic> j) {
         code: _strings(j['code']),
         choices: _strings(j['choices']),
       );
+    case 'write_code':
+      return WriteCodeQuestion(
+        id: id,
+        prompt: prompt,
+        targetOutput: target,
+        starter: _strings(j['starter']),
+      );
     case 'spot_bug':
       return SpotBugQuestion(
         id: id,
@@ -211,6 +218,7 @@ Solution _solutionFromJson(Map<String, dynamic>? j) {
     order: s['order'] == null
         ? null
         : [for (final o in s['order'] as List) o as int],
+    code: s['code'] as String?,
   );
 }
 

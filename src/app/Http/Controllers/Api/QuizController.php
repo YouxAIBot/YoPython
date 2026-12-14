@@ -48,12 +48,13 @@ class QuizController extends Controller
             'line' => ['nullable', 'integer', 'min:0'],
             'order' => ['nullable', 'array', 'max:50'],
             'order.*' => ['integer', 'min:0'],
+            'code' => ['nullable', 'string', 'max:2000'],   // soal Tulis kode
             'duration_ms' => ['nullable', 'integer', 'min:0', 'max:3600000'], // FR-U-33, maks 1 jam
         ]);
 
         $question = Question::where('slug', $data['question'])->firstOrFail();
         $given = array_filter(
-            ['choice' => $data['choice'] ?? null, 'line' => $data['line'] ?? null, 'order' => $data['order'] ?? null],
+            ['choice' => $data['choice'] ?? null, 'line' => $data['line'] ?? null, 'order' => $data['order'] ?? null, 'code' => $data['code'] ?? null],
             fn ($v) => $v !== null
         );
 

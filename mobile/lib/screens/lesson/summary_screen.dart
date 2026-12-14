@@ -235,6 +235,7 @@ class _ReviewCard extends StatelessWidget {
       ParsonsQuestion p => [
         for (final i in s.order ?? const <int>[]) p.bank[i],
       ].join('\n'),
+      WriteCodeQuestion _ => s.code ?? '',
       SpotBugQuestion b =>
         'Baris ${(s.line ?? 0) + 1} diganti: ${b.choices[s.choice ?? 0]}',
       ChoiceQuestion c => c.choices[s.choice ?? 0],

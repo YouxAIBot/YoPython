@@ -15,6 +15,7 @@ class Question extends Model
         'fill'     => 'Isi bagian kosong',
         'spot_bug' => 'Temukan bug',
         'output'   => 'Prediksi output',
+        'write_code' => 'Tulis kode',
     ];
 
     public const CHOICE_TYPES = ['fill', 'spot_bug', 'output'];
@@ -23,7 +24,7 @@ class Question extends Model
         'status',
         'lesson_id', 'slug', 'sort', 'type', 'prompt', 'target_output', 'correct_note',
         'code', 'choices', 'correct_index', 'wrong_notes', 'bug_line',
-        'fixed_top', 'bank', 'answer', 'wrong_note',
+        'fixed_top', 'bank', 'answer', 'wrong_note', 'starter_code', 'accepted_answers',
     ];
 
     protected $casts = [
@@ -31,6 +32,7 @@ class Question extends Model
         'wrong_notes' => 'array',
         'bank'        => 'array',
         'answer'      => 'array',
+        'accepted_answers' => 'array',
     ];
 
     /** Urutan dan kode (slug) soal dibuat otomatis: soal baru masuk di urutan terakhir level. */

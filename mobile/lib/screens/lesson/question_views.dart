@@ -7,6 +7,7 @@ import 'fill_view.dart';
 import 'output_view.dart';
 import 'parsons_view.dart';
 import 'spot_bug_view.dart';
+import 'write_code_view.dart';
 
 /// Jawaban yang sedang dipilih pengguna. Benar/salahnya ditentukan server, bukan di sini.
 class QAnswer {
@@ -14,12 +15,14 @@ class QAnswer {
   final int? choice; // indeks pilihan (soal pilihan dan temukan bug)
   final int? line; // baris yang diketuk (temukan bug)
   final List<int>? order; // urutan indeks bank (susun kode)
+  final String? code; // kode yang diketik (tulis kode)
   final String? text; // jawaban dalam bentuk teks, untuk ringkasan
   const QAnswer({
     required this.ready,
     this.choice,
     this.line,
     this.order,
+    this.code,
     this.text,
   });
   static const empty = QAnswer(ready: false);
@@ -51,6 +54,13 @@ Widget buildQuestionView({
       onChanged: onChanged,
     ),
     SpotBugQuestion q => SpotBugView(
+      key: key,
+      q: q,
+      locked: locked,
+      solution: solution,
+      onChanged: onChanged,
+    ),
+    WriteCodeQuestion q => WriteCodeView(
       key: key,
       q: q,
       locked: locked,

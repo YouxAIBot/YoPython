@@ -3,7 +3,7 @@
     ditambah kunci jawaban dan penjelasan. Semua teks dicetak lewat {{ }} sehingga di-escape (aman dari XSS).
 --}}
 @php
-    $typeLabels = ['parsons' => 'Susun kode', 'fill' => 'Isi bagian kosong', 'spot_bug' => 'Temukan bug', 'output' => 'Tebak output'];
+    $typeLabels = \App\Models\Question::TYPES;
     $codeBox = 'background:#0f1720;color:#e6edf3;border-radius:10px;padding:12px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.6;white-space:pre;overflow-x:auto';
     $chip = 'display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;margin-left:6px';
     $ok = 'border:1.5px solid #16a34a;background:#f0fdf4';
@@ -34,6 +34,20 @@
                 @endforeach
             </div>
         @endif
+    @elseif ($question['type'] === 'write_code')
+        @if (count($question['starter']))
+            <div style="font-size:13px;color:#52525b">Kode awal di editor:</div>
+            <div style="{{ $codeBox }}">{{ implode("\n", $question['starter']) }}</div>
+        @endif
+        <div style="font-size:13px;color:#52525b">Jawaban yang diterima (spasi, kutip, dan komentar tidak berpengaruh):</div>
+        @foreach ($record->accepted_answers ?? [] as $i => $answer)
+            <div style="border-radius:10px;padding:10px 12px;{{ $i === 0 ? $ok : $idle }}">
+                <code style="white-space:pre-wrap">{{ $answer }}</code>
+                @if ($i === 0)
+                    <span style="{{ $chip }};background:#16a34a;color:#fff">contoh di aplikasi</span>
+                @endif
+            </div>
+        @endforeach
     @else
         <div style="{{ $codeBox }}">@foreach ($question['code'] as $n => $line)<span style="{{ isset($solution['line']) && $solution['line'] === $n ? 'background:#7f1d1d;display:inline-block;width:100%' : '' }}"><span style="color:#6b7280">{{ $n + 1 }}  </span>{{ $line }}</span>
 @endforeach</div>

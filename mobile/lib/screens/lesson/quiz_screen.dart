@@ -136,6 +136,7 @@ class _QuizScreenState extends State<QuizScreen> {
         choice: answer.choice,
         line: answer.line,
         order: answer.order,
+        code: answer.code,
         durationMs: questionWatch.elapsedMilliseconds,
       );
       if (!mounted) return;

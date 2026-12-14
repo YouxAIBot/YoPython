@@ -185,13 +185,14 @@ class ApiClient {
       QuizSession.fromJson(await send('POST', '/practice/start'));
 
   /// Kirim jawaban. Isi [choice] untuk soal pilihan, [line] + [choice] untuk temukan bug,
-  /// atau [order] untuk susun kode.
+  /// [order] untuk susun kode, atau [code] untuk tulis kode.
   Future<AnswerCheck> answer(
     int attemptId,
     String questionId, {
     int? choice,
     int? line,
     List<int>? order,
+    String? code,
     int? durationMs,
   }) async => answerCheckFromJson(
     await send('POST', '/attempts/$attemptId/answer', {
@@ -199,6 +200,7 @@ class ApiClient {
       'choice': ?choice,
       'line': ?line,
       'order': ?order,
+      'code': ?code,
       'duration_ms': ?durationMs,
     }),
   );
