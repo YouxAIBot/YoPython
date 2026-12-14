@@ -1,15 +1,15 @@
 # Docker data
-db/data/
+docker/db/data/
 # Dependencies
-src/vendor/
-src/node_modules/
+backend/vendor/
+backend/node_modules/
 # IDE & OS files
 .idea/
 .vscode/
 .DS_Store
 # Environment files
 .env
-src/.env
+backend/.env
 backup-sebelum-yopython-*/
-nginx/ssl/
+docker/nginx/ssl/
 *Zone.Identifier
