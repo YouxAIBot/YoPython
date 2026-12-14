@@ -93,15 +93,19 @@ class _HomeScreenState extends State<HomeScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         children: [
-          for (final unit in d.units) ...[
-            _UnitHeader(unit: unit),
-            const SizedBox(height: 20),
-            for (var i = 0; i < unit.lessons.length; i++)
-              _PathItem(
-                lesson: unit.lessons[i],
-                last: i == unit.lessons.length - 1,
-              ),
-            const SizedBox(height: 28),
+          for (final track in d.tracks) ...[
+            _TrackHeader(track: track, previous: _previousTitle(d, track)),
+            const SizedBox(height: 24),
+            for (final unit in track.units) ...[
+              _UnitHeader(unit: unit),
+              const SizedBox(height: 20),
+              for (var i = 0; i < unit.lessons.length; i++)
+                _PathItem(
+                  lesson: unit.lessons[i],
+                  last: i == unit.lessons.length - 1,
+                ),
+              const SizedBox(height: 28),
+            ],
           ],
           ValueListenableBuilder<UserStats?>(
             valueListenable: AppState.user,
@@ -154,6 +158,64 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
+String? _previousTitle(CurriculumData d, Track track) {
+  final i = d.tracks.indexOf(track);
+  return i > 0 ? d.tracks[i - 1].title : null;
+}
+
+/// Spanduk tahap (Beginner 1, Beginner 2, ...). Tahap yang terkunci tampil redup dengan gembok.
+class _TrackHeader extends StatelessWidget {
+  final Track track;
+  final String? previous;
+  const _TrackHeader({required this.track, required this.previous});
+
+  @override
+  Widget build(BuildContext context) {
+    final locked = track.locked;
+    final lessons = track.lessons;
+    final done = lessons.where((l) => l.status == LessonStatus.done).length;
+    final ink = locked ? AppColors.muted : AppColors.surface;
+    final desc = track.description;
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: locked ? AppColors.raised : AppColors.accent,
+        borderRadius: BorderRadius.circular(AppTheme.radius * 2),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  track.title,
+                  style: AppText.h1.copyWith(color: ink),
+                ),
+              ),
+              if (locked) Icon(Icons.lock_outline, color: ink),
+            ],
+          ),
+          if (desc != null && desc.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(desc, style: AppText.small.copyWith(color: ink)),
+          ],
+          const SizedBox(height: 10),
+          Text(
+            locked && previous != null
+                ? 'Terbuka setelah semua lesson di $previous selesai'
+                : '$done dari ${lessons.length} lesson selesai',
+            style: AppText.small.copyWith(
+              color: ink,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _UnitHeader extends StatelessWidget {
   final Unit unit;
   const _UnitHeader({required this.unit});
@@ -194,7 +256,7 @@ class _PathItem extends StatelessWidget {
 
     void open() {
       // FR-U-15: nyawa habis -> lesson tetap terlihat, tapi pemain diarahkan ke layar pemulihan nyawa.
-      if ((AppState.user.value?.hearts ?? 1) <= 0) {
+      if (!lesson.isTimed && (AppState.user.value?.hearts ?? 1) <= 0) {
         Navigator.of(context)
             .push(MaterialPageRoute(builder: (_) => const NoHeartsScreen()));
         return;
@@ -215,7 +277,11 @@ class _PathItem extends StatelessWidget {
       node = _node(
         AppColors.soft,
         AppColors.accent,
-        const Icon(Icons.play_arrow, color: AppColors.accent, size: 20),
+        Icon(
+          lesson.isTimed ? Icons.flag : Icons.play_arrow,
+          color: AppColors.accent,
+          size: 20,
+        ),
       );
     } else {
       node = _node(
@@ -254,7 +320,9 @@ class _PathItem extends StatelessWidget {
                 ),
               ),
               Text(
-                'Lesson ${lesson.number} · ${lesson.questions.length} soal · sekitar ${lesson.minutes} menit',
+                lesson.isTimed
+                    ? '${lesson.kindLabel} · ${lesson.questions.length} soal · ${lesson.minutes} menit · lulus ${lesson.passPercent}%'
+                    : 'Lesson ${lesson.number} · ${lesson.questions.length} soal · sekitar ${lesson.minutes} menit',
                 style: AppText.small,
               ),
               if (lesson.intro.code.isNotEmpty) ...[
@@ -262,17 +330,23 @@ class _PathItem extends StatelessWidget {
                 CodeBlock([lesson.intro.code.last], fontSize: 14),
               ],
               const SizedBox(height: 12),
-              AppButton('Mulai lesson ${lesson.number}', onPressed: open),
+              AppButton(
+                lesson.isTimed
+                    ? 'Mulai ${lesson.kindLabel.toLowerCase()}'
+                    : 'Mulai lesson ${lesson.number}',
+                onPressed: open,
+              ),
             ],
           ),
         ),
       );
     } else {
+      final label = lesson.kindLabel;
       final meta = done
-          ? 'Lesson ${lesson.number} · selesai, ${lesson.bestCorrect ?? 0} dari ${lesson.questions.length} benar'
+          ? '$label · selesai, ${lesson.bestCorrect ?? 0} dari ${lesson.questions.length} benar'
           : (lesson.questions.isEmpty
-                ? 'Lesson ${lesson.number} · soal sedang disiapkan'
-                : 'Lesson ${lesson.number} · terbuka setelah lesson sebelumnya selesai');
+                ? '$label · soal sedang disiapkan'
+                : '$label · terbuka setelah lesson sebelumnya selesai');
       content = Padding(
         padding: EdgeInsets.only(top: 6, bottom: last ? 0 : 22),
         child: Column(

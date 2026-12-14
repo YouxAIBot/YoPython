@@ -85,6 +85,9 @@ class QuizController extends Controller
             'attempt_id' => $attempt->id,
             'mode' => $attempt->mode,
             'lesson' => $attempt->lesson?->slug,
+            'deadline_at' => $attempt->deadline_at?->toIso8601String(),
+            'seconds_left' => $attempt->secondsLeft(),
+            'pass_percent' => $attempt->isFinal() ? $attempt->lesson->passPercent() : null,
             'questions' => collect($attempt->question_ids)
                 ->map(fn ($id) => $this->game->questionPayload($questions[$id]))
                 ->values(),

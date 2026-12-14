@@ -8,6 +8,7 @@ use App\Models\LessonProgress;
 use App\Models\Question;
 use App\Models\QuizAnswer;
 use App\Models\QuizAttempt;
+use App\Models\Track;
 use App\Models\Unit;
 use App\Models\User;
 use App\Models\WrongAnswer;
@@ -75,14 +76,16 @@ class GameService
 
     // ------------------------------------------------------------ Kurikulum
 
-    /** Semua lesson berurutan (unit lalu nomor lesson). */
+    /** Semua lesson berurutan: tahap, lalu topik, lalu nomor lesson. */
     public function orderedLessons(): Collection
     {
         return Lesson::query()
             ->join('units', 'units.id', '=', 'lessons.unit_id')
+            ->join('tracks', 'tracks.id', '=', 'units.track_id')
+            ->where('tracks.status', 'published')
             ->where('units.status', 'published')
             ->published()
-            ->orderBy('units.number')->orderBy('lessons.number')
+            ->orderBy('tracks.number')->orderBy('units.number')->orderBy('lessons.number')
             ->select('lessons.*')
             ->withCount(['questions' => fn ($q) => $q->published()])
             ->get();
@@ -118,35 +121,50 @@ class GameService
     {
         $statuses = $this->lessonStatuses($user);
         $progress = $user->lessonProgress()->get()->keyBy('lesson_id');
-        $units = Unit::published()
+        $tracks = Track::published()
             ->with([
-                'lessons' => fn ($q) => $q->published(),
-                'lessons.questions' => fn ($q) => $q->published(),
+                'units' => fn ($q) => $q->published(),
+                'units.lessons' => fn ($q) => $q->published(),
+                'units.lessons.questions' => fn ($q) => $q->published(),
             ])
             ->orderBy('number')->get();
 
         return [
             'current_lesson' => optional(Lesson::find(array_search('current', $statuses, true)))->slug,
-            'units' => $units->map(fn (Unit $unit) => [
-                'number' => $unit->number,
-                'title' => $unit->title,
-                'lessons' => $unit->lessons->map(fn (Lesson $l) => [
-                    'id' => $l->slug,
-                    'unit_number' => $unit->number,
-                    'number' => $l->number,
-                    'title' => $l->title,
-                    'status' => $statuses[$l->id] ?? 'locked',
-                    'best_correct' => $progress[$l->id]->best_correct ?? null,
-                    'intro' => [
-                        'heading' => $l->intro_heading,
-                        'body' => $l->intro_body,
-                        'code' => $this->lines($l->intro_code),
-                        'output' => $l->intro_output ?? '',
-                    ],
-                    'questions' => $l->questions->map(fn (Question $q) => $this->questionPayload($q))->values(),
-                ])->values(),
+            'tracks' => $tracks->map(fn (Track $track) => [
+                'number' => $track->number,
+                'title' => $track->title,
+                'description' => $track->description,
+                'units' => $this->unitsPayload($track->units, $statuses, $progress),
             ])->values(),
         ];
+    }
+
+    /** Topik beserta lesson-nya untuk /curriculum. */
+    private function unitsPayload(Collection $units, array $statuses, Collection $progress): Collection
+    {
+        return $units->map(fn (Unit $unit) => [
+            'number' => $unit->number,
+            'title' => $unit->title,
+            'lessons' => $unit->lessons->map(fn (Lesson $l) => [
+                'id' => $l->slug,
+                'unit_number' => $unit->number,
+                'number' => $l->number,
+                'title' => $l->title,
+                'kind' => $l->kind,
+                'time_limit_seconds' => $l->isTimed() ? $l->timeLimit($l->questions->count()) : null,
+                'pass_percent' => $l->isTimed() ? $l->passPercent() : null,
+                'status' => $statuses[$l->id] ?? 'locked',
+                'best_correct' => $progress[$l->id]->best_correct ?? null,
+                'intro' => [
+                    'heading' => $l->intro_heading,
+                    'body' => $l->intro_body,
+                    'code' => $this->lines($l->intro_code),
+                    'output' => $l->intro_output ?? '',
+                ],
+                'questions' => $l->questions->map(fn (Question $q) => $this->questionPayload($q))->values(),
+            ])->values(),
+        ])->values();
     }
 
     /**
@@ -215,7 +233,7 @@ class GameService
 
     public function startLesson(User $user, Lesson $lesson): QuizAttempt
     {
-        if (! $lesson->isPublished() || ! $lesson->unit?->isPublished()) {
+        if (! $lesson->isPublished() || ! $lesson->unit?->isPublished() || ! $lesson->unit->track?->isPublished()) {
             throw new GameException('lesson_not_found', 'Lesson tidak ditemukan.', 404);
         }
 
@@ -227,6 +245,19 @@ class GameService
         $questionIds = $lesson->questions()->published()->pluck('id')->all();
         if ($questionIds === []) {
             throw new GameException('lesson_empty', 'Lesson ini belum punya soal.', 422);
+        }
+
+        // Final topik dan ujian tahap: tidak memakai nyawa, urutan soal diacak, waktu dihitung di server.
+        if ($lesson->isTimed()) {
+            shuffle($questionIds);
+
+            return QuizAttempt::create([
+                'user_id' => $user->id,
+                'lesson_id' => $lesson->id,
+                'mode' => 'final',
+                'question_ids' => $questionIds,
+                'deadline_at' => now()->addSeconds($lesson->timeLimit(count($questionIds))),
+            ]);
         }
 
         $this->refillHearts($user);
@@ -295,6 +326,10 @@ class GameService
             if (! in_array($question->id, $attempt->question_ids, true)) {
                 throw new GameException('question_not_in_attempt', 'Soal ini bukan bagian dari sesi kuis.', 422);
             }
+            // Waktu final dihitung dari jam server, jadi mengubah jam HP tidak berpengaruh.
+            if ($attempt->isFinal() && now()->greaterThan($attempt->deadline_at->copy()->addSeconds(config('yopython.final_grace_seconds')))) {
+                throw new GameException('time_up', 'Waktu habis. Jawaban ini tidak dihitung.', 409);
+            }
             // Putaran 1 = jawaban pertama. Di mode lesson, soal yang salah boleh dijawab
             // sekali lagi di akhir sesi (putaran 2, FR-U-30). Selain itu, jawaban kedua ditolak.
             $previous = $attempt->answers()->where('question_id', $question->id)->get();
@@ -335,6 +370,15 @@ class GameService
             }
             $user->save();
 
+            // Di final, benar/salah dan pembahasan baru dibuka di ringkasan akhir.
+            if ($attempt->isFinal()) {
+                return [
+                    'hidden' => true,
+                    'answered' => $attempt->answered,
+                    'seconds_left' => $attempt->secondsLeft(),
+                ];
+            }
+
             return [
                 'correct' => $correct,
                 'note' => $correct ? $question->correct_note : $this->wrongNote($question, $given),
@@ -371,17 +415,23 @@ class GameService
             $total = count($attempt->question_ids);
             $completed = $attempt->answered >= $total;
             $perfect = $completed && $attempt->correct === $total;
+            $final = $attempt->isFinal() ? $this->finalResult($attempt, $total) : null;
 
             $retriedCorrect = $attempt->answers()->where('round', 2)->where('correct', true)->count();
-            $xp = $this->attemptXp($user, $attempt) + $retriedCorrect * config('yopython.xp_repeat_correct');
-            if ($perfect && $attempt->mode === 'lesson') {
-                $xp += config('yopython.xp_perfect_bonus');
+            if ($final !== null) {
+                $completed = $final['passed'];   // final dianggap tamat hanya kalau lulus
+                $xp = $final['xp'];
+            } else {
+                $xp = $this->attemptXp($user, $attempt) + $retriedCorrect * config('yopython.xp_repeat_correct');
+                if ($perfect && $attempt->mode === 'lesson') {
+                    $xp += config('yopython.xp_perfect_bonus');
+                }
             }
 
-            $attempt->update(['xp_earned' => $xp, 'finished_at' => now()]);
+            $attempt->update(['xp_earned' => $xp, 'passed' => $final['passed'] ?? null, 'finished_at' => now()]);
 
             $lessonCompleted = false;
-            if ($attempt->mode === 'lesson') {
+            if ($attempt->mode === 'lesson' || $final !== null) {
                 $progress = LessonProgress::firstOrNew(['user_id' => $user->id, 'lesson_id' => $attempt->lesson_id]);
                 $progress->attempts = ($progress->attempts ?? 0) + 1;
                 $progress->total = $total;
@@ -417,14 +467,60 @@ class GameService
             $user->save();
 
             return [
+                'mode' => $attempt->mode,
                 'xp_earned' => $xp,
                 'correct' => $attempt->correct,
                 'retried_correct' => $retriedCorrect,
                 'total' => $total,
                 'completed' => $completed,
                 'perfect' => $perfect,
-            ];
+            ] + ($final === null ? [] : [
+                'passed' => $final['passed'],
+                'pass_percent' => $final['pass_percent'],
+                'time_up' => $final['time_up'],
+                'review' => $this->review($attempt),
+            ]);
         });
+    }
+
+    /** Lulus/tidak dan XP sebuah final. Soal yang belum dijawab saat waktu habis dihitung salah. */
+    private function finalResult(QuizAttempt $attempt, int $total): array
+    {
+        $lesson = $attempt->lesson;
+        $passPercent = $lesson->passPercent();
+        $passed = $total > 0 && $attempt->correct * 100 >= $passPercent * $total;
+        $limit = max(1, $attempt->created_at->diffInSeconds($attempt->deadline_at));
+        $left = $attempt->secondsLeft();
+
+        $xp = 0;
+        if ($passed) {
+            $xp = $lesson->kind === 'exam'
+                ? config('yopython.xp_exam_pass')
+                : config('yopython.xp_final_pass') + ($left * 4 >= $limit ? config('yopython.xp_final_fast_bonus') : 0);
+        }
+
+        return ['passed' => $passed, 'pass_percent' => $passPercent, 'time_up' => $left === 0, 'xp' => $xp];
+    }
+
+    /** Pembahasan final: setiap soal beserta jawaban benar dan penjelasannya. */
+    private function review(QuizAttempt $attempt): array
+    {
+        $questions = Question::whereIn('id', $attempt->question_ids)->get()->keyBy('id');
+        $answers = $attempt->answers()->where('round', 1)->get()->keyBy('question_id');
+
+        return collect($attempt->question_ids)->map(function (int $id) use ($questions, $answers) {
+            $q = $questions[$id];
+            $a = $answers[$id] ?? null;
+
+            return [
+                'question' => $this->questionPayload($q),
+                'answered' => $a !== null,
+                'correct' => (bool) $a?->correct,
+                'given' => $a?->given,
+                'solution' => $this->solution($q),
+                'note' => $a?->correct ? $q->correct_note : ($a ? $this->wrongNote($q, $a->given ?? []) : $q->correct_note),
+            ];
+        })->values()->all();
     }
 
     /**

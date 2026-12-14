@@ -10,16 +10,16 @@ use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
 use Filament\Tables\Table;
 
-/** Daftar Level di dalam satu Topik. Klik sebuah level untuk mengelola soalnya. */
+/** Daftar Lesson di dalam satu Topik. Klik sebuah lesson untuk mengelola soalnya. */
 class LessonsRelationManager extends RelationManager
 {
     protected static string $relationship = 'lessons';
 
-    protected static ?string $title = 'Level';
+    protected static ?string $title = 'Lesson';
 
-    protected static ?string $modelLabel = 'Level';
+    protected static ?string $modelLabel = 'Lesson';
 
-    protected static ?string $pluralModelLabel = 'Level';
+    protected static ?string $pluralModelLabel = 'Lesson';
 
     public function form(Form $form): Form
     {
@@ -31,9 +31,12 @@ class LessonsRelationManager extends RelationManager
         return $table
             ->recordTitleAttribute('title')
             ->columns([
-                Tables\Columns\TextColumn::make('number')->label('Level')->sortable()
-                    ->formatStateUsing(fn ($state) => "Level {$state}"),
+                Tables\Columns\TextColumn::make('number')->label('Lesson')->sortable()
+                    ->formatStateUsing(fn ($state) => "Lesson {$state}"),
                 Tables\Columns\TextColumn::make('title')->label('Judul'),
+                Tables\Columns\TextColumn::make('kind')->label('Jenis')->badge()
+                    ->formatStateUsing(fn (string $state) => Lesson::KINDS[$state] ?? $state)
+                    ->color(fn (string $state) => $state === 'lesson' ? 'gray' : 'warning'),
                 Tables\Columns\TextColumn::make('questions_count')->counts('questions')->label('Soal'),
                 PublishStatus::column(),
             ])
@@ -41,7 +44,7 @@ class LessonsRelationManager extends RelationManager
             ->reorderable('number')
             ->recordUrl(fn (Lesson $record) => LessonResource::getUrl('edit', ['record' => $record]))
             ->headerActions([
-                Tables\Actions\CreateAction::make()->label('Tambah level'),
+                Tables\Actions\CreateAction::make()->label('Tambah lesson'),
             ])
             ->actions([
                 Tables\Actions\Action::make('soal')

@@ -4,13 +4,14 @@ namespace Database\Seeders;
 
 use App\Models\Lesson;
 use App\Models\Question;
+use App\Models\Track;
 use App\Models\Unit;
 use Illuminate\Database\Seeder;
 
 /**
- * Mengisi materi dari database/data/curriculum.json (Topik -> Level -> Soal).
- * Aman dijalankan berulang: data dicocokkan lewat nomor topik dan kode (slug) level/soal,
- * jadi level yang dipindah ke topik lain ikut pindah tanpa membuat duplikat.
+ * Mengisi materi dari database/data/curriculum.json (Tahap -> Topik -> Lesson -> Soal).
+ * Aman dijalankan berulang: data dicocokkan lewat nomor tahap/topik dan kode (slug) lesson/soal,
+ * jadi lesson yang dipindah ke topik lain ikut pindah tanpa membuat duplikat.
  */
 class CurriculumSeeder extends Seeder
 {
@@ -21,23 +22,40 @@ class CurriculumSeeder extends Seeder
     {
         $data = json_decode(file_get_contents(static::$path ?? database_path('data/curriculum.json')), true);
 
-        foreach ($data['units'] as $u) {
-            $unit = Unit::updateOrCreate(['number' => $u['number']], ['title' => $u['title'], 'status' => 'published']);
+        // Format lama tanpa tahap ({"units": [...]}) dianggap satu tahap: Beginner 1.
+        $tracks = $data['tracks'] ?? [['number' => 1, 'title' => 'Beginner 1', 'description' => 'Dasar Python', 'units' => $data['units']]];
 
-            foreach ($u['lessons'] as $l) {
-                $questions = $l['questions'];
-                unset($l['questions']);
-                $lesson = Lesson::updateOrCreate(
-                    ['slug' => $l['slug']],
-                    $l + ['unit_id' => $unit->id, 'status' => 'published']
+        foreach ($tracks as $t) {
+            $track = Track::updateOrCreate(
+                ['number' => $t['number']],
+                ['title' => $t['title'], 'description' => $t['description'] ?? null, 'status' => 'published'],
+            );
+            foreach ($t['units'] as $u) {
+                $this->seedUnit($track, $u);
+            }
+        }
+    }
+
+    private function seedUnit(Track $track, array $u): void
+    {
+        $unit = Unit::updateOrCreate(
+            ['number' => $u['number']],
+            ['track_id' => $track->id, 'title' => $u['title'], 'status' => 'published'],
+        );
+
+        foreach ($u['lessons'] as $l) {
+            $questions = $l['questions'];
+            unset($l['questions']);
+            $lesson = Lesson::updateOrCreate(
+                ['slug' => $l['slug']],
+                $l + ['unit_id' => $unit->id, 'status' => 'published']
+            );
+
+            foreach ($questions as $q) {
+                Question::updateOrCreate(
+                    ['slug' => $q['slug']],
+                    $q + ['lesson_id' => $lesson->id, 'status' => 'published']
                 );
-
-                foreach ($questions as $q) {
-                    Question::updateOrCreate(
-                        ['slug' => $q['slug']],
-                        $q + ['lesson_id' => $lesson->id, 'status' => 'published']
-                    );
-                }
             }
         }
     }

@@ -11,12 +11,12 @@ use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
 use Filament\Tables\Table;
 
-/** Soal milik satu Level. Urutan bisa diubah dengan seret (drag). */
+/** Soal milik satu Lesson. Urutan bisa diubah dengan seret (drag). */
 class QuestionsRelationManager extends RelationManager
 {
     protected static string $relationship = 'questions';
 
-    protected static ?string $title = 'Soal di level ini';
+    protected static ?string $title = 'Soal di lesson ini';
 
     protected static ?string $modelLabel = 'Soal';
 

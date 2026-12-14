@@ -13,7 +13,7 @@ class Lesson extends Model
 
     protected $fillable = [
         'status',
-        'unit_id', 'slug', 'number', 'title',
+        'unit_id', 'slug', 'number', 'title', 'kind', 'time_limit_seconds', 'pass_percent',
         'intro_heading', 'intro_body', 'intro_code', 'intro_output',
     ];
 
@@ -37,6 +37,26 @@ class Lesson extends Model
         }
 
         return $slug;
+    }
+
+    public const KINDS = ['lesson' => 'Lesson biasa', 'final' => 'Final topik (berwaktu)', 'exam' => 'Ujian tahap (berwaktu)'];
+
+    public function isTimed(): bool
+    {
+        return in_array($this->kind, ['final', 'exam'], true);
+    }
+
+    /** Batas waktu final dalam detik. Kosong = 30 detik x jumlah soal yang terbit. */
+    public function timeLimit(?int $questionCount = null): int
+    {
+        $count = $questionCount ?? $this->questions()->published()->count();
+
+        return $this->time_limit_seconds ?: $count * config('yopython.final_seconds_per_question');
+    }
+
+    public function passPercent(): int
+    {
+        return $this->pass_percent ?: config('yopython.final_pass_percent');
     }
 
     public function unit(): BelongsTo

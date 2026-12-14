@@ -75,7 +75,7 @@ it('mengirim kurikulum dengan bentuk yang sama seperti model Flutter', function 
     $res = $this->getJson('/api/curriculum', $h)->assertOk();
 
     expect($res->json('current_lesson'))->toBe('u2l1');
-    $lessons = $res->json('units.0.lessons');
+    $lessons = $res->json('tracks.0.units.0.lessons');
     expect(collect($lessons)->pluck('status')->all())->toBe(['current', 'locked', 'locked', 'locked']);
 
     $q1 = $lessons[0]['questions'][0];
@@ -123,8 +123,8 @@ it('menyelesaikan lesson sempurna: XP, streak, progres, lesson berikutnya terbuk
         ->and($result['user']['accuracy'])->toBe(100);
 
     $this->getJson('/api/curriculum', $h)->assertJsonPath('current_lesson', 'u2l2')
-        ->assertJsonPath('units.0.lessons.0.status', 'done')
-        ->assertJsonPath('units.0.lessons.0.best_correct', 5);
+        ->assertJsonPath('tracks.0.units.0.lessons.0.status', 'done')
+        ->assertJsonPath('tracks.0.units.0.lessons.0.best_correct', 5);
 });
 
 it('mengurangi nyawa saat salah dan menyimpan soal untuk latihan', function () {
@@ -292,7 +292,7 @@ it('konten berstatus draft tidak tampil dan tidak bisa dimulai', function () {
     App\Models\Lesson::where('slug', 'u2l2')->update(['status' => 'review']);
 
     $res = $this->getJson('/api/curriculum', $h)->assertOk();
-    $lessons = collect($res->json('units.0.lessons'));
+    $lessons = collect($res->json('tracks.0.units.0.lessons'));
     expect($lessons->pluck('id')->all())->not->toContain('u2l2')
         ->and(collect($lessons->firstWhere('id', 'u2l1')['questions'])->pluck('id')->all())->not->toContain('u2l1q5');
 
@@ -314,11 +314,11 @@ it('admin mengelola soal dari dalam level: urutan dan kode dibuat otomatis', fun
     $unit = App\Models\Unit::where('number', 2)->first();
     $lesson = Lesson::where('slug', 'u2l1')->first();
 
-    // Halaman Topik berisi daftar level, halaman Level berisi daftar soalnya.
-    $this->get(App\Filament\Admin\Resources\UnitResource::getUrl('edit', ['record' => $unit]))->assertOk()->assertSee('Level');
+    // Halaman Topik berisi daftar lesson, halaman Lesson berisi daftar soalnya.
+    $this->get(App\Filament\Admin\Resources\UnitResource::getUrl('edit', ['record' => $unit]))->assertOk()->assertSee('Lesson');
     $this->get(App\Filament\Admin\Resources\LessonResource::getUrl('edit', ['record' => $lesson]))->assertOk(); // daftar soal dimuat terpisah (lazy) oleh Livewire, dites di bawah
 
-    // Tambah level baru dari halaman Topik tanpa mengisi nomor dan kode.
+    // Tambah lesson baru dari halaman Topik tanpa mengisi nomor dan kode.
     Livewire\Livewire::test(App\Filament\Admin\Resources\UnitResource\RelationManagers\LessonsRelationManager::class, [
         'ownerRecord' => $unit,
         'pageClass' => App\Filament\Admin\Resources\UnitResource\Pages\EditUnit::class,
@@ -366,7 +366,7 @@ it('materi asli valid, dimulai dari Pengenalan, dan bisa dipasang di atas materi
 
     $h = registerPlayer('baru@email.com');
     $this->getJson('/api/curriculum', $h)->assertJsonPath('current_lesson', 'u1l1')
-        ->assertJsonPath('units.0.title', 'Pengenalan');
+        ->assertJsonPath('tracks.0.units.0.title', 'Pengenalan');
 });
 
 it('mengirim target output di bawah soal, kecuali soal prediksi output', function () {
@@ -523,4 +523,129 @@ it('kode lupa kata sandi kedaluwarsa setelah 15 menit', function () {
     $this->travel(16)->minutes();
     $this->postJson('/api/auth/reset-password', ['email' => 'rina@email.com', 'code' => $code, 'password' => 'barubaru123'])
         ->assertStatus(422)->assertJsonPath('code', 'invalid_code');
+});
+
+it('materi dikelompokkan per tahap; tahap berikutnya terkunci sampai tahap sebelumnya tamat', function () {
+    // Tahap 2 berisi satu topik dengan satu lesson berisi satu soal.
+    $track2 = App\Models\Track::create(['number' => 2, 'title' => 'Beginner 2', 'status' => 'published']);
+    $unit = App\Models\Unit::create(['track_id' => $track2->id, 'number' => 7, 'title' => 'Percabangan', 'status' => 'published']);
+    $lesson = Lesson::create(['unit_id' => $unit->id, 'title' => 'if', 'intro_heading' => 'if', 'intro_body' => '-', 'status' => 'published']);
+    App\Models\Question::create(['lesson_id' => $lesson->id, 'type' => 'output', 'prompt' => 'Output?', 'code' => 'print(1)',
+        'choices' => ['1', '2'], 'correct_index' => 0, 'correct_note' => 'ok', 'wrong_note' => 'belum', 'status' => 'published']);
+    // Tahap draft tidak tampil sama sekali.
+    App\Models\Track::create(['number' => 3, 'title' => 'Rahasia', 'status' => 'draft']);
+
+    $h = registerPlayer();
+    $res = $this->getJson('/api/curriculum', $h)->assertOk()
+        ->assertJsonCount(2, 'tracks')
+        ->assertJsonPath('tracks.0.title', 'Beginner 1')
+        ->assertJsonPath('tracks.1.title', 'Beginner 2')
+        ->assertJsonPath('tracks.1.units.0.lessons.0.status', 'locked');
+    $this->postJson("/api/lessons/{$lesson->slug}/start", [], $h)->assertForbidden();
+
+    foreach (['u2l1', 'u2l2', 'u2l3'] as $slug) { // u2l4 di materi contoh belum punya soal
+        playLesson($h, $slug);
+        $this->travel(61)->seconds(); // batas 30 jawaban per menit
+    }
+    $this->getJson('/api/curriculum', $h)->assertJsonPath('tracks.1.units.0.lessons.0.status', 'current');
+    $this->postJson("/api/lessons/{$lesson->slug}/start", [], $h)->assertCreated();
+});
+
+it('admin mengelola tahap: daftar tahap, topik di dalamnya, dan tambah topik baru', function () {
+    $this->artisan('shield:generate', ['--all' => true, '--panel' => 'admin', '--option' => 'permissions', '--minimal' => true]);
+    $this->actingAs(User::where('email', 'admin@admin.com')->first());
+    $track = App\Models\Track::first();
+
+    $this->get(App\Filament\Admin\Resources\TrackResource::getUrl())->assertOk()->assertSee('Beginner 1');
+    $this->get(App\Filament\Admin\Resources\TrackResource::getUrl('edit', ['record' => $track]))->assertOk();
+
+    Livewire\Livewire::test(App\Filament\Admin\Resources\TrackResource\RelationManagers\UnitsRelationManager::class, [
+        'ownerRecord' => $track,
+        'pageClass' => App\Filament\Admin\Resources\TrackResource\Pages\EditTrack::class,
+    ])
+        ->assertCanSeeTableRecords($track->units)
+        ->callTableAction('create', data: ['number' => 9, 'title' => 'Variabel', 'status' => 'draft'])
+        ->assertHasNoTableActionErrors();
+
+    expect(App\Models\Unit::where('number', 9)->value('track_id'))->toBe($track->id);
+});
+
+/** Final berisi 3 soal pilihan, diletakkan paling depan supaya langsung terbuka. */
+function makeFinal(array $attrs = []): Lesson
+{
+    $unit = App\Models\Unit::first();
+    $final = Lesson::create($attrs + ['unit_id' => $unit->id, 'number' => 0, 'title' => 'Final Tipe Data', 'kind' => 'final',
+        'intro_heading' => 'Final', 'intro_body' => 'Kerjakan dengan teliti.', 'status' => 'published']);
+    foreach ([['print(1 + 1)', ['2', '11'], 0], ['print("1" + "1")', ['2', '11'], 1], ['print(type(1.5))', ["<class 'int'>", "<class 'float'>"], 1]] as [$code, $choices, $key]) {
+        App\Models\Question::create(['lesson_id' => $final->id, 'type' => 'output', 'prompt' => 'Apa outputnya?', 'code' => $code,
+            'choices' => $choices, 'correct_index' => $key, 'correct_note' => 'Tepat.', 'wrong_notes' => ['Belum tepat.', 'Belum tepat.'],
+            'wrong_note' => 'Belum tepat.', 'status' => 'published']);
+    }
+
+    return $final;
+}
+
+function answerFinal(array $h, int $attemptId, array $questions, array $wrongIds = []): void
+{
+    foreach ($questions as $q) {
+        $key = App\Models\Question::where('slug', $q['id'])->value('correct_index');
+        $choice = in_array($q['id'], $wrongIds, true) ? 1 - $key : $key;
+        test()->postJson("/api/attempts/$attemptId/answer", ['question' => $q['id'], 'choice' => $choice], $h)
+            ->assertOk()
+            ->assertJsonPath('hidden', true)
+            ->assertJsonMissingPath('correct')     // benar/salah belum dibuka
+            ->assertJsonMissingPath('solution');   // kunci jawaban juga belum
+    }
+}
+
+it('final berwaktu: tanpa nyawa, hasil dibuka di akhir, lulus minimal 80%', function () {
+    $final = makeFinal();
+    $h = registerPlayer();
+    User::where('email', 'rina@email.com')->update(['hearts' => 0]); // final tidak memakai nyawa
+
+    $this->getJson('/api/curriculum', $h)
+        ->assertJsonPath('tracks.0.units.0.lessons.0.kind', 'final')
+        ->assertJsonPath('tracks.0.units.0.lessons.0.time_limit_seconds', 90)   // 3 soal x 30 detik
+        ->assertJsonPath('tracks.0.units.0.lessons.0.pass_percent', 80);
+
+    // Percobaan 1: 2 dari 3 benar (67%) -> belum lulus, pembahasan lengkap ikut dikirim.
+    $start = $this->postJson("/api/lessons/{$final->slug}/start", [], $h)->assertCreated()
+        ->assertJsonPath('mode', 'final')->assertJsonPath('pass_percent', 80);
+    expect($start->json('seconds_left'))->toBeGreaterThan(85)->toBeLessThanOrEqual(90);
+    $questions = $start->json('questions');
+    answerFinal($h, $start->json('attempt_id'), $questions, [$questions[0]['id']]);
+    $this->postJson("/api/attempts/{$start->json('attempt_id')}/answer", ['question' => $questions[1]['id'], 'choice' => 0], $h)
+        ->assertStatus(409)->assertJsonPath('code', 'already_answered');
+
+    $result = $this->postJson("/api/attempts/{$start->json('attempt_id')}/finish", [], $h)->assertOk()
+        ->assertJsonPath('passed', false)->assertJsonPath('correct', 2)->assertJsonPath('xp_earned', 0)
+        ->assertJsonCount(3, 'review')->json();
+    expect($result['review'][0]['correct'])->toBeFalse()
+        ->and($result['review'][0]['solution'])->toHaveKey('choice')
+        ->and(User::where('email', 'rina@email.com')->value('hearts'))->toBe(0);
+    $this->getJson('/api/curriculum', $h)->assertJsonPath('tracks.0.units.0.lessons.0.status', 'current');
+
+    // Percobaan 2: semua benar dan cepat -> lulus, 30 XP + 10 bonus cepat, final tamat.
+    $start = $this->postJson("/api/lessons/{$final->slug}/start", [], $h)->assertCreated();
+    answerFinal($h, $start->json('attempt_id'), $start->json('questions'));
+    $this->postJson("/api/attempts/{$start->json('attempt_id')}/finish", [], $h)->assertOk()
+        ->assertJsonPath('passed', true)->assertJsonPath('xp_earned', 40);
+    $this->getJson('/api/curriculum', $h)->assertJsonPath('tracks.0.units.0.lessons.0.status', 'done');
+});
+
+it('final: jawaban setelah waktu habis ditolak server, soal yang kosong dihitung salah', function () {
+    $final = makeFinal(['time_limit_seconds' => 60]);
+    $h = registerPlayer();
+    $start = $this->postJson("/api/lessons/{$final->slug}/start", [], $h)->assertCreated();
+    $id = $start->json('attempt_id');
+    $first = $start->json('questions.0.id');
+    answerFinal($h, $id, [$start->json('questions.0')]);
+
+    $this->travel(66)->seconds();   // 60 detik + 5 detik toleransi sudah lewat
+    $this->postJson("/api/attempts/$id/answer", ['question' => $start->json('questions.1.id'), 'choice' => 0], $h)
+        ->assertStatus(409)->assertJsonPath('code', 'time_up');
+
+    $this->postJson("/api/attempts/$id/finish", [], $h)->assertOk()
+        ->assertJsonPath('time_up', true)->assertJsonPath('passed', false)
+        ->assertJsonPath('review.1.answered', false)->assertJsonPath('review.1.correct', false);
 });

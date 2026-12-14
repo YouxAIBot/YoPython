@@ -27,10 +27,10 @@ class QuestionResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Soal';
 
-    // Soal dikelola dari halaman Level supaya rapi; halaman ini tetap ada untuk mencari semua soal.
+    // Soal dikelola dari halaman Lesson supaya rapi; halaman ini tetap ada untuk mencari semua soal.
     protected static bool $shouldRegisterNavigation = false;
 
-    /** Field soal, dipakai di halaman ini dan di daftar soal milik Level (DRY). */
+    /** Field soal, dipakai di halaman ini dan di daftar soal milik Lesson (DRY). */
     public static function fields(bool $withLesson = true): array
     {
         $isChoice = fn (Get $get) => in_array($get('type'), Question::CHOICE_TYPES, true);
@@ -39,7 +39,7 @@ class QuestionResource extends Resource
         return [
             ...($withLesson ? [
                 Forms\Components\Select::make('lesson_id')
-                    ->label('Level')
+                    ->label('Lesson')
                     ->relationship('lesson', 'title')
                     ->searchable()->preload()->required(),
             ] : []),

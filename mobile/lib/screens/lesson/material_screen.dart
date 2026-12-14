@@ -41,17 +41,43 @@ class MaterialScreen extends StatelessWidget {
                   Text(intro.heading, style: AppText.h1.copyWith(fontSize: 26)),
                   const SizedBox(height: 18),
                   Text(intro.body, style: AppText.body),
-                  const SizedBox(height: 18),
-                  CodeBlock(intro.code),
-                  const SizedBox(height: 12),
-                  OutputBox(intro.output),
+                  if (intro.code.isNotEmpty) ...[
+                    const SizedBox(height: 18),
+                    CodeBlock(intro.code),
+                    const SizedBox(height: 12),
+                    OutputBox(intro.output),
+                  ],
+                  if (lesson.isTimed) ...[
+                    const SizedBox(height: 18),
+                    CardBox(
+                      borderColor: AppColors.amber,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(lesson.kindLabel, style: AppText.h2),
+                          const SizedBox(height: 6),
+                          Text(
+                            '${lesson.questions.length} soal · ${lesson.minutes} menit · lulus minimal ${lesson.passPercent}%',
+                            style: AppText.body,
+                          ),
+                          const SizedBox(height: 6),
+                          const Text(
+                            'Nyawa tidak berkurang. Benar/salah dan pembahasannya tampil setelah selesai, jadi baca setiap soal dengan teliti.',
+                            style: AppText.small,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
               child: AppButton(
-                'Mulai kuis',
+                lesson.isTimed
+                    ? 'Mulai ${lesson.kindLabel.toLowerCase()}'
+                    : 'Mulai kuis',
                 onPressed: () => Navigator.of(context).pushReplacement(
                   MaterialPageRoute(
                     builder: (_) => QuizScreen.lesson(lesson: lesson),

@@ -8,13 +8,14 @@ use App\Filament\Admin\Support\PublishStatus;
 use App\Models\Lesson;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Forms\Get;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 
 /**
- * Level (di PRD disebut Lesson) di dalam sebuah Topik. Halaman edit level berisi daftar soalnya.
- * Tidak muncul di menu samping: level dibuka dari halaman Topik supaya rapi.
+ * Lesson di dalam sebuah Topik. Halaman edit lesson berisi daftar soalnya.
+ * Tidak muncul di menu samping: lesson dibuka dari halaman Topik supaya rapi.
  */
 class LessonResource extends Resource
 {
@@ -22,13 +23,13 @@ class LessonResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-academic-cap';
 
-    protected static ?string $modelLabel = 'Level';
+    protected static ?string $modelLabel = 'Lesson';
 
-    protected static ?string $pluralModelLabel = 'Level';
+    protected static ?string $pluralModelLabel = 'Lesson';
 
     protected static bool $shouldRegisterNavigation = false;
 
-    /** Field level, dipakai di halaman ini dan di daftar level milik Topik (DRY). */
+    /** Field lesson, dipakai di halaman ini dan di daftar lesson milik Topik (DRY). */
     public static function fields(bool $withUnit = true): array
     {
         return [
@@ -39,12 +40,23 @@ class LessonResource extends Resource
                     ->searchable()->preload()->required(),
             ] : []),
             Forms\Components\TextInput::make('number')
-                ->label('Level ke-')->numeric()->minValue(1)
-                ->helperText('Kosongkan untuk otomatis jadi level berikutnya.'),
+                ->label('Lesson ke-')->numeric()->minValue(1)
+                ->helperText('Kosongkan untuk otomatis jadi lesson berikutnya.'),
             Forms\Components\TextInput::make('title')
-                ->label('Judul level')->placeholder('contoh: Mengenal int dan float')
+                ->label('Judul lesson')->placeholder('contoh: Mengenal int dan float')
                 ->required()->maxLength(255),
             PublishStatus::field(),
+            Forms\Components\Select::make('kind')
+                ->label('Jenis')->options(Lesson::KINDS)->default('lesson')->required()->live()
+                ->helperText('Final dan ujian berwaktu, tanpa nyawa, dan pembahasannya baru tampil di akhir.'),
+            Forms\Components\TextInput::make('time_limit_seconds')
+                ->label('Batas waktu (detik)')->numeric()->minValue(30)->maxValue(3600)
+                ->helperText('Kosongkan = 30 detik x jumlah soal.')
+                ->visible(fn (Get $get) => $get('kind') !== 'lesson'),
+            Forms\Components\TextInput::make('pass_percent')
+                ->label('Batas lulus (%)')->numeric()->minValue(1)->maxValue(100)
+                ->helperText('Kosongkan = 80%.')
+                ->visible(fn (Get $get) => $get('kind') !== 'lesson'),
             Forms\Components\TextInput::make('slug')
                 ->label('Kode')->disabled()->dehydrated(false)->hiddenOn('create')
                 ->helperText('Dibuat otomatis, dipakai aplikasi sebagai ID.'),
@@ -75,7 +87,7 @@ class LessonResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('unit.title')->label('Topik')->sortable(),
-                Tables\Columns\TextColumn::make('number')->label('Level')->sortable(),
+                Tables\Columns\TextColumn::make('number')->label('Lesson')->sortable(),
                 Tables\Columns\TextColumn::make('title')->label('Judul')->searchable(),
                 Tables\Columns\TextColumn::make('questions_count')->counts('questions')->label('Soal'),
                 PublishStatus::column(),

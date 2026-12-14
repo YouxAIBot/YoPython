@@ -7,7 +7,7 @@ use Filament\Forms;
 use Filament\Tables;
 
 /**
- * Field dan kolom status (Draft / Siap Ditinjau / Terbit) yang sama untuk Topik, Level, dan Soal.
+ * Field dan kolom status (Draft / Siap Ditinjau / Terbit) yang sama untuk Tahap, Topik, Lesson, dan Soal.
  * Ditulis sekali di sini supaya tidak diulang di setiap resource (DRY).
  */
 class PublishStatus

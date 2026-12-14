@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../models/api_models.dart';
@@ -16,6 +19,8 @@ import 'summary_screen.dart';
 
 /// 06-10 Alur kuis: jawab, Periksa (dinilai server), umpan balik, lanjut.
 /// Soal yang salah dimasukkan lagi ke akhir antrean sekali (FR-U-30).
+/// Final topik / ujian tahap: ada hitung mundur, tanpa nyawa, dan jawaban hanya disimpan;
+/// benar/salah dan pembahasannya baru tampil di ringkasan.
 class QuizScreen extends StatefulWidget {
   final Lesson? lesson; // null = mode latihan ulang soal yang salah
 
@@ -46,13 +51,39 @@ class _QuizScreenState extends State<QuizScreen> {
       Stopwatch(); // lama menjawab soal yang sedang tampil (FR-U-33)
   int wrongCount = 0; // naik tiap jawaban salah, memicu animasi getar
   late int hearts = AppState.user.value?.hearts ?? 5;
+  Timer? timer; // hitung mundur final
+  DateTime? deadline;
+  int secondsLeft = 0;
 
   Question get q => queue[index];
+  bool get isFinal => session?.isFinal ?? false;
 
   @override
   void initState() {
     super.initState();
     _start();
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    super.dispose();
+  }
+
+  /// Sisa waktu dari server dihitung mundur dengan jam HP. Server tetap memeriksa batas waktunya sendiri.
+  void _startTimer(int seconds) {
+    deadline = DateTime.now().add(Duration(seconds: seconds));
+    secondsLeft = seconds;
+    timer?.cancel();
+    timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      final left = math.max(0, deadline!.difference(DateTime.now()).inSeconds);
+      if (!mounted) return;
+      setState(() => secondsLeft = left);
+      if (left == 0) {
+        timer?.cancel();
+        _finish(); // waktu habis: soal yang belum dijawab dihitung salah
+      }
+    });
   }
 
   Future<void> _start() async {
@@ -80,6 +111,7 @@ class _QuizScreenState extends State<QuizScreen> {
       questionWatch
         ..reset()
         ..start();
+      if (s.isFinal) _startTimer(s.secondsLeft ?? 0);
     } on ApiException catch (e) {
       if (!mounted) return;
       if (e.code == 'no_hearts') {
@@ -107,6 +139,10 @@ class _QuizScreenState extends State<QuizScreen> {
         durationMs: questionWatch.elapsedMilliseconds,
       );
       if (!mounted) return;
+      if (result.hidden) {
+        _next(); // final: langsung ke soal berikutnya tanpa umpan balik
+        return;
+      }
       SoundService.instance.play(result.correct ? Sfx.correct : Sfx.wrong);
       firstTry.putIfAbsent(
         q.id,
@@ -115,13 +151,14 @@ class _QuizScreenState extends State<QuizScreen> {
       if (result.retryLater) queue.add(q); // muncul lagi di akhir sesi
       setState(() {
         check = result;
-        hearts = result.hearts;
+        hearts = result.hearts ?? hearts;
         if (!result.correct) wrongCount++;
         phase = _Phase.feedback;
       });
     } on ApiException catch (e) {
       if (!mounted) return;
       if (e.code == 'no_hearts') return _endWithNoHearts();
+      if (e.code == 'time_up') return _finish();
       setState(() => phase = _Phase.answering);
       questionWatch.start(); // lanjut menghitung, soal yang sama masih dijawab
       ScaffoldMessenger.of(context)
@@ -130,7 +167,7 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   void _next() {
-    if (!widget.practice && hearts <= 0) {
+    if (!widget.practice && !isFinal && hearts <= 0) {
       _endWithNoHearts();
       return;
     }
@@ -167,7 +204,8 @@ class _QuizScreenState extends State<QuizScreen> {
 
   Future<void> _finish() async {
     final s = session;
-    if (s == null) return;
+    if (s == null || phase == _Phase.finishing) return;
+    timer?.cancel();
     setState(() => phase = _Phase.finishing);
     watch.stop();
     try {
@@ -189,7 +227,7 @@ class _QuizScreenState extends State<QuizScreen> {
       );
     } on ApiException catch (e) {
       if (!mounted) return;
-      setState(() => phase = _Phase.feedback);
+      setState(() => phase = isFinal ? _Phase.answering : _Phase.feedback);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Gagal menyimpan hasil: ${e.message}')),
       );
@@ -204,9 +242,11 @@ class _QuizScreenState extends State<QuizScreen> {
     final leave = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Keluar dari lesson?'),
-        content: const Text(
-          'Progres sesi ini tidak disimpan. Nyawa yang sudah berkurang tidak kembali.',
+        title: Text(isFinal ? 'Keluar dari final?' : 'Keluar dari lesson?'),
+        content: Text(
+          isFinal
+              ? 'Jawabanmu belum dinilai. Kalau keluar, final harus diulang dari awal.'
+              : 'Progres sesi ini tidak disimpan. Nyawa yang sudah berkurang tidak kembali.',
         ),
         actions: [
           TextButton(
@@ -314,7 +354,16 @@ class _QuizScreenState extends State<QuizScreen> {
                   key: const ValueKey('check'),
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
                   child: AppButton(
-                    phase == _Phase.checking ? 'Memeriksa...' : 'Periksa',
+                    switch ((isFinal, phase)) {
+                      (true, _Phase.checking) => 'Menyimpan...',
+                      (true, _Phase.finishing) => 'Menilai...',
+                      (true, _) =>
+                        index + 1 < queue.length
+                            ? 'Simpan jawaban'
+                            : 'Simpan dan selesai',
+                      (false, _Phase.checking) => 'Memeriksa...',
+                      _ => 'Periksa',
+                    },
                     onPressed: (answer.ready && phase == _Phase.answering)
                         ? _check
                         : null,
@@ -340,6 +389,8 @@ class _QuizScreenState extends State<QuizScreen> {
           const SizedBox(width: 12),
           if (widget.practice)
             const Pill('Latihan', bg: AppColors.soft, fg: AppColors.ink)
+          else if (isFinal)
+            _TimerPill(secondsLeft)
           else
             Semantics(
               label: 'Nyawa $hearts',
@@ -368,6 +419,27 @@ class _QuizScreenState extends State<QuizScreen> {
       ),
     ),
   );
+}
+
+/// Sisa waktu final, merah saat tinggal 30 detik.
+class _TimerPill extends StatelessWidget {
+  final int seconds;
+  const _TimerPill(this.seconds);
+
+  @override
+  Widget build(BuildContext context) {
+    final urgent = seconds <= 30;
+    final text =
+        '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
+    return Semantics(
+      label: 'Sisa waktu $text',
+      child: Pill(
+        'Sisa $text',
+        bg: urgent ? AppColors.negSoft : AppColors.soft,
+        fg: urgent ? AppColors.negInk : AppColors.ink,
+      ),
+    );
+  }
 }
 
 class _FeedbackPanel extends StatelessWidget {

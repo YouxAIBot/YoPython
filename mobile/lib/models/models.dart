@@ -12,6 +12,25 @@ class Unit {
   });
 }
 
+/// Tahap belajar, contoh "Beginner 1" (dasar) dan "Beginner 2" (dasar lanjutan).
+class Track {
+  final int number;
+  final String title;
+  final String? description;
+  final List<Unit> units;
+  const Track({
+    required this.number,
+    required this.title,
+    required this.description,
+    required this.units,
+  });
+
+  List<Lesson> get lessons => [for (final u in units) ...u.lessons];
+
+  /// Tahap terkunci kalau belum ada satu pun lesson yang terbuka.
+  bool get locked => lessons.every((l) => l.status == LessonStatus.locked);
+}
+
 /// Status lesson di Home (FR-U-11).
 enum LessonStatus { done, current, locked }
 
@@ -25,6 +44,9 @@ class Lesson {
   bestCorrect; // jumlah benar terbaik, null kalau belum pernah selesai
   final LessonIntro intro;
   final List<Question> questions;
+  final String kind; // lesson | final (final topik) | exam (ujian tahap)
+  final int? timeLimitSeconds; // hanya untuk final dan ujian
+  final int? passPercent; // hanya untuk final dan ujian
   const Lesson({
     required this.id,
     required this.unitNumber,
@@ -34,9 +56,23 @@ class Lesson {
     required this.bestCorrect,
     required this.intro,
     required this.questions,
+    this.kind = 'lesson',
+    this.timeLimitSeconds,
+    this.passPercent,
   });
 
-  int get minutes => (questions.length * 0.8).ceil();
+  /// Final topik dan ujian tahap: berwaktu, tanpa nyawa, pembahasan di akhir.
+  bool get isTimed => kind != 'lesson';
+
+  String get kindLabel => switch (kind) {
+    'exam' => 'Ujian tahap',
+    'final' => 'Final topik',
+    _ => 'Lesson $number',
+  };
+
+  int get minutes => isTimed
+      ? ((timeLimitSeconds ?? 0) / 60).ceil()
+      : (questions.length * 0.8).ceil();
 }
 
 /// Kartu materi singkat sebelum kuis.
@@ -148,9 +184,11 @@ class AnswerCheck {
   final bool correct;
   final String note; // penjelasan dari tim kurikulum
   final Solution solution;
-  final int hearts;
+  final int? hearts; // null di final (final tidak memakai nyawa)
   final Duration? nextHeartIn;
   final bool retryLater; // soal ini akan muncul lagi di akhir sesi (FR-U-30)
+  final bool
+  hidden; // final: jawaban hanya disimpan, hasilnya dibuka di ringkasan
   const AnswerCheck({
     required this.correct,
     required this.note,
@@ -158,6 +196,23 @@ class AnswerCheck {
     required this.hearts,
     required this.nextHeartIn,
     required this.retryLater,
+    this.hidden = false,
+  });
+}
+
+/// Pembahasan satu soal di ringkasan final.
+class ReviewItem {
+  final Question question;
+  final bool answered;
+  final bool correct;
+  final Solution solution;
+  final String note;
+  const ReviewItem({
+    required this.question,
+    required this.answered,
+    required this.correct,
+    required this.solution,
+    required this.note,
   });
 }
 

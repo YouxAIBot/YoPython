@@ -77,22 +77,31 @@ List<String> _strings(dynamic list) => [
 
 /// Hasil GET /api/curriculum.
 class CurriculumData {
-  final List<Unit> units;
+  final List<Track> tracks;
   final String? currentLessonId;
-  const CurriculumData({required this.units, required this.currentLessonId});
+  const CurriculumData({required this.tracks, required this.currentLessonId});
 
+  List<Unit> get units => [for (final t in tracks) ...t.units];
   List<Lesson> get allLessons => [for (final u in units) ...u.lessons];
 
   factory CurriculumData.fromJson(Map<String, dynamic> j) => CurriculumData(
     currentLessonId: j['current_lesson'] as String?,
-    units: [
-      for (final u in j['units'] as List)
-        Unit(
-          number: (u as Map<String, dynamic>)['number'] as int,
-          title: u['title'] as String,
-          lessons: [
-            for (final l in u['lessons'] as List)
-              lessonFromJson(l as Map<String, dynamic>),
+    tracks: [
+      for (final t in j['tracks'] as List)
+        Track(
+          number: (t as Map<String, dynamic>)['number'] as int,
+          title: t['title'] as String,
+          description: t['description'] as String?,
+          units: [
+            for (final u in t['units'] as List)
+              Unit(
+                number: (u as Map<String, dynamic>)['number'] as int,
+                title: u['title'] as String,
+                lessons: [
+                  for (final l in u['lessons'] as List)
+                    lessonFromJson(l as Map<String, dynamic>),
+                ],
+              ),
           ],
         ),
     ],
@@ -108,6 +117,9 @@ Lesson lessonFromJson(Map<String, dynamic> j) {
     title: j['title'] as String,
     status: LessonStatus.values.byName(j['status'] as String),
     bestCorrect: j['best_correct'] as int?,
+    kind: j['kind'] as String? ?? 'lesson',
+    timeLimitSeconds: j['time_limit_seconds'] as int?,
+    passPercent: j['pass_percent'] as int?,
     intro: LessonIntro(
       heading: intro['heading'] as String,
       body: intro['body'] as String,
@@ -165,16 +177,25 @@ Question questionFromJson(Map<String, dynamic> j) {
 class QuizSession {
   final int attemptId;
   final bool practice;
+  final bool isFinal; // final topik / ujian tahap
+  final int? secondsLeft; // sisa waktu final menurut server
+  final int? passPercent;
   final List<Question> questions;
   const QuizSession({
     required this.attemptId,
     required this.practice,
     required this.questions,
+    this.isFinal = false,
+    this.secondsLeft,
+    this.passPercent,
   });
 
   factory QuizSession.fromJson(Map<String, dynamic> j) => QuizSession(
     attemptId: j['attempt_id'] as int,
     practice: j['mode'] == 'practice',
+    isFinal: j['mode'] == 'final',
+    secondsLeft: j['seconds_left'] as int?,
+    passPercent: j['pass_percent'] as int?,
     questions: [
       for (final q in j['questions'] as List)
         questionFromJson(q as Map<String, dynamic>),
@@ -182,18 +203,33 @@ class QuizSession {
   );
 }
 
+Solution _solutionFromJson(Map<String, dynamic>? j) {
+  final s = j ?? const <String, dynamic>{};
+  return Solution(
+    choice: s['choice'] as int?,
+    line: s['line'] as int?,
+    order: s['order'] == null
+        ? null
+        : [for (final o in s['order'] as List) o as int],
+  );
+}
+
 AnswerCheck answerCheckFromJson(Map<String, dynamic> j) {
-  final s = j['solution'] as Map<String, dynamic>? ?? const {};
+  if (j['hidden'] == true) {
+    return const AnswerCheck(
+      correct: false,
+      note: '',
+      solution: Solution(),
+      hearts: null,
+      nextHeartIn: null,
+      retryLater: false,
+      hidden: true,
+    );
+  }
   return AnswerCheck(
     correct: j['correct'] as bool,
     note: j['note'] as String? ?? '',
-    solution: Solution(
-      choice: s['choice'] as int?,
-      line: s['line'] as int?,
-      order: s['order'] == null
-          ? null
-          : [for (final o in s['order'] as List) o as int],
-    ),
+    solution: _solutionFromJson(j['solution'] as Map<String, dynamic>?),
     hearts: j['hearts'] as int,
     nextHeartIn: j['next_heart_in'] == null
         ? null
@@ -211,6 +247,11 @@ class FinishResult {
   final bool completed;
   final bool perfect;
   final UserStats user;
+  // Khusus final topik / ujian tahap:
+  final bool? passed; // null = bukan final
+  final int? passPercent;
+  final bool timeUp;
+  final List<ReviewItem> review;
   const FinishResult({
     required this.xpEarned,
     required this.correct,
@@ -219,7 +260,13 @@ class FinishResult {
     required this.completed,
     required this.perfect,
     required this.user,
+    this.passed,
+    this.passPercent,
+    this.timeUp = false,
+    this.review = const [],
   });
+
+  bool get isFinal => passed != null;
 
   factory FinishResult.fromJson(Map<String, dynamic> j) => FinishResult(
     xpEarned: j['xp_earned'] as int,
@@ -229,6 +276,21 @@ class FinishResult {
     completed: j['completed'] as bool,
     perfect: j['perfect'] as bool,
     user: UserStats.fromJson(j['user'] as Map<String, dynamic>),
+    passed: j['passed'] as bool?,
+    passPercent: j['pass_percent'] as int?,
+    timeUp: j['time_up'] as bool? ?? false,
+    review: [
+      for (final r in (j['review'] as List? ?? const []))
+        ReviewItem(
+          question: questionFromJson(
+            (r as Map<String, dynamic>)['question'] as Map<String, dynamic>,
+          ),
+          answered: r['answered'] as bool,
+          correct: r['correct'] as bool,
+          solution: _solutionFromJson(r['solution'] as Map<String, dynamic>?),
+          note: r['note'] as String? ?? '',
+        ),
+    ],
   );
 }
 
