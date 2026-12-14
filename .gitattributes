@@ -1,3 +1,7 @@
 # Aset bawaan Filament (vendor)
 backend/public/js/** linguist-vendored
 backend/public/css/** linguist-vendored
+# Script dan konfigurasi yang dijalankan di Linux/Docker wajib LF (CRLF membuat container gagal start)
+*.sh text eol=lf
+docker-compose.yml text eol=lf
+docker/** text eol=lf
