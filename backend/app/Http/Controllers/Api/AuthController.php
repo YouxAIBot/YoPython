@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Rules\ReceivesEmail;
 use App\Services\GameException;
 use App\Services\GameService;
+use App\Services\Registration;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -15,12 +16,12 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
-use Spatie\Permission\Models\Role;
 
 class AuthController extends Controller
 {
-    public function __construct(private GameService $game) {}
+    public function __construct(private GameService $game, private Registration $registration) {}
 
+    /** Langkah 1 mendaftar: data diperiksa, kode 6 angka dikirim. Akun belum dibuat. */
     public function register(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -28,22 +29,38 @@ class AuthController extends Controller
             'email' => ['bail', 'required', 'email', 'max:255', 'unique:users,email', new ReceivesEmail],
             'password' => ['required', 'string', Password::min(8)],
             'daily_target' => ['nullable', 'integer', 'in:10,20,50'], // XP per hari (FR-U-02)
+        ]);
+        $data['daily_target'] ??= 20;
+
+        return response()->json($this->registration->start($data, $request->ip()), 202);
+    }
+
+    /** Langkah 2 mendaftar: kode benar, akun dibuat dan pemain langsung masuk. */
+    public function verifyRegistration(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'registration_id' => ['required', 'uuid'],
+            'code' => ['required', 'digits:6'],
             'device_name' => ['nullable', 'string', 'max:100'],
         ]);
 
-        $user = User::create([
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'password' => Hash::make($data['password']),
-            'daily_target' => $data['daily_target'] ?? 20,
-        ]);
-        $user->assignRole(Role::findOrCreate('player', 'web'));
-        $user->refresh(); // ambil nilai default kolom (xp, hearts, ...) dari database
+        return response()->json($this->session($this->registration->verify($data['registration_id'], $data['code']), $data), 201);
+    }
 
-        return response()->json([
+    public function resendRegistration(Request $request): JsonResponse
+    {
+        $data = $request->validate(['registration_id' => ['required', 'uuid']]);
+
+        return response()->json($this->registration->resend($data['registration_id'], $request->ip()));
+    }
+
+    /** Token login baru beserta data pemain. */
+    private function session(User $user, array $data): array
+    {
+        return [
             'token' => $user->createToken($data['device_name'] ?? 'yopython-app')->plainTextToken,
             'user' => $this->game->profile($user),
-        ], 201);
+        ];
     }
 
     public function login(Request $request): JsonResponse
@@ -78,10 +95,7 @@ class AuthController extends Controller
             throw new GameException('account_suspended', 'Akun ini dinonaktifkan admin. Hubungi admin YoPython.', 403);
         }
 
-        return response()->json([
-            'token' => $user->createToken($data['device_name'] ?? 'yopython-app')->plainTextToken,
-            'user' => $this->game->profile($user),
-        ]);
+        return response()->json($this->session($user, $data));
     }
 
     public function logout(Request $request): JsonResponse

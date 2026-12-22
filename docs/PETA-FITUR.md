@@ -20,10 +20,11 @@ flowchart TD
   SP -- "belum login / token ditolak" --> W[WelcomeScreen]
   SP -- "token valid" --> MS[MainShell]
   SP -- "server tidak terjangkau" --> OF[OfflineView]
-  W --> T[TargetScreen] --> RG[RegisterScreen daftar]
+  W --> T[TargetScreen] --> RG[RegisterScreen daftar] --> VE[VerifyEmailScreen]
   W --> LG[RegisterScreen login]
   LG --> FP[ForgotPasswordScreen]
-  RG --> MS
+  VE --> MS
+  VE -- "kode hangus" --> RG
   LG --> MS
   MS --> H[HomeScreen] & L[LeaderboardScreen] & P[ProfileScreen]
   H -- "nyawa 0 dan bukan final" --> NH[NoHeartsScreen]
@@ -40,9 +41,10 @@ flowchart TD
 
 | Fitur | Layar | ApiClient | Endpoint | Logika | Tabel | Test |
 |---|---|---|---|---|---|---|
-| Daftar + target harian (FR-U-02..04) | `onboarding/welcome_screen`, `target_screen` (`dailyGoals`), `register_screen` | `register` | `POST /auth/register` | `AuthController::register`, aturan `Rules/ReceivesEmail` | `users`, `personal_access_tokens`, role `player` | `mendaftar, login`; `target harian hanya boleh`; `daftar: domain` |
+| Daftar langkah 1: data diri + target harian (FR-U-02..04) | `onboarding/welcome_screen`, `target_screen` (`dailyGoals`), `register_screen` | `register` | `POST /auth/register` | `AuthController::register`, aturan `Rules/ReceivesEmail`, `Registration::start` | cache `register:{id}`; akun **belum** dibuat | `target harian hanya boleh`; `daftar: domain`; `email yang sudah terdaftar ditolak` |
+| Daftar langkah 2: kode 6 angka | `onboarding/verify_email_screen`, `widgets/code_input` | `verifyRegistration`, `resendRegistration` | `POST /auth/register/verify`, `/auth/register/resend` | `Registration::verify`, `resend`; aturan kode di `Services/EmailCode`; `Mail/RegisterCodeMail` | `users`, `personal_access_tokens`, role `player` | `RegistrationTest.php` |
 | Login (FR-U-05) | `onboarding/register_screen` (`startWithLogin`) | `login` | `POST /auth/login` | `AuthController::login`; terkunci 15 menit setelah 5 gagal per email+IP | `personal_access_tokens` | `mengunci login`; `token login kedaluwarsa` |
-| Lupa kata sandi (FR-U-05) | `onboarding/forgot_password_screen` | `forgotPassword`, `resetPassword` | `POST /auth/forgot-password`, `/auth/reset-password` | `PasswordResetController` (`sendCode` mengirim setelah server menjawab), `Mail/ResetCodeMail`, view `emails/reset-code*`; pilihan Gmail/Mailpit di `docker/php/docker-entrypoint.sh` | `password_reset_tokens` | `lupa kata sandi`; `kode lupa kata sandi kedaluwarsa`; `email kode dikirim`; `server email gagal` |
+| Lupa kata sandi (FR-U-05) | `onboarding/forgot_password_screen` | `forgotPassword`, `resetPassword` | `POST /auth/forgot-password`, `/auth/reset-password` | `PasswordResetController` (`sendCode` mengirim setelah server menjawab), `Mail/ResetCodeMail` (turunan `CodeMail`), view `emails/reset-code*`; pilihan Gmail/Mailpit di `docker/php/docker-entrypoint.sh` | `password_reset_tokens` | `lupa kata sandi`; `kode lupa kata sandi kedaluwarsa`; `email kode dikirim`; `server email gagal` |
 | Buka aplikasi / sesi tersimpan | `start/splash_screen` (`_boot`) | `loadToken`, `me` | `GET /me` | `ProfileController::show` → `GS::profile` | `users` | `menolak akses tanpa token` |
 | Logout | `home/profile_screen` (`_logout`) | `logout` | `POST /auth/logout` | `AuthController::logout` | `personal_access_tokens` | - |
 

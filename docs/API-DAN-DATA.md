@@ -6,7 +6,9 @@ Semua endpoint di `backend/routes/api.php`, alamat dasarnya `/api`. Alamat di ap
 
 | Method dan path | Body | Balasan | Batas |
 |---|---|---|---|
-| `POST /auth/register` | `name`, `email`, `password` (min 8), `daily_target`?, `device_name`? | 201 `{token, user}` | 10/menit |
+| `POST /auth/register` | `name`, `email`, `password` (min 8), `daily_target`? | 202 `{registration_id, email, resend_in}`; akun belum dibuat | 10/menit + 5 kode per email per 15 menit + 30 per IP per jam |
+| `POST /auth/register/verify` | `registration_id`, `code` (6 angka), `device_name`? | 201 `{token, user}`; akun dibuat | 10/menit + hangus setelah 5 salah atau 15 menit |
+| `POST /auth/register/resend` | `registration_id` | sama seperti `/auth/register`; kode lama tidak berlaku | 10/menit + jeda 60 detik |
 | `POST /auth/login` | `email`, `password`, `device_name`? | `{token, user}` | 10/menit + kunci 15 menit setelah 5 gagal |
 | `POST /auth/forgot-password` | `email` | `{message}` (selalu sama, terdaftar atau tidak) | 10/menit + 3 per email per 15 menit + 10 per IP per jam |
 | `POST /auth/reset-password` | `email`, `code` (6 angka), `password` | `{message}`; semua token dicabut | 10/menit + kode hangus setelah 5 salah atau 15 menit |
@@ -21,7 +23,7 @@ Semua endpoint di `backend/routes/api.php`, alamat dasarnya `/api`. Alamat di ap
 | `POST /attempts/{id}/answer` | `question` (slug), lalu `choice` / `line` / `order` / `code`, `duration_ms`? | hasil jawaban | 30/menit |
 | `POST /attempts/{id}/finish` | - | hasil sesi + `user` | 120/menit |
 
-Selain empat endpoint `/auth` pertama, semuanya butuh header `Authorization: Bearer <token>`. Token berlaku 30 hari (`config/sanctum.php`).
+Selain endpoint `/auth` untuk daftar, login, dan lupa kata sandi, semuanya butuh header `Authorization: Bearer <token>`. Token berlaku 30 hari (`config/sanctum.php`).
 
 Sesi kuis: `{attempt_id, mode, lesson, uses_hearts, deadline_at, seconds_left, pass_percent, questions[]}` → `QuizSession`.
 
@@ -77,7 +79,9 @@ Aturan game melempar `GameException` → `{code, message}`. Validasi Laravel →
 | `question_not_in_attempt` | 422 | soal bukan bagian sesi | pesan |
 | `time_up` | 409 | lewat `deadline_at` + `final_grace_seconds` | langsung `_finish` |
 | `nothing_to_practice` | 422 | tidak ada soal salah | pesan |
-| `invalid_code` | 422 | kode reset salah atau hangus | pesan |
+| `invalid_code` | 422 | kode email salah (atau hangus, untuk lupa kata sandi) | kotak merah dan bergetar saat daftar; pesan saat lupa kata sandi |
+| `registration_expired` | 422 | kode pendaftaran hangus, atau emailnya keburu terdaftar | kembali ke form daftar dengan pesan |
+| `email_failed` | 503 | server email menolak atau tidak terjangkau saat mendaftar | pesan di form daftar |
 | `too_many_requests` | 429 | minta kode terlalu sering | pesan |
 
 Sesi kuis milik orang lain dijawab 404 (`QuizController::authorizeAttempt`).

@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('throttle:10,1')->group(function () {
     Route::post('/auth/register', [AuthController::class, 'register']);
+    Route::post('/auth/register/verify', [AuthController::class, 'verifyRegistration']);
+    Route::post('/auth/register/resend', [AuthController::class, 'resendRegistration']);
     Route::post('/auth/login', [AuthController::class, 'login']);
     Route::post('/auth/forgot-password', [PasswordResetController::class, 'forgot']);
     Route::post('/auth/reset-password', [PasswordResetController::class, 'reset']);

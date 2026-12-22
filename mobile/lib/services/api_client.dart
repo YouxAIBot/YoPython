@@ -107,30 +107,37 @@ class ApiClient {
 
   // ------------------------------------------------------------ Akun
 
-  Future<UserStats> register({
+  /// Mendaftar langkah 1: kirim data diri. Server mengirim kode 6 angka ke email itu.
+  Future<PendingRegistration> register({
     required String name,
     required String email,
     required String password,
     required int dailyTarget,
-  }) async {
-    final j = await send('POST', '/auth/register', {
+  }) async => PendingRegistration.fromJson(
+    await send('POST', '/auth/register', {
       'name': name,
       'email': email,
       'password': password,
       'daily_target': dailyTarget,
-      'device_name': 'yopython-app',
-    });
-    await _saveToken(j['token'] as String);
-    return UserStats.fromJson(j['user'] as Map<String, dynamic>);
-  }
+    }),
+  );
 
-  Future<UserStats> login({
-    required String email,
-    required String password,
-  }) async {
-    final j = await send('POST', '/auth/login', {
-      'email': email,
-      'password': password,
+  /// Mendaftar langkah 2: kode benar, akun dibuat dan pemain langsung masuk.
+  Future<UserStats> verifyRegistration(String id, String code) =>
+      _signIn('/auth/register/verify', {'registration_id': id, 'code': code});
+
+  Future<PendingRegistration> resendRegistration(String id) async =>
+      PendingRegistration.fromJson(
+        await send('POST', '/auth/register/resend', {'registration_id': id}),
+      );
+
+  Future<UserStats> login({required String email, required String password}) =>
+      _signIn('/auth/login', {'email': email, 'password': password});
+
+  /// Endpoint yang membalas token login: simpan tokennya, kembalikan data pemain.
+  Future<UserStats> _signIn(String path, Map<String, dynamic> body) async {
+    final j = await send('POST', path, {
+      ...body,
       'device_name': 'yopython-app',
     });
     await _saveToken(j['token'] as String);

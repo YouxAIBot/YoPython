@@ -69,6 +69,25 @@ class UserStats {
   );
 }
 
+/// Pendaftaran yang menunggu kode dari email (POST /auth/register). Akun belum dibuat.
+class PendingRegistration {
+  final String id;
+  final String email;
+  final Duration resendIn; // jeda sebelum boleh meminta kode lagi
+  const PendingRegistration({
+    required this.id,
+    required this.email,
+    required this.resendIn,
+  });
+
+  factory PendingRegistration.fromJson(Map<String, dynamic> j) =>
+      PendingRegistration(
+        id: j['registration_id'] as String,
+        email: j['email'] as String,
+        resendIn: Duration(seconds: j['resend_in'] as int),
+      );
+}
+
 // ------------------------------------------------------------ Kurikulum & kuis
 
 List<String> _strings(dynamic list) => [

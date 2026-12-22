@@ -30,6 +30,7 @@ Di luar cakupan: AI assistant, menjalankan kode pemain di server, obrolan antar 
 | 14 Des 2026 | Lesson Mix 2x per topik mulai Unit 2 | tambahan |
 | 14 Des 2026 | Variabel jadi Unit 2, Tipe Data jadi Unit 3 | urutan awal |
 | 14 Des 2026 | PWA dibatalkan, fokus Android dan panel admin | BRD §3.1, NFR-01, 30–32 |
+| 22 Des 2026 | Pendaftar wajib memasukkan kode dari email sebelum akunnya dibuat | FR-U-06 "setelah daftar langsung masuk"; mendaftar sekarang butuh internet |
 
 ## Cakupan BRD
 
@@ -92,6 +93,7 @@ Setiap baris dijaga test di `backend/tests/Feature/CelahTest.php`, jalankan deng
 | K-06 | Mengulang lesson tamat mengurangi nyawa | tidak memakai nyawa (`uses_hearts`) |
 | K-07 | Penjelasan salah soal ketik hanya berisi kunci | `CodeHints` mengenali kutip, kurung, titik dua, `= -=`, `=` di `if`, huruf besar, indentasi, dan jawaban yang langsung dicetak |
 | K-13 | Kutip yang belum ditutup dinilai **benar** | `CodeNormalizer` tidak lagi melengkapi kutip |
+| K-14 | Email saat daftar tidak dibuktikan milik pendaftar | akun baru dibuat setelah kode 6 angka benar (`RegistrationTest.php`) |
 
 ### Belum diperbaiki
 
@@ -101,7 +103,6 @@ Setiap baris dijaga test di `backend/tests/Feature/CelahTest.php`, jalankan deng
 | K-09 | `APP_DEBUG=true` dan API lewat HTTP | dibutuhkan saat development | wajib diubah sebelum dipakai publik |
 | K-10 | Test Flutter baru mencakup pembacaan JSON (`mobile/test/models_test.dart`) | layar belum dites otomatis | widget test untuk `QuizScreen` |
 | K-11 | Alat pembuat dan pemeriksa soal belum ada di repo | butuh folder baru | masukkan ke repo |
-| K-14 | Email saat daftar belum dibuktikan milik pendaftar; `ngasal123@gmail.com` tetap lolos | mengubah alur daftar menjelang demo. Domain yang tidak bisa menerima email sudah ditolak (`ReceivesEmail`) | verifikasi kode 6 angka setelah demo |
 | K-12 | `/curriculum` mengirim semua soal setiap Home dimuat (±195 KB) | mengubah bentuk API, berisiko menjelang demo | kirim ringkasan saja |
 
 ## Rencana yang belum dibuat

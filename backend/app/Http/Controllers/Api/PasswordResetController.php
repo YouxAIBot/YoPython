@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Mail\ResetCodeMail;
 use App\Models\User;
+use App\Services\EmailCode;
 use App\Services\GameException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -31,18 +32,15 @@ class PasswordResetController extends Controller
 
     private const MAX_IP_SENDS = 10;    // kirim kode per IP per jam (mencegah spam ke banyak email)
 
-    private const MAX_WRONG = 5;        // salah memasukkan kode sebelum kode hangus
-
     public function forgot(Request $request): JsonResponse
     {
         $email = Str::lower($request->validate(['email' => ['required', 'email', 'max:255']])['email']);
 
-        $this->limit('reset-send:'.$email, self::MAX_SENDS, 15 * 60);
-        $this->limit('reset-send-ip:'.$request->ip(), self::MAX_IP_SENDS, 60 * 60);
+        EmailCode::limitSends('reset', $email, $request->ip(), self::MAX_SENDS, self::MAX_IP_SENDS);
 
         $user = User::where('email', $email)->first();
         if ($user && ! $user->isSuspended()) {
-            $code = (string) random_int(100000, 999999);
+            $code = EmailCode::generate();
             DB::table('password_reset_tokens')->updateOrInsert(
                 ['email' => $email],
                 ['token' => Hash::make($code), 'created_at' => now()],
@@ -69,13 +67,13 @@ class PasswordResetController extends Controller
         $row = DB::table('password_reset_tokens')->where('email', $email)->first();
         $expired = $row === null
             || now()->diffInMinutes($row->created_at, true) >= config('yopython.reset_code_minutes')
-            || RateLimiter::tooManyAttempts($verifyKey, self::MAX_WRONG);
+            || RateLimiter::tooManyAttempts($verifyKey, EmailCode::MAX_WRONG);
 
         if ($expired || ! Hash::check($data['code'], $row->token)) {
             if (! $expired) {
                 RateLimiter::hit($verifyKey, 15 * 60);
             }
-            if ($row !== null && ($expired || RateLimiter::tooManyAttempts($verifyKey, self::MAX_WRONG))) {
+            if ($row !== null && ($expired || RateLimiter::tooManyAttempts($verifyKey, EmailCode::MAX_WRONG))) {
                 DB::table('password_reset_tokens')->where('email', $email)->delete();   // kode hangus
             }
             Log::warning('Kode reset kata sandi salah', ['email' => $email, 'ip' => $request->ip()]);
@@ -111,14 +109,5 @@ class PasswordResetController extends Controller
                 Log::error('Email kode reset gagal dikirim', ['user_id' => $user->id, 'error' => $e->getMessage()]);
             }
         })->afterResponse();
-    }
-
-    private function limit(string $key, int $max, int $seconds): void
-    {
-        if (RateLimiter::tooManyAttempts($key, $max)) {
-            $minutes = (int) ceil(RateLimiter::availableIn($key) / 60);
-            throw new GameException('too_many_requests', "Terlalu sering meminta kode. Coba lagi dalam {$minutes} menit.", 429);
-        }
-        RateLimiter::hit($key, $seconds);
     }
 }

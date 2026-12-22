@@ -308,12 +308,15 @@ it('server email gagal: jawaban tetap sama, kesalahan dicatat tanpa kode', funct
 
 // ------------------------------------------------------------------ Domain email saat daftar
 
-it('daftar: domain yang tidak bisa menerima email ditolak', function (array|false $mx, bool $boleh) {
-    App\Rules\ReceivesEmail::$resolver = fn (string $domain) => $domain === 'blabla.com' ? $mx : throw new Exception("tidak terduga: $domain");
+it('daftar: domain yang tidak bisa menerima email ditolak', function (array|false $mx, bool $boleh, bool $dnsSehat = true) {
+    App\Rules\ReceivesEmail::$resolver = fn (string $domain) => match ($domain) {
+        'blabla.com' => $mx,
+        'gmail.com' => $dnsSehat ? [['target' => 'mx.gmail.com']] : [],   // domain pembanding
+    };
     $res = $this->postJson('/api/auth/register', ['name' => 'Rina', 'email' => 'rina@BlaBla.com', 'password' => 'rahasia123']);
 
     if ($boleh) {
-        $res->assertCreated();
+        $res->assertAccepted();
     } else {
         $res->assertStatus(422)->assertJsonPath('errors.email.0', 'Domain blabla.com tidak bisa menerima email. Cek lagi penulisannya.');
         expect(User::where('email', 'like', '%blabla%')->exists())->toBeFalse();
@@ -324,6 +327,7 @@ it('daftar: domain yang tidak bisa menerima email ditolak', function (array|fals
     'menyatakan tidak menerima email (null MX)' => [[['target' => '.']], false],
     'null MX versi PHP' => [[['target' => '']], false],
     'DNS tidak terjangkau (laptop tanpa internet)' => [false, true],
+    'DNS menjawab kosong untuk semua domain, termasuk Gmail' => [[], true, false],
 ]);
 
 it('daftar: DNS tidak ditanya kalau bentuk emailnya sudah salah atau sudah terdaftar', function () {

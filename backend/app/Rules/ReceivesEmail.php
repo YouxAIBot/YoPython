@@ -12,23 +12,31 @@ use Illuminate\Support\Str;
  */
 class ReceivesEmail implements ValidationRule
 {
+    private const CONTROL_DOMAIN = 'gmail.com';
+
     /** @var (Closure(string): (array|false))|null pengganti DNS asli di test */
     public static ?Closure $resolver = null;
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         $domain = Str::lower(Str::afterLast((string) $value, '@'));
-        $records = self::$resolver ? (self::$resolver)($domain) : @dns_get_record($domain, DNS_MX);
 
-        // false = DNS tidak menjawab (misalnya laptop tanpa internet). Jangan menghalangi orang mendaftar.
+        // Sebagian jaringan (tanpa internet, Wi-Fi dengan halaman login) menjawab "tidak ada" untuk SEMUA domain.
+        // Kalau Gmail pun dianggap tidak ada, yang rusak DNS-nya, jadi jangan menghalangi orang mendaftar.
+        if (self::hasMailServer($domain) === false && self::hasMailServer(self::CONTROL_DOMAIN) === true) {
+            $fail("Domain {$domain} tidak bisa menerima email. Cek lagi penulisannya.");
+        }
+    }
+
+    /** Null kalau DNS tidak menjawab. */
+    private static function hasMailServer(string $domain): ?bool
+    {
+        $records = self::$resolver ? (self::$resolver)($domain) : @dns_get_record($domain, DNS_MX);
         if ($records === false) {
-            return;
+            return null;
         }
 
         // Tujuan kosong atau "." berarti domain itu menyatakan tidak menerima email (RFC 7505).
-        $servers = array_filter($records, fn (array $r) => trim($r['target'] ?? '', '.') !== '');
-        if ($servers === []) {
-            $fail("Domain {$domain} tidak bisa menerima email. Cek lagi penulisannya.");
-        }
+        return array_filter($records, fn (array $r) => trim($r['target'] ?? '', '.') !== '') !== [];
     }
 }

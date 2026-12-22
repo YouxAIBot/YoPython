@@ -2,22 +2,21 @@
 
 namespace App\Mail;
 
-use Illuminate\Mail\Mailable;
-use Illuminate\Mail\Mailables\Content;
-use Illuminate\Mail\Mailables\Envelope;
-
-/** Email berisi kode 6 angka untuk mengganti kata sandi. */
-class ResetCodeMail extends Mailable
+/** Kode untuk mengganti kata sandi (FR-U-05). */
+class ResetCodeMail extends CodeMail
 {
-    public function __construct(public string $name, public string $code, public int $minutes) {}
-
-    public function envelope(): Envelope
+    protected function title(): string
     {
-        return new Envelope(subject: "Kode atur ulang kata sandi YoPython: {$this->code}");
+        return 'Kode atur ulang kata sandi YoPython';
     }
 
-    public function content(): Content
+    protected function intro(): string
     {
-        return new Content(view: 'emails.reset-code', text: 'emails.reset-code-text');
+        return 'Pakai kode ini untuk mengganti kata sandimu:';
+    }
+
+    protected function ignore(): string
+    {
+        return 'Kalau kamu tidak meminta ganti kata sandi, abaikan email ini. Kata sandimu tetap aman.';
     }
 }

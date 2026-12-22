@@ -19,11 +19,23 @@ afterEach(function () {
     CurriculumSeeder::$path = null;
 });
 
+/** Kode pendaftaran terakhir yang dikirim lewat email. */
+function registerCode(): string
+{
+    if (Mail::getFacadeRoot() instanceof Illuminate\Support\Testing\Fakes\MailFake) {
+        return Mail::sent(App\Mail\RegisterCodeMail::class)->last()->code;
+    }
+    preg_match('/\d{6}/', app('mailer')->getSymfonyTransport()->messages()->last()->getOriginalMessage()->getSubject(), $m);
+
+    return $m[0];
+}
+
 function registerPlayer(string $email = 'rina@email.com'): array
 {
-    $res = test()->postJson('/api/auth/register', [
+    $id = test()->postJson('/api/auth/register', [
         'name' => 'Rina', 'email' => $email, 'password' => 'rahasia123', 'daily_target' => 20,
-    ])->assertCreated();
+    ])->assertAccepted()->json('registration_id');
+    $res = test()->postJson('/api/auth/register/verify', ['registration_id' => $id, 'code' => registerCode()])->assertCreated();
 
     app('auth')->forgetGuards(); // di test, guard menyimpan user lama antar-request
 
@@ -490,7 +502,7 @@ it('lupa kata sandi: kode 6 angka lewat email, hangus setelah 5 kali salah (FR-U
 
     // Email tidak terdaftar: jawaban sama persis, tapi tidak ada email yang dikirim.
     $unknown = $this->postJson('/api/auth/forgot-password', ['email' => 'siapa@email.com'])->assertOk()->json('message');
-    Illuminate\Support\Facades\Mail::assertNothingSent();
+    Illuminate\Support\Facades\Mail::assertNotSent(App\Mail\ResetCodeMail::class);
     expect($this->postJson('/api/auth/forgot-password', ['email' => 'rina@email.com'])->assertOk()->json('message'))->toBe($unknown);
     Illuminate\Support\Facades\Mail::assertSent(App\Mail\ResetCodeMail::class, $grab);
     expect($code)->toMatch('/^\d{6}$/')

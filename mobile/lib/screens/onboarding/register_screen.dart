@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../models/api_models.dart';
 import '../../services/api_client.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
@@ -7,11 +8,13 @@ import '../../widgets/common.dart';
 import '../../widgets/form_fields.dart';
 import 'forgot_password_screen.dart';
 import 'target_screen.dart';
+import 'verify_email_screen.dart';
 import '../home/main_shell.dart';
 
 /// 03 Registrasi: pilihan Daftar | Masuk dan form. StatefulWidget karena ada input.
 ///
 /// Form divalidasi di aplikasi, lalu dikirim ke POST /api/auth/register atau /api/auth/login.
+/// Setelah mendaftar, pemain memasukkan kode dari email di VerifyEmailScreen.
 /// Pesan error dari server (email sudah dipakai, password salah, terlalu banyak percobaan) tampil di bawah form.
 class RegisterScreen extends StatefulWidget {
   final int dailyGoalXp;
@@ -53,14 +56,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
     });
     try {
       final api = ApiClient.instance;
-      AppState.user.value = isRegister
-          ? await api.register(
-              name: _name.text.trim(),
-              email: _email.text.trim(),
-              password: _pass.text,
-              dailyTarget: widget.dailyGoalXp,
-            )
-          : await api.login(email: _email.text.trim(), password: _pass.text);
+      if (isRegister) {
+        final pending = await api.register(
+          name: _name.text.trim(),
+          email: _email.text.trim(),
+          password: _pass.text,
+          dailyTarget: widget.dailyGoalXp,
+        );
+        if (mounted) await _verify(pending);
+        return;
+      }
+      AppState.user.value = await api.login(
+        email: _email.text.trim(),
+        password: _pass.text,
+      );
       if (!mounted) return;
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const MainShell()),
@@ -76,6 +85,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
     } finally {
       if (mounted) setState(() => loading = false);
     }
+  }
+
+  /// Buka layar kode verifikasi. Kalau berhasil, layar itu langsung pindah ke Home.
+  /// Kalau kodenya hangus, layar itu ditutup dengan pesan yang ditampilkan di form ini.
+  Future<void> _verify(PendingRegistration pending) async {
+    setState(() => loading = false);
+    final message = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => VerifyEmailScreen(pending: pending)),
+    );
+    if (mounted && message != null) setState(() => serverError = message);
   }
 
   Future<void> _forgot() async {
@@ -107,7 +126,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           key: _form,
           child: Column(
             children: [
-              const OnboardTop(progress: 1),
+              OnboardTop(progress: isRegister ? 0.75 : 1),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),

@@ -10,14 +10,14 @@ return [
     'xp_perfect_bonus' => 5,         // bonus kalau semua soal lesson benar
     'practice_size' => 10,           // maksimal soal di sesi "Ulangi soal yang salah"
     'leaderboard_size' => 20,
-    'reset_code_minutes' => 15,
+    'reset_code_minutes' => 15,      // masa berlaku kode email: verifikasi pendaftaran dan lupa kata sandi
     // Final lesson berwaktu (penutup topik) dan ujian tahap.
     'final_seconds_per_question' => 30, // dipakai kalau admin tidak mengisi batas waktu
     'final_pass_percent' => 80,
     'final_grace_seconds' => 5,         // toleransi jaringan setelah waktu habis
     'xp_final_pass' => 30,
     'xp_final_fast_bonus' => 10,        // lulus dengan sisa waktu >= 25%
-    'xp_exam_pass' => 80,      // masa berlaku kode lupa kata sandi (FR-U-05)
+    'xp_exam_pass' => 80,
     'promote_zone' => 4,             // 4 teratas naik divisi
     'divisions' => [                 // XP minimal => nama divisi
         0 => 'Divisi Perunggu',

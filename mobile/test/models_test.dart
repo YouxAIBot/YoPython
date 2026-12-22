@@ -103,4 +103,15 @@ void main() {
     expect(a.nextHeartIn, const Duration(minutes: 5));
     expect(a.retryLater, isTrue);
   });
+
+  test('pendaftaran yang menunggu kode', () {
+    final p = PendingRegistration.fromJson({
+      'registration_id': 'abc',
+      'email': 'rina@email.com',
+      'resend_in': 60,
+    });
+    expect(p.id, 'abc');
+    expect(p.email, 'rina@email.com');
+    expect(p.resendIn, const Duration(minutes: 1));
+  });
 }
