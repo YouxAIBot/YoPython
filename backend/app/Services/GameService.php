@@ -267,8 +267,9 @@ class GameService
             ]);
         }
 
+        // Mengulang lesson yang sudah tamat tidak memakai nyawa (FR-U-42).
         $this->refillHearts($user);
-        if ($user->hearts <= 0) {
+        if ($status !== 'done' && $user->hearts <= 0) {
             throw new GameException('no_hearts', 'Nyawa habis. Tunggu nyawa terisi atau latihan soal yang salah.', 409);
         }
 
@@ -367,7 +368,8 @@ class GameService
                 $attempt->mode === 'lesson' && $previous->count() === 1 && ! $previous->first()->correct => 2,
                 default => throw new GameException('already_answered', 'Soal ini sudah dijawab.', 409),
             };
-            if ($attempt->mode === 'lesson' && $user->hearts <= 0) {
+            $usesHearts = $attempt->usesHearts();
+            if ($usesHearts && $user->hearts <= 0) {
                 throw new GameException('no_hearts', 'Nyawa habis.', 409);
             }
 
@@ -393,7 +395,7 @@ class GameService
                 WrongAnswer::where('user_id', $user->id)->where('question_id', $question->id)->delete();
             } else {
                 WrongAnswer::firstOrCreate(['user_id' => $user->id, 'question_id' => $question->id]);
-                if ($attempt->mode === 'lesson') {
+                if ($usesHearts) {
                     $this->loseHeart($user);
                 }
             }
@@ -422,7 +424,10 @@ class GameService
 
     private function wrongNote(Question $q, array $given): string
     {
-        if ($q->type === 'parsons' || $q->isTyped()) {
+        if ($q->isTyped()) {
+            return CodeHints::for((string) ($given['code'] ?? ''), $q);
+        }
+        if ($q->type === 'parsons') {
             return $q->wrong_note ?? '';
         }
         $notes = $q->wrong_notes ?? [];
@@ -481,8 +486,10 @@ class GameService
                 }
             }
 
+            if ($lessonCompleted) {
+                $this->touchStreak($user);   // syarat streak: minimal 1 lesson tamat hari ini (PRD §8)
+            }
             if ($attempt->answered > 0) {
-                $this->touchStreak($user);
                 $activity = DailyActivity::where('user_id', $user->id)->whereDate('date', today())->first()
                     ?? new DailyActivity(['user_id' => $user->id, 'date' => today(), 'xp' => 0, 'lessons_completed' => 0]);
                 $activity->xp += $xp;
@@ -522,7 +529,11 @@ class GameService
         $left = $attempt->secondsLeft();
 
         $xp = 0;
-        if ($passed) {
+        $passedBefore = LessonProgress::where('user_id', $attempt->user_id)->where('lesson_id', $lesson->id)
+            ->whereNotNull('completed_at')->exists();
+        if ($passed && $passedBefore) {
+            $xp = config('yopython.xp_repeat_correct');   // XP penuh hanya untuk lulus pertama
+        } elseif ($passed) {
             $xp = $lesson->kind === 'exam'
                 ? config('yopython.xp_exam_pass')
                 : config('yopython.xp_final_pass') + ($left * 4 >= $limit ? config('yopython.xp_final_fast_bonus') : 0);

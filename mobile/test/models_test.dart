@@ -1,0 +1,106 @@
+// Memastikan JSON dari API Laravel terbaca jadi objek yang benar.
+// Bentuk JSON dijelaskan di docs/API-DAN-DATA.md. Jalankan: flutter test
+import 'package:flutter_test/flutter_test.dart';
+import 'package:yopython/models/api_models.dart';
+import 'package:yopython/models/models.dart';
+
+Map<String, dynamic> soal(String type, [Map<String, dynamic> isi = const {}]) =>
+    {'id': 'u1l1q1', 'type': type, 'prompt': 'Soal?', ...isi};
+
+Map<String, dynamic> sesi(String mode, [Map<String, dynamic> isi = const {}]) =>
+    {'attempt_id': 7, 'mode': mode, 'questions': <dynamic>[], ...isi};
+
+void main() {
+  group('questionFromJson mengenali semua jenis soal', () {
+    const pilihan = {
+      'code': ['print(1)'],
+      'choices': ['1', '2'],
+    };
+
+    test('output', () {
+      final q = questionFromJson(soal('output', pilihan)) as OutputQuestion;
+      expect(q.choices, ['1', '2']);
+      expect(q.targetOutput, isNull);
+    });
+
+    test('fill', () {
+      final q = questionFromJson(
+        soal('fill', {...pilihan, 'target_output': '1'}),
+      ) as FillQuestion;
+      expect(q.targetOutput, '1');
+    });
+
+    test('spot_bug', () {
+      final q = questionFromJson(soal('spot_bug', pilihan)) as SpotBugQuestion;
+      expect(q.code, ['print(1)']);
+    });
+
+    test('parsons', () {
+      final q = questionFromJson(
+        soal('parsons', {
+          'fixed_top': ['n = 3'],
+          'bank': ['print(n)', 'n = 4'],
+          'answer_length': 1,
+        }),
+      ) as ParsonsQuestion;
+      expect(q.bank.length, 2);
+      expect(q.answerLength, 1);
+    });
+
+    test('write_code dan fix_code memakai editor yang sama', () {
+      final tulis = questionFromJson(
+        soal('write_code', {'starter': <String>[]}),
+      ) as WriteCodeQuestion;
+      final perbaiki = questionFromJson(
+        soal('fix_code', {
+          'starter': ['print("Halo"'],
+        }),
+      ) as WriteCodeQuestion;
+      expect(tulis.fix, isFalse);
+      expect(perbaiki.fix, isTrue);
+      expect(perbaiki.starter, ['print("Halo"']);
+    });
+  });
+
+  group('QuizSession.usesHearts', () {
+    test('mengikuti server', () {
+      expect(
+        QuizSession.fromJson(sesi('lesson', {'uses_hearts': true})).usesHearts,
+        isTrue,
+      );
+      // Mengulang lesson yang sudah tamat.
+      expect(
+        QuizSession.fromJson(sesi('lesson', {'uses_hearts': false})).usesHearts,
+        isFalse,
+      );
+    });
+
+    test('server lama tanpa uses_hearts: hanya mode lesson', () {
+      expect(QuizSession.fromJson(sesi('lesson')).usesHearts, isTrue);
+      expect(QuizSession.fromJson(sesi('practice')).usesHearts, isFalse);
+      expect(QuizSession.fromJson(sesi('final')).usesHearts, isFalse);
+    });
+  });
+
+  test('jawaban final tidak membawa benar/salah', () {
+    final a = answerCheckFromJson({'hidden': true, 'answered': 1});
+    expect(a.hidden, isTrue);
+    expect(a.hearts, isNull);
+  });
+
+  test('jawaban lesson membawa penjelasan, kunci, dan sisa nyawa', () {
+    final a = answerCheckFromJson({
+      'correct': false,
+      'note': 'Kurungnya belum ditutup.',
+      'solution': {'code': 'print("Halo")'},
+      'hearts': 4,
+      'next_heart_in': 300,
+      'retry_later': true,
+    });
+    expect(a.note, 'Kurungnya belum ditutup.');
+    expect(a.solution.code, 'print("Halo")');
+    expect(a.hearts, 4);
+    expect(a.nextHeartIn, const Duration(minutes: 5));
+    expect(a.retryLater, isTrue);
+  });
+}

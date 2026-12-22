@@ -26,6 +26,15 @@ class QuizAttempt extends Model
         return $this->mode === 'final';
     }
 
+    /** Nyawa hanya dipakai saat mengerjakan lesson yang belum tamat ketika sesi ini dimulai (FR-U-42). */
+    public function usesHearts(): bool
+    {
+        return $this->mode === 'lesson' && ! LessonProgress::where('user_id', $this->user_id)
+            ->where('lesson_id', $this->lesson_id)
+            ->where('completed_at', '<=', $this->created_at)
+            ->exists();
+    }
+
     public function secondsLeft(): ?int
     {
         return $this->deadline_at ? (int) max(0, now()->diffInSeconds($this->deadline_at, false)) : null;

@@ -57,6 +57,7 @@ class _QuizScreenState extends State<QuizScreen> {
 
   Question get q => queue[index];
   bool get isFinal => session?.isFinal ?? false;
+  bool get usesHearts => session?.usesHearts ?? !widget.practice;
 
   @override
   void initState() {
@@ -168,7 +169,7 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   void _next() {
-    if (!widget.practice && !isFinal && hearts <= 0) {
+    if (usesHearts && hearts <= 0) {
       _endWithNoHearts();
       return;
     }
@@ -247,7 +248,9 @@ class _QuizScreenState extends State<QuizScreen> {
         content: Text(
           isFinal
               ? 'Jawabanmu belum dinilai. Kalau keluar, final harus diulang dari awal.'
-              : 'Progres sesi ini tidak disimpan. Nyawa yang sudah berkurang tidak kembali.',
+              : usesHearts
+              ? 'Progres sesi ini tidak disimpan. Nyawa yang sudah berkurang tidak kembali.'
+              : 'Progres sesi ini tidak disimpan.',
         ),
         actions: [
           TextButton(
@@ -347,7 +350,7 @@ class _QuizScreenState extends State<QuizScreen> {
               ? _FeedbackPanel(
                   key: ValueKey('feedback-$index'),
                   check: c,
-                  heartsLeft: widget.practice ? null : hearts,
+                  heartsLeft: usesHearts ? hearts : null,
                   busy: phase == _Phase.finishing,
                   onNext: _next,
                 )
@@ -392,6 +395,12 @@ class _QuizScreenState extends State<QuizScreen> {
             const Pill('Latihan', bg: AppColors.soft, fg: AppColors.ink)
           else if (isFinal)
             _TimerPill(secondsLeft)
+          else if (!usesHearts)
+            const Pill(
+              'Ulang · tanpa nyawa',
+              bg: AppColors.soft,
+              fg: AppColors.ink,
+            )
           else
             Semantics(
               label: 'Nyawa $hearts',
@@ -445,7 +454,7 @@ class _TimerPill extends StatelessWidget {
 
 class _FeedbackPanel extends StatelessWidget {
   final AnswerCheck check;
-  final int? heartsLeft; // null saat latihan
+  final int? heartsLeft; // null kalau sesi ini tidak memakai nyawa
   final bool busy;
   final VoidCallback onNext;
   const _FeedbackPanel({

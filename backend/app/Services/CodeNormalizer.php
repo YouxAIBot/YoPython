@@ -97,7 +97,10 @@ class CodeNormalizer
             $inner .= $line[$i];
             $i++;
         }
-        $i = min($len, $i + 1);   // lewati kutip penutup
+        if ($i >= $len) {
+            return [$quote.$inner, $len];   // kutip belum ditutup: kodenya error, jangan dilengkapi diam-diam
+        }
+        $i++;   // lewati kutip penutup
 
         // Awalan f-string/r-string tetap menempel di depan; kutip disamakan jadi " kalau aman.
         if ($quote === "'" && ! str_contains($inner, '"')) {

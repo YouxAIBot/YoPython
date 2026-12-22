@@ -683,7 +683,7 @@ it('soal Tulis kode: jawaban dirapikan sebelum dibandingkan, kunci tidak ikut di
     // Salah (huruf kecil) -> umpan balik + contoh jawaban, soal diulang di akhir sesi.
     $this->postJson("/api/attempts/$id/answer", ['question' => $q->slug, 'code' => "nama = 'Budi'\nprint(f'halo, {nama}!')"], $h)
         ->assertOk()->assertJsonPath('correct', false)
-        ->assertJsonPath('note', 'Gabungkan teks dengan f-string atau +.')
+        ->assertJsonPath('note', fn ($note) => str_contains($note, 'huruf besar dan kecil'))   // CodeHints
         ->assertJsonPath('solution.code', "nama = \"Budi\"\nprint(f\"Halo, {nama}!\")");
     // Putaran 2: variasi kedua dengan spasi dan kutip berbeda tetap diterima.
     $this->postJson("/api/attempts/$id/answer", ['question' => $q->slug, 'code' => "nama='Budi'\n\nprint( 'Halo, ' + nama + '!' )  # salam"], $h)

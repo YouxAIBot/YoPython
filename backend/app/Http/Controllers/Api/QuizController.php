@@ -86,6 +86,7 @@ class QuizController extends Controller
             'attempt_id' => $attempt->id,
             'mode' => $attempt->mode,
             'lesson' => $attempt->lesson?->slug,
+            'uses_hearts' => $attempt->usesHearts(),
             'deadline_at' => $attempt->deadline_at?->toIso8601String(),
             'seconds_left' => $attempt->secondsLeft(),
             'pass_percent' => $attempt->isFinal() ? $attempt->lesson->passPercent() : null,

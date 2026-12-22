@@ -256,7 +256,8 @@ class _PathItem extends StatelessWidget {
 
     void open() {
       // FR-U-15: nyawa habis -> lesson tetap terlihat, tapi pemain diarahkan ke layar pemulihan nyawa.
-      if (!lesson.isTimed && (AppState.user.value?.hearts ?? 1) <= 0) {
+      // Final dan mengulang lesson yang sudah tamat tidak memakai nyawa.
+      if (!lesson.isTimed && !done && (AppState.user.value?.hearts ?? 1) <= 0) {
         Navigator.of(context)
             .push(MaterialPageRoute(builder: (_) => const NoHeartsScreen()));
         return;

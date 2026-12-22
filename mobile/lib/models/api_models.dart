@@ -186,6 +186,7 @@ class QuizSession {
   final int attemptId;
   final bool practice;
   final bool isFinal; // final topik / ujian tahap
+  final bool usesHearts; // false: latihan, final, dan mengulang lesson tamat
   final int? secondsLeft; // sisa waktu final menurut server
   final int? passPercent;
   final List<Question> questions;
@@ -194,6 +195,7 @@ class QuizSession {
     required this.practice,
     required this.questions,
     this.isFinal = false,
+    this.usesHearts = true,
     this.secondsLeft,
     this.passPercent,
   });
@@ -202,6 +204,7 @@ class QuizSession {
     attemptId: j['attempt_id'] as int,
     practice: j['mode'] == 'practice',
     isFinal: j['mode'] == 'final',
+    usesHearts: j['uses_hearts'] as bool? ?? j['mode'] == 'lesson',
     secondsLeft: j['seconds_left'] as int?,
     passPercent: j['pass_percent'] as int?,
     questions: [
