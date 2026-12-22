@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
-import 'target_screen.dart';
 import 'register_screen.dart';
 
 class WelcomeScreen extends StatelessWidget {
@@ -89,9 +88,7 @@ class WelcomeScreen extends StatelessWidget {
               AppButton(
                 'Mulai belajar',
                 kind: BtnKind.white,
-                onPressed: () => Navigator.of(
-                  context,
-                ).push(MaterialPageRoute(builder: (_) => const TargetScreen())),
+                onPressed: () => goRegister(login: false),
               ),
 
               TextButton(

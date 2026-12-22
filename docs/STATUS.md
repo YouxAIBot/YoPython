@@ -7,7 +7,7 @@ Sumber: BRD §2 dan PRD §2. Semua pekerjaan harus mendukung salah satunya.
 | # | Goal | Ukuran |
 |---|---|---|
 | G1 | Pemula bisa menyelesaikan jalur Python dasar yang bertahap | pemain baru menamatkan lesson pertama < 5 menit setelah daftar |
-| G2 | Pemain kembali belajar setiap hari | streak dan target harian bekerja |
+| G2 | Pemain kembali belajar setiap hari | streak dan peringkat mingguan bekerja |
 | G3 | Tim materi mengelola soal tanpa developer | semua materi bisa dibuat dan diperbaiki di Filament |
 | G4 | Data jawaban dipakai memperbaiki materi | jawaban dan durasi tercatat; analitik di v1.1 |
 
@@ -31,6 +31,7 @@ Di luar cakupan: AI assistant, menjalankan kode pemain di server, obrolan antar 
 | 14 Des 2026 | Variabel jadi Unit 2, Tipe Data jadi Unit 3 | urutan awal |
 | 14 Des 2026 | PWA dibatalkan, fokus Android dan panel admin | BRD §3.1, NFR-01, 30–32 |
 | 22 Des 2026 | Pendaftar wajib memasukkan kode dari email sebelum akunnya dibuat | FR-U-06 "setelah daftar langsung masuk"; mendaftar sekarang butuh internet |
+| 22 Des 2026 | Target harian dihapus dari pendaftaran, Profil, dan ringkasan | FR-U-02, US-01, PRD §1.4 |
 
 ## Cakupan BRD
 
@@ -41,7 +42,8 @@ Di luar cakupan: AI assistant, menjalankan kode pemain di server, obrolan antar 
 | Kode | Status | Catatan |
 |---|---|---|
 | FR-U-01 | 🟡 | satu layar sambutan, bukan 2–3 slide |
-| FR-U-02, 03, 04, 05 | ✅ | email lupa kata sandi lewat Gmail kalau diisi di `.env` root, selain itu Mailpit |
+| FR-U-02 | ❌ | target harian dihapus 22 Des 2026; kolom `users.daily_target` dibiarkan, tidak dipakai |
+| FR-U-03, 04, 05 | ✅ | email lupa kata sandi lewat Gmail kalau diisi di `.env` root, selain itu Mailpit |
 | FR-U-06 | 🟡 | setelah daftar masuk ke Home, bukan langsung lesson pertama |
 | FR-U-10 s.d. 15 | ✅ | |
 | FR-U-20 s.d. 24 | ✅ | isian memakai pilihan jawaban, satu kotak |
@@ -57,7 +59,7 @@ Di luar cakupan: AI assistant, menjalankan kode pemain di server, obrolan antar 
 | FR-U-54 | ✅ | avatar berupa inisial |
 | FR-U-60, 62 | ✅ | heatmap 14 hari |
 | FR-U-61 | ❌ | v1.1 |
-| FR-U-63 | 🟡 | layar baru bisa mengubah target harian; API sudah menerima `name` |
+| FR-U-63 | 🟡 | belum ada layar ubah nama; API sudah menerima `name` |
 
 ### Panel admin
 

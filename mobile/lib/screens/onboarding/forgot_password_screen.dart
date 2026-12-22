@@ -5,7 +5,7 @@ import '../../services/api_client.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
 import '../../widgets/form_fields.dart';
-import 'target_screen.dart' show OnboardTop;
+import '../../widgets/onboard_top.dart';
 
 /// Lupa kata sandi (FR-U-05), dua langkah:
 /// 1. isi email, server mengirim kode 6 angka (POST /api/auth/forgot-password)

@@ -6,7 +6,7 @@ Semua endpoint di `backend/routes/api.php`, alamat dasarnya `/api`. Alamat di ap
 
 | Method dan path | Body | Balasan | Batas |
 |---|---|---|---|
-| `POST /auth/register` | `name`, `email`, `password` (min 8), `daily_target`? | 202 `{registration_id, email, resend_in}`; akun belum dibuat | 10/menit + 5 kode per email per 15 menit + 30 per IP per jam |
+| `POST /auth/register` | `name`, `email`, `password` (min 8) | 202 `{registration_id, email, resend_in}`; akun belum dibuat | 10/menit + 5 kode per email per 15 menit + 30 per IP per jam |
 | `POST /auth/register/verify` | `registration_id`, `code` (6 angka), `device_name`? | 201 `{token, user}`; akun dibuat | 10/menit + hangus setelah 5 salah atau 15 menit |
 | `POST /auth/register/resend` | `registration_id` | sama seperti `/auth/register`; kode lama tidak berlaku | 10/menit + jeda 60 detik |
 | `POST /auth/login` | `email`, `password`, `device_name`? | `{token, user}` | 10/menit + kunci 15 menit setelah 5 gagal |
@@ -14,7 +14,7 @@ Semua endpoint di `backend/routes/api.php`, alamat dasarnya `/api`. Alamat di ap
 | `POST /auth/reset-password` | `email`, `code` (6 angka), `password` | `{message}`; semua token dicabut | 10/menit + kode hangus setelah 5 salah atau 15 menit |
 | `POST /auth/logout` | - | `{message}` | 120/menit |
 | `GET /me` | - | UserStats | 120/menit |
-| `PATCH /me` | `name`?, `daily_target`? (10/20/50) | UserStats | 120/menit |
+| `PATCH /me` | `name`? (belum dipakai aplikasi) | UserStats | 120/menit |
 | `GET /leaderboard` | - | `{week_start, promote_zone, me, entries[]}` | 120/menit |
 | `GET /curriculum` | - | `{current_lesson, tracks[]}` | 120/menit |
 | `POST /lessons/{slug}/start` | - | 201 sesi kuis | 120/menit |
@@ -97,8 +97,7 @@ Sesi kuis milik orang lain dijawab 404 (`QuizController::authorizeAttempt`).
 | `hearts_updated_at` | `next_heart_in` (detik) | `nextHeartIn` (Duration) | Nyawa Habis |
 | `streak` + `last_active_date` | `streak` (0 kalau bolos) | `streak` | StatBar, Profil |
 | `best_streak` | `best_streak` | `bestStreak` | Profil |
-| `daily_target` | `daily_target` | `dailyTarget` | Profil, Ringkasan |
-| `daily_activities` hari ini | `daily_xp`, `lessons_today` | `dailyXp`, `lessonsToday` | Ringkasan |
+| `daily_activities` hari ini | `lessons_today` | `lessonsToday` | belum ditampilkan |
 | `daily_activities` 14 hari | `activity` (0–4) | `activity` | heatmap Profil |
 | `answers_correct / answers_total` | `accuracy` (%) | `accuracy` | Profil |
 | jumlah `lesson_progress` tamat | `lessons_done` | `lessonsDone` | Profil |

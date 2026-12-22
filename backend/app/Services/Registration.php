@@ -28,7 +28,7 @@ class Registration
 
     private const RESEND_SECONDS = 60;
 
-    /** @param array{name: string, email: string, password: string, daily_target: int} $data */
+    /** @param array{name: string, email: string, password: string} $data */
     public function start(array $data, ?string $ip): array
     {
         $data['email'] = Str::lower($data['email']);

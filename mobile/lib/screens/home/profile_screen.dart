@@ -6,10 +6,9 @@ import '../../services/sound_service.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
-import '../onboarding/target_screen.dart' show dailyGoals;
 import '../onboarding/welcome_screen.dart';
 
-/// 14 Profil: statistik (FR-U-62), heatmap keaktifan (FR-U-60), target harian, keluar.
+/// 14 Profil: statistik (FR-U-62), heatmap keaktifan (FR-U-60), suara, keluar.
 /// Lencana (FR-U-61) menyusul di v1.1.
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -19,8 +18,6 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  bool savingGoal = false;
-
   static const _months = [
     'Jan',
     'Feb',
@@ -42,23 +39,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     AppColors.accent,
     AppColors.ink,
   ];
-
-  Future<void> _setGoal(int i) async {
-    if (savingGoal) return;
-    setState(() => savingGoal = true);
-    try {
-      AppState.user.value = await ApiClient.instance.updateMe(
-        dailyTarget: dailyGoals[i].xp,
-      );
-    } on ApiException catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(e.message)));
-      }
-    } finally {
-      if (mounted) setState(() => savingGoal = false);
-    }
-  }
 
   Future<void> _logout() async {
     final ok = await showDialog<bool>(
@@ -129,7 +109,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final joined = user.joinedAt == null
         ? ''
         : ' · bergabung ${_months[user.joinedAt!.month - 1]} ${user.joinedAt!.year}';
-    final goalIndex = dailyGoals.indexWhere((g) => g.xp == user.dailyTarget);
     final stats = [
       ('Total XP', '${user.xp}'),
       ('Streak / terbaik', '${user.streak} / ${user.bestStreak} hari'),
@@ -206,32 +185,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ],
                   ),
                 ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        CardBox(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const Text('Target harian', style: AppText.h2),
-                  const Spacer(),
-                  Text(
-                    savingGoal
-                        ? 'Menyimpan...'
-                        : '${user.dailyTarget} XP per hari',
-                    style: AppText.small,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              SegmentedChoice(
-                options: [for (final d in dailyGoals) d.label],
-                selected: goalIndex < 0 ? 1 : goalIndex,
-                onChanged: _setGoal,
-              ),
             ],
           ),
         ),

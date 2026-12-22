@@ -33,7 +33,7 @@ function registerCode(): string
 function registerPlayer(string $email = 'rina@email.com'): array
 {
     $id = test()->postJson('/api/auth/register', [
-        'name' => 'Rina', 'email' => $email, 'password' => 'rahasia123', 'daily_target' => 20,
+        'name' => 'Rina', 'email' => $email, 'password' => 'rahasia123',
     ])->assertAccepted()->json('registration_id');
     $res = test()->postJson('/api/auth/register/verify', ['registration_id' => $id, 'code' => registerCode()])->assertCreated();
 
@@ -130,7 +130,6 @@ it('menyelesaikan lesson sempurna: XP, streak, progres, lesson berikutnya terbuk
         ->and($result['perfect'])->toBeTrue()
         ->and($result['user']['streak'])->toBe(1)
         ->and($result['user']['lessons_done'])->toBe(1)
-        ->and($result['user']['daily_xp'])->toBe(55)
         ->and($result['user']['lessons_today'])->toBe(1)
         ->and($result['user']['accuracy'])->toBe(100);
 
@@ -311,12 +310,6 @@ it('konten berstatus draft tidak tampil dan tidak bisa dimulai', function () {
     $start = $this->postJson('/api/lessons/u2l1/start', [], $h)->json('questions');
     expect(count($start))->toBe(4);
     $this->postJson('/api/lessons/u2l2/start', [], $h)->assertNotFound()->assertJsonPath('code', 'lesson_not_found');
-});
-
-it('target harian hanya boleh 10, 20, atau 50 XP', function () {
-    $h = registerPlayer();
-    $this->patchJson('/api/me', ['daily_target' => 50], $h)->assertOk()->assertJsonPath('daily_target', 50);
-    $this->patchJson('/api/me', ['daily_target' => 7], $h)->assertStatus(422);
 });
 
 it('admin mengelola soal dari dalam level: urutan dan kode dibuat otomatis', function () {

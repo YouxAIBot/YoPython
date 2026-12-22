@@ -9,8 +9,8 @@ import '../../theme/app_theme.dart';
 import '../../widgets/code_input.dart';
 import '../../widgets/form_fields.dart';
 import '../../widgets/motion.dart';
+import '../../widgets/onboard_top.dart';
 import '../home/main_shell.dart';
-import 'target_screen.dart' show OnboardTop;
 
 /// Langkah terakhir mendaftar: masukkan kode 6 angka dari email.
 /// Kode langsung diperiksa begitu angka keenam diketik (POST /api/auth/register/verify).

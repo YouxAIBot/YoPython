@@ -664,8 +664,6 @@ class GameService
             'next_heart_in' => $this->secondsToNextHeart($user),
             'streak' => $this->displayStreak($user),
             'best_streak' => $user->best_streak,
-            'daily_target' => $user->daily_target,
-            'daily_xp' => $byDate[today()->toDateString()]->xp ?? 0,          // dibandingkan dengan daily_target (XP)
             'lessons_today' => $byDate[today()->toDateString()]->lessons_completed ?? 0,
             'lessons_done' => $user->lessonProgress()->whereNotNull('completed_at')->count(),
             'accuracy' => $user->answers_total > 0 ? (int) round($user->answers_correct * 100 / $user->answers_total) : 0,

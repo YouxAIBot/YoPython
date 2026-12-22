@@ -28,9 +28,7 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'max:100'],
             'email' => ['bail', 'required', 'email', 'max:255', 'unique:users,email', new ReceivesEmail],
             'password' => ['required', 'string', Password::min(8)],
-            'daily_target' => ['nullable', 'integer', 'in:10,20,50'], // XP per hari (FR-U-02)
         ]);
-        $data['daily_target'] ??= 20;
 
         return response()->json($this->registration->start($data, $request->ip()), 202);
     }

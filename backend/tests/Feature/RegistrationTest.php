@@ -16,7 +16,7 @@ beforeEach(function () {
 
 function daftar(array $ubah = [])
 {
-    return test()->postJson('/api/auth/register', $ubah + ['name' => 'Rina', 'email' => 'rina@email.com', 'password' => 'rahasia123', 'daily_target' => 50]);
+    return test()->postJson('/api/auth/register', $ubah + ['name' => 'Rina', 'email' => 'rina@email.com', 'password' => 'rahasia123']);
 }
 
 function kodeTerakhir(): string
@@ -44,7 +44,7 @@ it('akun baru dibuat hanya setelah kode dari email benar', function () {
     verifikasi($id, kodeSalah())->assertStatus(422)->assertJsonPath('code', 'invalid_code')->assertJsonPath('message', 'Kode salah. Sisa 4 percobaan.');
     expect(User::count())->toBe(0);
 
-    $masuk = verifikasi($id, kodeTerakhir())->assertCreated()->assertJsonPath('user.daily_target', 50)->json();
+    $masuk = verifikasi($id, kodeTerakhir())->assertCreated()->assertJsonMissingPath('user.daily_target')->json();
     $user = User::first();
     expect($user->email_verified_at)->not->toBeNull()->and($user->hasRole('player'))->toBeTrue();
     $this->getJson('/api/me', ['Authorization' => 'Bearer '.$masuk['token']])->assertOk()->assertJsonPath('name', 'Rina');

@@ -112,13 +112,11 @@ class ApiClient {
     required String name,
     required String email,
     required String password,
-    required int dailyTarget,
   }) async => PendingRegistration.fromJson(
     await send('POST', '/auth/register', {
       'name': name,
       'email': email,
       'password': password,
-      'daily_target': dailyTarget,
     }),
   );
 
@@ -171,14 +169,6 @@ class ApiClient {
           as String;
 
   Future<UserStats> me() async => UserStats.fromJson(await send('GET', '/me'));
-
-  Future<UserStats> updateMe({String? name, int? dailyTarget}) async =>
-      UserStats.fromJson(
-        await send('PATCH', '/me', {
-          'name': ?name,
-          'daily_target': ?dailyTarget,
-        }),
-      );
 
   // ------------------------------------------------------------ Materi & kuis
 

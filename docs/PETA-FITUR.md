@@ -20,7 +20,7 @@ flowchart TD
   SP -- "belum login / token ditolak" --> W[WelcomeScreen]
   SP -- "token valid" --> MS[MainShell]
   SP -- "server tidak terjangkau" --> OF[OfflineView]
-  W --> T[TargetScreen] --> RG[RegisterScreen daftar] --> VE[VerifyEmailScreen]
+  W --> RG[RegisterScreen daftar] --> VE[VerifyEmailScreen]
   W --> LG[RegisterScreen login]
   LG --> FP[ForgotPasswordScreen]
   VE --> MS
@@ -41,7 +41,7 @@ flowchart TD
 
 | Fitur | Layar | ApiClient | Endpoint | Logika | Tabel | Test |
 |---|---|---|---|---|---|---|
-| Daftar langkah 1: data diri + target harian (FR-U-02..04) | `onboarding/welcome_screen`, `target_screen` (`dailyGoals`), `register_screen` | `register` | `POST /auth/register` | `AuthController::register`, aturan `Rules/ReceivesEmail`, `Registration::start` | cache `register:{id}`; akun **belum** dibuat | `target harian hanya boleh`; `daftar: domain`; `email yang sudah terdaftar ditolak` |
+| Daftar langkah 1: data diri (FR-U-03, 04) | `onboarding/welcome_screen`, `register_screen` | `register` | `POST /auth/register` | `AuthController::register`, aturan `Rules/ReceivesEmail`, `Registration::start` | cache `register:{id}`; akun **belum** dibuat | `daftar: domain`; `email yang sudah terdaftar ditolak` |
 | Daftar langkah 2: kode 6 angka | `onboarding/verify_email_screen`, `widgets/code_input` | `verifyRegistration`, `resendRegistration` | `POST /auth/register/verify`, `/auth/register/resend` | `Registration::verify`, `resend`; aturan kode di `Services/EmailCode`; `Mail/RegisterCodeMail` | `users`, `personal_access_tokens`, role `player` | `RegistrationTest.php` |
 | Login (FR-U-05) | `onboarding/register_screen` (`startWithLogin`) | `login` | `POST /auth/login` | `AuthController::login`; terkunci 15 menit setelah 5 gagal per email+IP | `personal_access_tokens` | `mengunci login`; `token login kedaluwarsa` |
 | Lupa kata sandi (FR-U-05) | `onboarding/forgot_password_screen` | `forgotPassword`, `resetPassword` | `POST /auth/forgot-password`, `/auth/reset-password` | `PasswordResetController` (`sendCode` mengirim setelah server menjawab), `Mail/ResetCodeMail` (turunan `CodeMail`), view `emails/reset-code*`; pilihan Gmail/Mailpit di `docker/php/docker-entrypoint.sh` | `password_reset_tokens` | `lupa kata sandi`; `kode lupa kata sandi kedaluwarsa`; `email kode dikirim`; `server email gagal` |
@@ -90,7 +90,6 @@ Titik sambungnya: `Question::TYPES` → `GS::questionPayload` → `questionFromJ
 | Nyawa (FR-U-15, 31) | `max_hearts`, `heart_refill_minutes` | `widgets/stat_bar`, `quiz_screen`, `no_hearts_screen` | `GS::refillHearts`, `secondsToNextHeart`, `loseHeart` | `users.hearts`, `hearts_updated_at` | `menolak mulai lesson saat nyawa habis` |
 | XP | `xp_*` | `stat_bar`, `summary_screen` | `GS::attemptXp`, `finish`, `finalResult` | `users.xp`, `quiz_attempts.xp_earned`, `daily_activities.xp` | `menyelesaikan lesson sempurna` |
 | Streak: naik kalau ada lesson tamat atau final lulus hari itu | - | `stat_bar`, `profile_screen` | `GS::touchStreak`, `displayStreak` | `users.streak`, `best_streak`, `last_active_date` | `streak naik`; `K-05` |
-| Target harian | 10/20/50 | `summary_screen`, `profile_screen` (`_setGoal`) | `ProfileController::update` | `users.daily_target`, `daily_activities.xp` | `target harian` |
 | Peringkat mingguan (FR-U-50, 52, 54) | `leaderboard_size`, `promote_zone`, `divisions` | `home/leaderboard_screen` | `GS::leaderboard`, `division` | dihitung dari `daily_activities` sejak Senin | `menyusun leaderboard` |
 | Statistik dan heatmap 14 hari (FR-U-60, 62) | - | `home/profile_screen` | `GS::profile` | `users`, `daily_activities` | `membaca profil` |
 | Suara dan animasi | - | `services/sound_service`, `widgets/motion` | tombol Suara di Profil | SharedPreferences `yopython_muted` | manual |

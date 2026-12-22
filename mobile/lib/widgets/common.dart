@@ -245,7 +245,7 @@ class SegmentedChoice extends StatelessWidget {
 /// Status tampilan sebuah pilihan.
 enum OptState { idle, selected, correct, wrong, dim }
 
-/// Satu pilihan jawaban (kotak bergaris). Dipakai di target harian dan kuis.
+/// Satu pilihan jawaban (kotak bergaris). Dipakai di kuis.
 class OptionTile extends StatelessWidget {
   final Widget child;
   final OptState state;

@@ -20,7 +20,6 @@ class ProfileController extends Controller
     {
         $data = $request->validate([
             'name' => ['sometimes', 'string', 'max:100'],
-            'daily_target' => ['sometimes', 'integer', 'in:10,20,50'], // XP per hari (FR-U-02)
         ]);
 
         $request->user()->update($data);

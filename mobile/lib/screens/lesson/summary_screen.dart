@@ -40,9 +40,6 @@ class SummaryScreen extends StatelessWidget {
         : result.isFinal
         ? (result.passed! ? 'Lulus!' : 'Belum lulus')
         : (result.perfect ? 'Sempurna!' : 'Lesson selesai');
-    final target = user.dailyTarget == 0 ? 1 : user.dailyTarget;
-    final progress = (user.dailyXp / target).clamp(0.0, 1.0);
-    final left = target - user.dailyXp;
 
     const valueStyle = TextStyle(fontSize: 20, fontWeight: FontWeight.w500);
     Widget row(String k, Widget v) => Padding(
@@ -159,33 +156,6 @@ class SummaryScreen extends StatelessWidget {
                       ),
                     ),
                   ],
-                  const SizedBox(height: 20),
-                  CardBox(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            const Text('Target harian', style: AppText.h2),
-                            const Spacer(),
-                            Text(
-                              '${user.dailyXp} dari ${user.dailyTarget} XP',
-                              style: AppText.small,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        ProgressTrack(progress),
-                        const SizedBox(height: 8),
-                        Text(
-                          left <= 0
-                              ? 'Target hari ini tercapai. Mantap!'
-                              : '$left XP lagi untuk mencapai targetmu hari ini.',
-                          style: AppText.small,
-                        ),
-                      ],
-                    ),
-                  ),
                 ],
               ),
             ),

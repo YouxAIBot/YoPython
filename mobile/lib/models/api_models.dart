@@ -14,8 +14,6 @@ class UserStats {
   final Duration? nextHeartIn; // null kalau nyawa penuh
   final int streak;
   final int bestStreak;
-  final int dailyTarget; // XP per hari: 10, 20, atau 50
-  final int dailyXp; // XP yang sudah didapat hari ini
   final int lessonsToday;
   final int lessonsDone;
   final int accuracy; // persen
@@ -34,8 +32,6 @@ class UserStats {
     required this.nextHeartIn,
     required this.streak,
     required this.bestStreak,
-    required this.dailyTarget,
-    required this.dailyXp,
     required this.lessonsToday,
     required this.lessonsDone,
     required this.accuracy,
@@ -59,8 +55,6 @@ class UserStats {
         : Duration(seconds: j['next_heart_in'] as int),
     streak: j['streak'] as int,
     bestStreak: j['best_streak'] as int,
-    dailyTarget: j['daily_target'] as int,
-    dailyXp: j['daily_xp'] as int? ?? 0,
     lessonsToday: j['lessons_today'] as int? ?? 0,
     lessonsDone: j['lessons_done'] as int,
     accuracy: j['accuracy'] as int,

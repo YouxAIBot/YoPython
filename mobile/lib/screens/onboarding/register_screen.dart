@@ -6,8 +6,8 @@ import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
 import '../../widgets/form_fields.dart';
+import '../../widgets/onboard_top.dart';
 import 'forgot_password_screen.dart';
-import 'target_screen.dart';
 import 'verify_email_screen.dart';
 import '../home/main_shell.dart';
 
@@ -17,13 +17,8 @@ import '../home/main_shell.dart';
 /// Setelah mendaftar, pemain memasukkan kode dari email di VerifyEmailScreen.
 /// Pesan error dari server (email sudah dipakai, password salah, terlalu banyak percobaan) tampil di bawah form.
 class RegisterScreen extends StatefulWidget {
-  final int dailyGoalXp;
   final bool startWithLogin;
-  const RegisterScreen({
-    super.key,
-    this.dailyGoalXp = 20,
-    this.startWithLogin = false,
-  });
+  const RegisterScreen({super.key, this.startWithLogin = false});
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -61,7 +56,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
           name: _name.text.trim(),
           email: _email.text.trim(),
           password: _pass.text,
-          dailyTarget: widget.dailyGoalXp,
         );
         if (mounted) await _verify(pending);
         return;
@@ -126,7 +120,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           key: _form,
           child: Column(
             children: [
-              OnboardTop(progress: isRegister ? 0.75 : 1),
+              OnboardTop(progress: isRegister ? 0.5 : 1),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
