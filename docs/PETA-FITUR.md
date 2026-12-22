@@ -92,7 +92,7 @@ Titik sambungnya: `Question::TYPES` → `GS::questionPayload` → `questionFromJ
 | Fitur | Aturan | Ditampilkan di | Logika | Disimpan di | Test |
 |---|---|---|---|---|---|
 | Nyawa (FR-U-15, 31) | `max_hearts`, `heart_refill_minutes` | `widgets/stat_bar`, `quiz_screen`, `no_hearts_screen` | `GS::refillHearts`, `secondsToNextHeart`, `loseHeart` | `users.hearts`, `hearts_updated_at` | `menolak mulai lesson saat nyawa habis` |
-| XP | `xp_*` | `stat_bar`, `summary_screen` | `GS::attemptXp`, `finish`, `finalResult` | `users.xp`, `quiz_attempts.xp_earned`, `daily_activities.xp` | `menyelesaikan lesson sempurna` |
+| XP | `xp_*` | `stat_bar`, `summary_screen` | `GS::attemptXp`, `finish`, `finalXp` | `users.xp`, `quiz_attempts.xp_earned`, `daily_activities.xp` | `menyelesaikan lesson sempurna` |
 | Streak: naik kalau ada lesson tamat atau final lulus hari itu | - | `stat_bar`, `profile_screen` | `GS::touchStreak`, `displayStreak` | `users.streak`, `best_streak`, `last_active_date` | `streak naik`; `K-05` |
 | Peringkat mingguan (FR-U-50, 52, 54) | `leaderboard_size`, `promote_zone`, `divisions` | `home/leaderboard_screen` | `GS::leaderboard`, `division` | dihitung dari `daily_activities` sejak Senin | `menyusun leaderboard` |
 | Statistik dan heatmap 14 hari (FR-U-60, 62) | - | `home/profile_screen` | `GS::profile` | `users`, `daily_activities` | `membaca profil` |

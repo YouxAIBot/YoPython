@@ -16,7 +16,7 @@ Pemilik: Firaas Ferdinal (Teknik Informatika, Universitas Esa Unggul).
 
 - **Demo MVP: 4 Januari 2027.** Sampai demo: stabil dulu, baru fitur baru.
 - **Fokus:** aplikasi Flutter Android dan panel admin.
-- **Di luar cakupan:** PWA (dibatalkan 14 Des 2026), AI assistant, menjalankan kode pemain, obrolan, pembayaran, iOS, Play Store.
+- **Di luar cakupan:** AI assistant, menjalankan kode pemain, obrolan, pembayaran, iOS, Play Store.
 - **Bahasa:** ke pemilik pakai Bahasa Indonesia santai (gue/lo). Semua teks aplikasi dan admin Bahasa Indonesia.
 
 ## 2. Cara kerja setiap tugas
@@ -30,6 +30,8 @@ Pemilik: Firaas Ferdinal (Teknik Informatika, Universitas Esa Unggul).
    | Bentuk API, field, tabel, kode error | `docs/API-DAN-DATA.md` |
    | Mencari penyebab error | `docs/DEBUG.md` |
    | Status, celah (K-xx), keputusan | `docs/STATUS.md` |
+   | Kebutuhan dan cara kerja produk | `docs/BRD.md`, `docs/PRD.md` |
+   | Fungsi dan isi satu file Dart | `docs/flutter/`, susunannya sama dengan `mobile/lib/` |
 
 3. **Ubah sekecil mungkin**, di file yang ditunjuk peta. Temuan lain dilaporkan, tidak ikut diperbaiki.
 4. **Jalankan cek** di bagian 8.
@@ -70,6 +72,7 @@ Pemilik: Firaas Ferdinal (Teknik Informatika, Universitas Esa Unggul).
 - Setiap aturan keamanan baru wajib punya feature test.
 
 ### Kode
+- **Dokumen kode Flutter:** mengubah file di `mobile/lib/` berarti memperbarui dokumennya di `docs/flutter/`. Potongan "Cari kode ini" harus tetap ada di kodenya.
 - **DRY:** pakai yang sudah ada (`GameService`, `CodeNormalizer`, `CodeJudge`, `CodeHints`, `PlayerAdmin`, `PublishStatus`, `widgets/form_fields.dart`, `widgets/states.dart`).
 - Logika game hanya di `GameService`. Controller tetap tipis. Flutter tidak menilai jawaban.
 - Angka aturan game hanya di `backend/config/yopython.php`.
@@ -123,7 +126,7 @@ Urutan topik tidak boleh diubah tanpa izin:
 - Mengubah struktur folder, skema database, format `curriculum.json`, atau bentuk respons API.
 - Mengubah angka di `config/yopython.php`.
 - Menghapus atau mengganti soal tanpa menjelaskan alasannya.
-- Menghidupkan lagi PWA.
+- Menghidupkan lagi fitur yang sudah dibuang: PWA dan target harian.
 
 ## 8. Sebelum bilang "selesai"
 

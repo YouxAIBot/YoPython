@@ -8,7 +8,7 @@ Aplikasi kuis belajar Python dasar ala Duolingo: pemain belajar lewat lesson sin
 |---|---|
 | `mobile/` | Aplikasi Flutter (Dart) untuk Android |
 | `backend/` | Laravel 12: API aplikasi, panel admin Filament, database (migrasi, seeder, materi `database/data/curriculum.json`), dan test |
-| `docs/` | BRD, PRD, dan dokumen panduan |
+| `docs/` | BRD, PRD, dokumentasi kode Flutter (`docs/flutter/`), dan panduan |
 | `docker/` | Konfigurasi Docker: `php/`, `nginx/`, `db/` |
 | `docker-compose.yml` | Menjalankan php, nginx, MariaDB, dan Mailpit |
 
