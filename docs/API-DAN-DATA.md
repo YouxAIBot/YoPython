@@ -18,6 +18,7 @@ Semua endpoint di `backend/routes/api.php`, alamat dasarnya `/api`. Alamat di ap
 | `GET /leaderboard` | - | `{week_start, promote_zone, me, entries[]}` | 120/menit |
 | `GET /curriculum` | - | `{current_lesson, tracks[]}` | 120/menit |
 | `POST /lessons/{slug}/start` | - | 201 sesi kuis | 120/menit |
+| `POST /units/{id}/skip/start` | - | 201 sesi kuis (tes lompat) | 120/menit |
 | `POST /practice/start` | - | 201 sesi kuis | 120/menit |
 | `GET /practice` | - | `{count}` (tidak dipakai aplikasi; aplikasi memakai `wrong_to_practice`) | 120/menit |
 | `POST /attempts/{id}/answer` | `question` (slug), lalu `choice` / `line` / `order` / `code`, `duration_ms`? | hasil jawaban | 30/menit |
@@ -59,6 +60,7 @@ sequenceDiagram
 |---|---|---|---|---|
 | `lesson` | `startLesson`, `kind` lesson | berkurang; mengulang lesson tamat tidak (`uses_hearts` false) | muncul sekali lagi (`round` 2) | semua soal dijawab |
 | `final` | `startLesson`, `kind` final/exam | tidak dipakai | tidak diulang | lulus `pass_percent` |
+| `skip` | `startSkip` | tidak dipakai | tidak diulang, tidak masuk `wrong_answers` | lulus `skip_pass_percent`: `skipped_units` terisi, 0 XP, lesson **tidak** ditandai tamat |
 | `practice` | `startPractice` | tidak berkurang, +1 kalau selesai | tidak diulang | semua soal dijawab |
 
 ## Kode error
@@ -72,6 +74,8 @@ Aturan game melempar `GameException` → `{code, message}`. Validasi Laravel →
 | `account_suspended` | 403 | akun disuspend | pesan di form login |
 | `lesson_locked` | 403 | lesson sebelumnya belum tamat | pesan |
 | `lesson_not_found` | 404 | lesson, topik, atau tahap belum Terbit | pesan |
+| `unit_open` | 409 | tes lompat ke unit yang sudah terbuka | pesan |
+| `unit_not_found` | 404 | unit atau tahap tujuan belum Terbit | pesan |
 | `lesson_empty` | 422 | belum ada soal Terbit | pesan |
 | `no_hearts` | 409 | nyawa 0 di lesson yang belum tamat | `NoHeartsScreen` |
 | `already_answered` | 409 | soal dijawab lagi di luar jatah ulang | pesan |
@@ -113,9 +117,11 @@ Sesi kuis milik orang lain dijawab 404 (`QuizController::authorizeAttempt`).
 | `number`, `title`, `kind` | sama | sama |
 | `time_limit_seconds`, atau jumlah soal × `final_seconds_per_question` | `time_limit_seconds` | `timeLimitSeconds` |
 | `pass_percent`, atau `final_pass_percent` | `pass_percent` | `passPercent` |
-| dihitung `lessonStatuses` | `status` (`done`/`current`/`locked`) | `LessonStatus` |
+| dihitung `lessonStatuses` | `status` (`done`/`current`/`open`/`locked`; `open` = terbuka lewat tes lompat) | `LessonStatus` |
 | `lesson_progress.best_correct` | `best_correct` | `bestCorrect` |
 | `intro_heading`, `intro_body`, `intro_code`, `intro_output` | `intro.{heading, body, code[], output}` | `LessonIntro` |
+
+Unit (`Unit`): `id`, `number`, `title`, `lessons[]`, dan `skip_test` → `SkipTestInfo` (`{questions, time_limit_seconds, pass_percent, unit_count}`; null kalau unitnya sudah terbuka).
 
 ### Soal: `GS::questionPayload` → `questionFromJson`
 
@@ -142,7 +148,10 @@ erDiagram
   units ||--o{ lessons : berisi
   lessons ||--o{ questions : berisi
   users ||--o{ quiz_attempts : mengerjakan
-  lessons ||--o{ quiz_attempts : "null saat latihan"
+  lessons ||--o{ quiz_attempts : "null saat latihan dan tes lompat"
+  units ||--o{ quiz_attempts : "tujuan tes lompat"
+  users ||--o{ skipped_units : "terbuka lewat tes"
+  units ||--o{ skipped_units : dilewati
   quiz_attempts ||--o{ quiz_answers : berisi
   questions ||--o{ quiz_answers : dijawab
   users ||--o{ lesson_progress : punya
@@ -154,6 +163,7 @@ erDiagram
 |---|---|
 | satu jawaban per soal per putaran | `quiz_answers` (`quiz_attempt_id`, `question_id`, `round`) |
 | satu progres per lesson | `lesson_progress` (`user_id`, `lesson_id`) |
+| satu catatan lompat per unit | `skipped_units` (`user_id`, `unit_id`) |
 | satu baris per hari | `daily_activities` (`user_id`, `date`) |
 | nomor tahap dan nomor topik tidak boleh kembar | `tracks.number`, `units.number` |
 

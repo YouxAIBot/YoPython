@@ -26,6 +26,7 @@ Route::middleware(['auth:sanctum', 'throttle:120,1'])->group(function () {
 
     Route::get('/curriculum', [QuizController::class, 'curriculum']);
     Route::post('/lessons/{lesson:slug}/start', [QuizController::class, 'startLesson']);
+    Route::post('/units/{unit}/skip/start', [QuizController::class, 'startSkip'])->whereNumber('unit');
     Route::get('/practice', [QuizController::class, 'practiceInfo']);
     Route::post('/practice/start', [QuizController::class, 'startPractice']);
     Route::post('/attempts/{attempt}/answer', [QuizController::class, 'answer'])->middleware('throttle:30,1');

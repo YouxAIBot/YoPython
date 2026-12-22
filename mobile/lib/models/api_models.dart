@@ -108,8 +108,12 @@ class CurriculumData {
           units: [
             for (final u in t['units'] as List)
               Unit(
-                number: (u as Map<String, dynamic>)['number'] as int,
+                id: (u as Map<String, dynamic>)['id'] as int,
+                number: u['number'] as int,
                 title: u['title'] as String,
+                skipTest: _skipTestFromJson(
+                  u['skip_test'] as Map<String, dynamic>?,
+                ),
                 lessons: [
                   for (final l in u['lessons'] as List)
                     lessonFromJson(l as Map<String, dynamic>),
@@ -120,6 +124,15 @@ class CurriculumData {
     ],
   );
 }
+
+SkipTestInfo? _skipTestFromJson(Map<String, dynamic>? j) => j == null
+    ? null
+    : SkipTestInfo(
+        questions: j['questions'] as int,
+        timeLimitSeconds: j['time_limit_seconds'] as int,
+        passPercent: j['pass_percent'] as int,
+        unitCount: j['unit_count'] as int,
+      );
 
 Lesson lessonFromJson(Map<String, dynamic> j) {
   final intro = j['intro'] as Map<String, dynamic>;
@@ -194,20 +207,20 @@ Question questionFromJson(Map<String, dynamic> j) {
   }
 }
 
-/// Sesi kuis dari POST /lessons/{id}/start atau /practice/start.
+/// Sesi kuis dari POST /lessons/{id}/start, /practice/start, atau /units/{id}/skip/start.
 class QuizSession {
   final int attemptId;
   final bool practice;
-  final bool isFinal; // final topik / ujian tahap
-  final bool usesHearts; // false: latihan, final, dan mengulang lesson tamat
-  final int? secondsLeft; // sisa waktu final menurut server
+  final bool isTest; // berwaktu: final topik, ujian tahap, tes lompat
+  final bool usesHearts; // false: latihan, tes, dan mengulang lesson tamat
+  final int? secondsLeft; // sisa waktu tes menurut server
   final int? passPercent;
   final List<Question> questions;
   const QuizSession({
     required this.attemptId,
     required this.practice,
     required this.questions,
-    this.isFinal = false,
+    this.isTest = false,
     this.usesHearts = true,
     this.secondsLeft,
     this.passPercent,
@@ -216,7 +229,7 @@ class QuizSession {
   factory QuizSession.fromJson(Map<String, dynamic> j) => QuizSession(
     attemptId: j['attempt_id'] as int,
     practice: j['mode'] == 'practice',
-    isFinal: j['mode'] == 'final',
+    isTest: j['mode'] == 'final' || j['mode'] == 'skip',
     usesHearts: j['uses_hearts'] as bool? ?? j['mode'] == 'lesson',
     secondsLeft: j['seconds_left'] as int?,
     passPercent: j['pass_percent'] as int?,
@@ -272,8 +285,8 @@ class FinishResult {
   final bool completed;
   final bool perfect;
   final UserStats user;
-  // Khusus final topik / ujian tahap:
-  final bool? passed; // null = bukan final
+  // Khusus final topik, ujian tahap, dan tes lompat:
+  final bool? passed; // null = bukan tes
   final int? passPercent;
   final bool timeUp;
   final List<ReviewItem> review;
@@ -291,7 +304,7 @@ class FinishResult {
     this.review = const [],
   });
 
-  bool get isFinal => passed != null;
+  bool get isTest => passed != null;
 
   factory FinishResult.fromJson(Map<String, dynamic> j) => FinishResult(
     xpEarned: j['xp_earned'] as int,

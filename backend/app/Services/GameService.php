@@ -22,6 +22,8 @@ use Illuminate\Support\Facades\DB;
  */
 class GameService
 {
+    public function __construct(private SkipTest $skipTest) {}
+
     // ---------------------------------------------------------------- Nyawa
 
     /** Tambahkan nyawa yang sudah terisi ulang sejak terakhir berkurang. */
@@ -92,20 +94,24 @@ class GameService
     }
 
     /**
-     * Status tiap lesson untuk user: done, current, atau locked.
-     * Lesson terbuka kalau semua lesson sebelumnya sudah selesai.
+     * Status tiap lesson untuk user: done, current, open, atau locked.
+     * Lesson terbuka kalau semua lesson sebelumnya sudah selesai. Unit yang dilewati lewat tes lompat
+     * semua lesson-nya "open": boleh dikerjakan kapan saja dan tidak menahan lesson sesudahnya.
      *
      * @return array<int, string> lesson_id => status
      */
     public function lessonStatuses(User $user): array
     {
         $done = $user->lessonProgress()->whereNotNull('completed_at')->pluck('lesson_id')->all();
+        $skipped = $user->skippedUnits()->pluck('units.id')->all();
         $statuses = [];
         $currentFound = false;
 
         foreach ($this->orderedLessons() as $lesson) {
             if (in_array($lesson->id, $done, true)) {
                 $statuses[$lesson->id] = 'done';
+            } elseif ($lesson->questions_count > 0 && in_array($lesson->unit_id, $skipped, true)) {
+                $statuses[$lesson->id] = 'open';
             } elseif (! $currentFound && $lesson->questions_count > 0) {
                 $statuses[$lesson->id] = 'current';
                 $currentFound = true;
@@ -128,6 +134,7 @@ class GameService
                 'units.lessons.questions' => fn ($q) => $q->published(),
             ])
             ->orderBy('number')->get();
+        $offers = $this->skipTest->offers($tracks->flatMap(fn (Track $t) => $t->units), $statuses);
 
         return [
             'current_lesson' => optional(Lesson::find(array_search('current', $statuses, true)))->slug,
@@ -135,17 +142,19 @@ class GameService
                 'number' => $track->number,
                 'title' => $track->title,
                 'description' => $track->description,
-                'units' => $this->unitsPayload($track->units, $statuses, $progress),
+                'units' => $this->unitsPayload($track->units, $statuses, $progress, $offers),
             ])->values(),
         ];
     }
 
     /** Topik beserta lesson-nya untuk /curriculum. */
-    private function unitsPayload(Collection $units, array $statuses, Collection $progress): Collection
+    private function unitsPayload(Collection $units, array $statuses, Collection $progress, array $offers): Collection
     {
         return $units->map(fn (Unit $unit) => [
+            'id' => $unit->id,
             'number' => $unit->number,
             'title' => $unit->title,
+            'skip_test' => $offers[$unit->id] ?? null,   // null: tidak bisa dituju lewat tes lompat
             'lessons' => $unit->lessons->map(fn (Lesson $l) => [
                 'id' => $l->slug,
                 'unit_number' => $unit->number,
@@ -281,6 +290,29 @@ class GameService
         ]);
     }
 
+    /** Tes lompat: soal dari semua unit sebelum unit tujuan, berwaktu dan tanpa nyawa. */
+    public function startSkip(User $user, Unit $unit): QuizAttempt
+    {
+        if (! $unit->isPublished() || ! $unit->track?->isPublished()) {
+            throw new GameException('unit_not_found', 'Unit tidak ditemukan.', 404);
+        }
+        if (! $this->skipTest->canTarget($unit, $this->lessonStatuses($user))) {
+            throw new GameException('unit_open', 'Unit ini sudah terbuka, jadi tidak perlu tes lompat.', 409);
+        }
+        $questionIds = $this->skipTest->pick($this->skipTest->unitsBefore($unit));
+        if ($questionIds === []) {
+            throw new GameException('lesson_empty', 'Belum ada soal untuk tes ini.', 422);
+        }
+
+        return QuizAttempt::create([
+            'user_id' => $user->id,
+            'unit_id' => $unit->id,
+            'mode' => 'skip',
+            'question_ids' => $questionIds,
+            'deadline_at' => now()->addSeconds($this->skipTest->timeLimit(count($questionIds))),
+        ]);
+    }
+
     public function startPractice(User $user): QuizAttempt
     {
         $questionIds = $user->wrongAnswers()
@@ -360,8 +392,8 @@ class GameService
             if (! in_array($question->id, $attempt->question_ids, true)) {
                 throw new GameException('question_not_in_attempt', 'Soal ini bukan bagian dari sesi kuis.', 422);
             }
-            // Waktu final dihitung dari jam server, jadi mengubah jam HP tidak berpengaruh.
-            if ($attempt->isFinal() && now()->greaterThan($attempt->deadline_at->copy()->addSeconds(config('yopython.final_grace_seconds')))) {
+            // Waktu tes dihitung dari jam server, jadi mengubah jam HP tidak berpengaruh.
+            if ($attempt->isTest() && now()->greaterThan($attempt->deadline_at->copy()->addSeconds(config('yopython.final_grace_seconds')))) {
                 throw new GameException('time_up', 'Waktu habis. Jawaban ini tidak dihitung.', 409);
             }
             // Putaran 1 = jawaban pertama. Di mode lesson, soal yang salah boleh dijawab
@@ -393,6 +425,10 @@ class GameService
                 }
             }
 
+            if ($attempt->isSkip()) {
+                return $this->hiddenResult($attempt);   // tes lompat tidak mengubah akurasi, soal salah, atau XP
+            }
+
             $user->answers_total++;
             if ($correct) {
                 $user->answers_correct++;
@@ -407,11 +443,7 @@ class GameService
 
             // Di final, benar/salah dan pembahasan baru dibuka di ringkasan akhir.
             if ($attempt->isFinal()) {
-                return [
-                    'hidden' => true,
-                    'answered' => $attempt->answered,
-                    'seconds_left' => $attempt->secondsLeft(),
-                ];
+                return $this->hiddenResult($attempt);
             }
 
             return [
@@ -424,6 +456,11 @@ class GameService
                 'next_heart_in' => $this->secondsToNextHeart($user),
             ];
         });
+    }
+
+    private function hiddenResult(QuizAttempt $attempt): array
+    {
+        return ['hidden' => true, 'answered' => $attempt->answered, 'seconds_left' => $attempt->secondsLeft()];
     }
 
     private function wrongNote(Question $q, array $given): string
@@ -453,7 +490,7 @@ class GameService
             $total = count($attempt->question_ids);
             $completed = $attempt->answered >= $total;
             $perfect = $completed && $attempt->correct === $total;
-            $final = $attempt->isFinal() ? $this->finalResult($attempt, $total) : null;
+            $final = $attempt->isTest() ? $this->testResult($attempt, $total) : null;
 
             $retriedCorrect = $attempt->answers()->where('round', 2)->where('correct', true)->count();
             if ($final !== null) {
@@ -467,6 +504,15 @@ class GameService
             }
 
             $attempt->update(['xp_earned' => $xp, 'passed' => $final['passed'] ?? null, 'finished_at' => now()]);
+
+            if ($attempt->isSkip()) {
+                if ($completed) {
+                    $this->skipTest->unlock($user, $attempt->unit);
+                }
+
+                return $this->finishPayload($attempt, $xp, $total, $completed, $perfect, 0, $final)
+                    + ['unit' => ['number' => $attempt->unit->number, 'title' => $attempt->unit->title]];
+            }
 
             $lessonCompleted = false;
             if ($attempt->mode === 'lesson' || $final !== null) {
@@ -506,32 +552,43 @@ class GameService
             $user->xp += $xp;
             $user->save();
 
-            return [
-                'mode' => $attempt->mode,
-                'xp_earned' => $xp,
-                'correct' => $attempt->correct,
-                'retried_correct' => $retriedCorrect,
-                'total' => $total,
-                'completed' => $completed,
-                'perfect' => $perfect,
-            ] + ($final === null ? [] : [
-                'passed' => $final['passed'],
-                'pass_percent' => $final['pass_percent'],
-                'time_up' => $final['time_up'],
-                'review' => $this->review($attempt),
-            ]);
+            return $this->finishPayload($attempt, $xp, $total, $completed, $perfect, $retriedCorrect, $final);
         });
     }
 
-    /** Lulus/tidak dan XP sebuah final. Soal yang belum dijawab saat waktu habis dihitung salah. */
-    private function finalResult(QuizAttempt $attempt, int $total): array
+    private function finishPayload(QuizAttempt $attempt, int $xp, int $total, bool $completed, bool $perfect, int $retriedCorrect, ?array $test): array
     {
-        $lesson = $attempt->lesson;
-        $passPercent = $lesson->passPercent();
+        return [
+            'mode' => $attempt->mode,
+            'xp_earned' => $xp,
+            'correct' => $attempt->correct,
+            'retried_correct' => $retriedCorrect,
+            'total' => $total,
+            'completed' => $completed,
+            'perfect' => $perfect,
+        ] + ($test === null ? [] : [
+            'passed' => $test['passed'],
+            'pass_percent' => $test['pass_percent'],
+            'time_up' => $test['time_up'],
+            'review' => $this->review($attempt),
+        ]);
+    }
+
+    /** Lulus/tidak dan XP sebuah final atau tes lompat. Soal yang belum dijawab saat waktu habis dihitung salah. */
+    private function testResult(QuizAttempt $attempt, int $total): array
+    {
+        $passPercent = $attempt->passPercent();
         $passed = $total > 0 && $attempt->correct * 100 >= $passPercent * $total;
-        $limit = max(1, $attempt->created_at->diffInSeconds($attempt->deadline_at));
         $left = $attempt->secondsLeft();
 
+        return ['passed' => $passed, 'pass_percent' => $passPercent, 'time_up' => $left === 0,
+            'xp' => $attempt->isSkip() ? 0 : $this->finalXp($attempt, $passed, $left)];
+    }
+
+    private function finalXp(QuizAttempt $attempt, bool $passed, int $left): int
+    {
+        $lesson = $attempt->lesson;
+        $limit = max(1, $attempt->created_at->diffInSeconds($attempt->deadline_at));
         $xp = 0;
         $passedBefore = LessonProgress::where('user_id', $attempt->user_id)->where('lesson_id', $lesson->id)
             ->whereNotNull('completed_at')->exists();
@@ -543,16 +600,21 @@ class GameService
                 : config('yopython.xp_final_pass') + ($left * 4 >= $limit ? config('yopython.xp_final_fast_bonus') : 0);
         }
 
-        return ['passed' => $passed, 'pass_percent' => $passPercent, 'time_up' => $left === 0, 'xp' => $xp];
+        return $xp;
     }
 
-    /** Pembahasan final: setiap soal beserta jawaban benar dan penjelasannya. */
+    /**
+     * Pembahasan tes: setiap soal beserta jawaban benar dan penjelasannya. Di tes lompat hanya soal yang dijawab,
+     * supaya kunci puluhan soal tidak bisa diambil dengan membuka tes lalu langsung keluar.
+     */
     private function review(QuizAttempt $attempt): array
     {
         $questions = Question::whereIn('id', $attempt->question_ids)->get()->keyBy('id');
         $answers = $attempt->answers()->where('round', 1)->get()->keyBy('question_id');
 
-        return collect($attempt->question_ids)->map(function (int $id) use ($questions, $answers) {
+        $ids = $attempt->isSkip() ? array_filter($attempt->question_ids, fn ($id) => isset($answers[$id])) : $attempt->question_ids;
+
+        return collect($ids)->map(function (int $id) use ($questions, $answers) {
             $q = $questions[$id];
             $a = $answers[$id] ?? null;
 
@@ -589,6 +651,7 @@ class GameService
             ->join('quiz_attempts', 'quiz_attempts.id', '=', 'quiz_answers.quiz_attempt_id')
             ->where('quiz_attempts.user_id', $user->id)
             ->where('quiz_attempts.id', '!=', $attempt->id)
+            ->where('quiz_attempts.mode', '!=', 'skip')   // benar di tes lompat tidak mengurangi XP lesson-nya nanti
             ->where('quiz_answers.correct', true)
             ->whereIn('quiz_answers.question_id', $correctIds)
             ->distinct()

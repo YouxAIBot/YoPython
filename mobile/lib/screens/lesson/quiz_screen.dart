@@ -19,16 +19,21 @@ import 'summary_screen.dart';
 
 /// 06-10 Alur kuis: jawab, Periksa (dinilai server), umpan balik, lanjut.
 /// Soal yang salah dimasukkan lagi ke akhir antrean sekali (FR-U-30).
-/// Final topik / ujian tahap: ada hitung mundur, tanpa nyawa, dan jawaban hanya disimpan;
+/// Final topik, ujian tahap, dan tes lompat: ada hitung mundur, tanpa nyawa, dan jawaban hanya disimpan;
 /// benar/salah dan pembahasannya baru tampil di ringkasan.
 class QuizScreen extends StatefulWidget {
-  final Lesson? lesson; // null = mode latihan ulang soal yang salah
+  final Lesson? lesson; // null = latihan ulang atau tes lompat
+  final Unit? skipTo; // unit yang dituju tes lompat
 
-  const QuizScreen.lesson({super.key, required Lesson this.lesson});
+  const QuizScreen.lesson({super.key, required Lesson this.lesson})
+    : skipTo = null;
 
-  const QuizScreen.practice({super.key}) : lesson = null;
+  const QuizScreen.skip({super.key, required Unit this.skipTo}) : lesson = null;
 
-  bool get practice => lesson == null;
+  /// Latihan ulang soal yang salah.
+  const QuizScreen.practice({super.key}) : lesson = null, skipTo = null;
+
+  bool get practice => lesson == null && skipTo == null;
 
   @override
   State<QuizScreen> createState() => _QuizScreenState();
@@ -56,7 +61,7 @@ class _QuizScreenState extends State<QuizScreen> {
   int secondsLeft = 0;
 
   Question get q => queue[index];
-  bool get isFinal => session?.isFinal ?? false;
+  bool get isTest => session?.isTest ?? false;
   bool get usesHearts => session?.usesHearts ?? !widget.practice;
 
   @override
@@ -96,7 +101,10 @@ class _QuizScreenState extends State<QuizScreen> {
     }
     try {
       final api = ApiClient.instance;
-      final s = widget.practice
+      final skipTo = widget.skipTo;
+      final s = skipTo != null
+          ? await api.startSkip(skipTo.id)
+          : widget.practice
           ? await api.startPractice()
           : await api.startLesson(widget.lesson!.id);
       if (!mounted) return;
@@ -112,7 +120,7 @@ class _QuizScreenState extends State<QuizScreen> {
       questionWatch
         ..reset()
         ..start();
-      if (s.isFinal) _startTimer(s.secondsLeft ?? 0);
+      if (s.isTest) _startTimer(s.secondsLeft ?? 0);
     } on ApiException catch (e) {
       if (!mounted) return;
       if (e.code == 'no_hearts') {
@@ -218,6 +226,7 @@ class _QuizScreenState extends State<QuizScreen> {
         MaterialPageRoute(
           builder: (_) => SummaryScreen(
             lesson: widget.lesson,
+            skipTo: widget.skipTo,
             result: result,
             wrong: [
               for (final r in firstTry.values)
@@ -229,7 +238,7 @@ class _QuizScreenState extends State<QuizScreen> {
       );
     } on ApiException catch (e) {
       if (!mounted) return;
-      setState(() => phase = isFinal ? _Phase.answering : _Phase.feedback);
+      setState(() => phase = isTest ? _Phase.answering : _Phase.feedback);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Gagal menyimpan hasil: ${e.message}')),
       );
@@ -244,10 +253,10 @@ class _QuizScreenState extends State<QuizScreen> {
     final leave = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(isFinal ? 'Keluar dari final?' : 'Keluar dari lesson?'),
+        title: Text(isTest ? 'Keluar dari tes?' : 'Keluar dari lesson?'),
         content: Text(
-          isFinal
-              ? 'Jawabanmu belum dinilai. Kalau keluar, final harus diulang dari awal.'
+          isTest
+              ? 'Jawabanmu belum dinilai. Kalau keluar, tes harus diulang dari awal.'
               : usesHearts
               ? 'Progres sesi ini tidak disimpan. Nyawa yang sudah berkurang tidak kembali.'
               : 'Progres sesi ini tidak disimpan.',
@@ -359,7 +368,7 @@ class _QuizScreenState extends State<QuizScreen> {
                   key: const ValueKey('check'),
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
                   child: AppButton(
-                    switch ((isFinal, phase)) {
+                    switch ((isTest, phase)) {
                       (true, _Phase.checking) => 'Menyimpan...',
                       (true, _Phase.finishing) => 'Menilai...',
                       (true, _) =>
@@ -394,7 +403,7 @@ class _QuizScreenState extends State<QuizScreen> {
           const SizedBox(width: 12),
           if (widget.practice)
             const Pill('Latihan', bg: AppColors.soft, fg: AppColors.ink)
-          else if (isFinal)
+          else if (isTest)
             _TimerPill(secondsLeft)
           else if (!usesHearts)
             const Pill(

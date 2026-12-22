@@ -32,6 +32,7 @@ Di luar cakupan: AI assistant, menjalankan kode pemain di server, obrolan antar 
 | 14 Des 2026 | PWA dibatalkan, fokus Android dan panel admin | BRD §3.1, NFR-01, 30–32 |
 | 22 Des 2026 | Pendaftar wajib memasukkan kode dari email sebelum akunnya dibuat | FR-U-06 "setelah daftar langsung masuk"; mendaftar sekarang butuh internet |
 | 22 Des 2026 | Target harian dihapus dari pendaftaran, Profil, dan ringkasan | FR-U-02, US-01, PRD §1.4 |
+| 22 Des 2026 | Pemain boleh lompat ke unit terkunci lewat tes berisi 5 soal acak per unit sebelumnya, lulus 80%, tanpa XP | FR-U-12 "lesson terbuka berurutan" |
 
 ## Cakupan BRD
 

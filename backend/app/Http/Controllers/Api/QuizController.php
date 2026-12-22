@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Lesson;
 use App\Models\Question;
 use App\Models\QuizAttempt;
+use App\Models\Unit;
 use App\Services\GameService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -22,6 +23,14 @@ class QuizController extends Controller
     public function startLesson(Request $request, Lesson $lesson): JsonResponse
     {
         $attempt = $this->game->startLesson($request->user(), $lesson);
+
+        return response()->json($this->attemptPayload($attempt), 201);
+    }
+
+    /** Tes lompat ke unit yang masih terkunci. */
+    public function startSkip(Request $request, Unit $unit): JsonResponse
+    {
+        $attempt = $this->game->startSkip($request->user(), $unit);
 
         return response()->json($this->attemptPayload($attempt), 201);
     }
@@ -89,7 +98,7 @@ class QuizController extends Controller
             'uses_hearts' => $attempt->usesHearts(),
             'deadline_at' => $attempt->deadline_at?->toIso8601String(),
             'seconds_left' => $attempt->secondsLeft(),
-            'pass_percent' => $attempt->isFinal() ? $attempt->lesson->passPercent() : null,
+            'pass_percent' => $attempt->passPercent(),
             'questions' => collect($attempt->question_ids)
                 ->map(fn ($id) => $this->game->questionPayload($questions[$id]))
                 ->values(),

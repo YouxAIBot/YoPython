@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class QuizAttempt extends Model
 {
     protected $fillable = [
-        'user_id', 'lesson_id', 'mode', 'question_ids', 'deadline_at',
+        'user_id', 'lesson_id', 'unit_id', 'mode', 'question_ids', 'deadline_at',
         'answered', 'correct', 'xp_earned', 'passed', 'finished_at',
     ];
 
@@ -20,10 +20,31 @@ class QuizAttempt extends Model
         'passed' => 'boolean',
     ];
 
-    /** Mode final: final topik atau ujian tahap. Hasil per soal baru dibuka di akhir. */
+    /** Mode final: final topik atau ujian tahap. */
     public function isFinal(): bool
     {
         return $this->mode === 'final';
+    }
+
+    /** Tes lompat ke unit_id (Services/SkipTest). */
+    public function isSkip(): bool
+    {
+        return $this->mode === 'skip';
+    }
+
+    /** Berwaktu, tanpa nyawa, dan benar/salah baru dibuka di akhir: final, ujian, dan tes lompat. */
+    public function isTest(): bool
+    {
+        return $this->isFinal() || $this->isSkip();
+    }
+
+    public function passPercent(): ?int
+    {
+        return match (true) {
+            $this->isFinal() => $this->lesson->passPercent(),
+            $this->isSkip() => config('yopython.skip_pass_percent'),
+            default => null,
+        };
     }
 
     /** Nyawa hanya dipakai saat mengerjakan lesson yang belum tamat ketika sesi ini dimulai (FR-U-42). */
@@ -48,6 +69,11 @@ class QuizAttempt extends Model
     public function lesson(): BelongsTo
     {
         return $this->belongsTo(Lesson::class);
+    }
+
+    public function unit(): BelongsTo
+    {
+        return $this->belongsTo(Unit::class);
     }
 
     public function answers(): HasMany

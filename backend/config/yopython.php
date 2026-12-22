@@ -18,6 +18,11 @@ return [
     'xp_final_pass' => 30,
     'xp_final_fast_bonus' => 10,        // lulus dengan sisa waktu >= 25%
     'xp_exam_pass' => 80,
+    // Tes lompat ke unit yang masih terkunci. Lulus tidak memberi XP.
+    'skip_questions_per_unit' => 5,     // soal acak dari setiap unit sebelum tujuan
+    'skip_min_questions' => 10,         // lompat dekat tetap minimal sekian soal
+    'skip_seconds_per_question' => 45,
+    'skip_pass_percent' => 80,
     'promote_zone' => 4,             // 4 teratas naik divisi
     'divisions' => [                 // XP minimal => nama divisi
         0 => 'Divisi Perunggu',

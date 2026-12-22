@@ -8,6 +8,7 @@ use Filament\Models\Contracts\HasAvatar;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -89,6 +90,12 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
     public function dailyActivities(): HasMany
     {
         return $this->hasMany(DailyActivity::class);
+    }
+
+    /** Unit yang terbuka lewat tes lompat. */
+    public function skippedUnits(): BelongsToMany
+    {
+        return $this->belongsToMany(Unit::class, 'skipped_units')->withTimestamps();
     }
 
     public function wrongAnswers(): HasMany

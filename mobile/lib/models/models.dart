@@ -2,14 +2,37 @@
 // Kunci jawaban TIDAK ada di sini (NFR-13): benar/salah ditentukan server lewat POST /attempts/{id}/answer.
 
 class Unit {
+  final int id;
   final int number;
   final String title;
   final List<Lesson> lessons;
+  final SkipTestInfo? skipTest; // null = tidak bisa dituju lewat tes lompat
   const Unit({
+    required this.id,
     required this.number,
     required this.title,
     required this.lessons,
+    this.skipTest,
   });
+}
+
+/// Keterangan tes lompat ke sebuah unit, isinya ditentukan server.
+class SkipTestInfo {
+  final int questions;
+  final int timeLimitSeconds;
+  final int passPercent;
+  final int unitCount; // banyaknya unit yang diuji
+  const SkipTestInfo({
+    required this.questions,
+    required this.timeLimitSeconds,
+    required this.passPercent,
+    required this.unitCount,
+  });
+
+  int get minutes => (timeLimitSeconds / 60).ceil();
+  int get minCorrect => (questions * passPercent + 99) ~/ 100;
+  String get coverage =>
+      unitCount == 1 ? 'unit pertama' : '$unitCount unit sebelumnya';
 }
 
 /// Tahap belajar, contoh "Beginner 1" (dasar) dan "Beginner 2" (dasar lanjutan).
@@ -31,8 +54,8 @@ class Track {
   bool get locked => lessons.every((l) => l.status == LessonStatus.locked);
 }
 
-/// Status lesson di Home (FR-U-11).
-enum LessonStatus { done, current, locked }
+/// Status lesson di Home (FR-U-11). open = belum dikerjakan tapi terbuka lewat tes lompat.
+enum LessonStatus { done, current, open, locked }
 
 class Lesson {
   final String id; // contoh: 'u2l1'

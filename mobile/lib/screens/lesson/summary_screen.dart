@@ -9,13 +9,15 @@ import 'quiz_screen.dart';
 
 /// 11 Ringkasan lesson. Semua angka (XP, streak, target) berasal dari hasil POST /attempts/{id}/finish.
 class SummaryScreen extends StatelessWidget {
-  final Lesson? lesson; // null = latihan ulang
+  final Lesson? lesson; // null = latihan ulang atau tes lompat
+  final Unit? skipTo; // unit yang dituju tes lompat
   final FinishResult result;
   final List<AnswerResult> wrong; // soal yang salah di percobaan pertama
   final Duration duration;
   const SummaryScreen({
     super.key,
     required this.lesson,
+    this.skipTo,
     required this.result,
     required this.wrong,
     required this.duration,
@@ -23,7 +25,11 @@ class SummaryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final practice = lesson == null;
+    final skip = skipTo;
+    final practice = lesson == null && skip == null;
+    final name = skip == null
+        ? lesson?.title
+        : 'Tes lompat ke Unit ${skip.number}';
     final user = result.user;
     final acc = result.total == 0
         ? 0
@@ -32,12 +38,12 @@ class SummaryScreen extends StatelessWidget {
         '${duration.inMinutes}:${(duration.inSeconds % 60).toString().padLeft(2, '0')}';
     final subtitle = practice
         ? 'Latihan ulang · ${result.correct} dari ${result.total} soal benar'
-        : result.isFinal
-        ? '${lesson!.title} · ${result.correct} dari ${result.total} benar · batas lulus ${result.passPercent}%'
-        : '${lesson!.title} · ${result.correct} dari ${result.total} soal benar';
+        : result.isTest
+        ? '$name · ${result.correct} dari ${result.total} benar · batas lulus ${result.passPercent}%'
+        : '$name · ${result.correct} dari ${result.total} soal benar';
     final title = practice
         ? 'Latihan selesai'
-        : result.isFinal
+        : result.isTest
         ? (result.passed! ? 'Lulus!' : 'Belum lulus')
         : (result.perfect ? 'Sempurna!' : 'Lesson selesai');
 
@@ -83,6 +89,15 @@ class SummaryScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(subtitle, style: AppText.lead),
+                  if (skip != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      result.passed == true
+                          ? 'Unit ${skip.number} (${skip.title}) dan semua unit sebelumnya sekarang terbuka. Kerjakan lesson di dalamnya untuk mendapat XP.'
+                          : 'Unit ${skip.number} masih terkunci. Pelajari pembahasannya, lalu coba lagi dengan soal yang berbeda.',
+                      style: AppText.body,
+                    ),
+                  ],
                   if (result.timeUp) ...[
                     const SizedBox(height: 4),
                     const Text(
@@ -95,15 +110,17 @@ class SummaryScreen extends StatelessWidget {
                     padding: EdgeInsets.zero,
                     child: Column(
                       children: [
-                        row(
-                          'XP didapat',
-                          CountUp(
-                            result.xpEarned,
-                            prefix: '+',
-                            style: valueStyle,
+                        if (skip == null) ...[
+                          row(
+                            'XP didapat',
+                            CountUp(
+                              result.xpEarned,
+                              prefix: '+',
+                              style: valueStyle,
+                            ),
                           ),
-                        ),
-                        divider,
+                          divider,
+                        ],
                         kv('Akurasi', '$acc%'),
                         divider,
                         kv('Waktu', time),
@@ -168,7 +185,9 @@ class SummaryScreen extends StatelessWidget {
                       'Coba lagi',
                       onPressed: () => Navigator.of(context).pushReplacement(
                         MaterialPageRoute(
-                          builder: (_) => QuizScreen.lesson(lesson: lesson!),
+                          builder: (_) => skip == null
+                              ? QuizScreen.lesson(lesson: lesson!)
+                              : QuizScreen.skip(skipTo: skip),
                         ),
                       ),
                     ),

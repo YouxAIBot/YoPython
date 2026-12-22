@@ -12,6 +12,7 @@ import '../../widgets/states.dart';
 import '../lesson/material_screen.dart';
 import '../lesson/no_hearts_screen.dart';
 import '../lesson/quiz_screen.dart';
+import '../lesson/skip_test_screen.dart';
 
 /// 04 Home (learning path). Data dari GET /api/curriculum, dimuat ulang setiap sesi kuis selesai.
 class HomeScreen extends StatefulWidget {
@@ -203,7 +204,7 @@ class _TrackHeader extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             locked && previous != null
-                ? 'Terbuka setelah semua lesson di $previous selesai'
+                ? 'Terbuka setelah semua lesson di $previous selesai, atau lewat tes lompat'
                 : '$done dari ${lessons.length} lesson selesai',
             style: AppText.small.copyWith(
               color: ink,
@@ -238,6 +239,19 @@ class _UnitHeader extends StatelessWidget {
             Text('$done dari $total lesson', style: AppText.small),
           ],
         ),
+        if (unit.skipTest case final test?) ...[
+          const SizedBox(height: 12),
+          AppButton(
+            'Lompat ke Unit ${unit.number}',
+            kind: BtnKind.ghost,
+            height: 44,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => SkipTestScreen(unit: unit, test: test),
+              ),
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -252,6 +266,7 @@ class _PathItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final done = lesson.status == LessonStatus.done;
     final isCurrent = lesson.status == LessonStatus.current;
+    final isOpen = lesson.status == LessonStatus.open;
     final locked = lesson.status == LessonStatus.locked;
 
     void open() {
@@ -274,7 +289,7 @@ class _PathItem extends StatelessWidget {
         null,
         const Icon(Icons.check, color: Colors.white, size: 20),
       );
-    } else if (isCurrent) {
+    } else if (isCurrent || isOpen) {
       node = _node(
         AppColors.soft,
         AppColors.accent,
@@ -345,6 +360,8 @@ class _PathItem extends StatelessWidget {
       final label = lesson.kindLabel;
       final meta = done
           ? '$label · selesai, ${lesson.bestCorrect ?? 0} dari ${lesson.questions.length} benar'
+          : isOpen
+          ? '$label · terbuka, ${lesson.questions.length} soal'
           : (lesson.questions.isEmpty
                 ? '$label · soal sedang disiapkan'
                 : '$label · terbuka setelah lesson sebelumnya selesai');
@@ -358,7 +375,7 @@ class _PathItem extends StatelessWidget {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: done ? FontWeight.w600 : FontWeight.w500,
-                color: done ? AppColors.text : AppColors.muted,
+                color: locked ? AppColors.muted : AppColors.text,
               ),
             ),
             Text(meta, style: AppText.small),
@@ -376,12 +393,12 @@ class _PathItem extends StatelessWidget {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     content: Text(
-                      'Terkunci. Selesaikan lesson sebelumnya dulu untuk membukanya.',
+                      'Terkunci. Selesaikan lesson sebelumnya, atau pakai tombol Lompat di judul unitnya.',
                     ),
                   ),
                 );
               } else {
-                open(); // lesson selesai bisa diulang
+                open(); // lesson selesai bisa diulang, lesson terbuka bisa dikerjakan
               }
             },
       child: IntrinsicHeight(

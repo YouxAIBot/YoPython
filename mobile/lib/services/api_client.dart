@@ -178,6 +178,10 @@ class ApiClient {
   Future<QuizSession> startLesson(String lessonId) async =>
       QuizSession.fromJson(await send('POST', '/lessons/$lessonId/start'));
 
+  /// Tes lompat ke unit yang masih terkunci.
+  Future<QuizSession> startSkip(int unitId) async =>
+      QuizSession.fromJson(await send('POST', '/units/$unitId/skip/start'));
+
   Future<QuizSession> startPractice() async =>
       QuizSession.fromJson(await send('POST', '/practice/start'));
 

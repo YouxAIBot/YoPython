@@ -82,6 +82,59 @@ void main() {
     });
   });
 
+  group('tes lompat', () {
+    test('sesi skip berwaktu dan tanpa nyawa', () {
+      final s = QuizSession.fromJson(
+        sesi('skip', {'seconds_left': 2250, 'pass_percent': 80}),
+      );
+      expect(s.isTest, isTrue);
+      expect(s.practice, isFalse);
+      expect(s.usesHearts, isFalse);
+    });
+
+    test('kurikulum membawa keterangan tes dan status open', () {
+      Map<String, dynamic> unit(int n, String status, dynamic tes) => {
+        'id': 100 + n,
+        'number': n,
+        'title': 'Unit',
+        'skip_test': tes,
+        'lessons': [
+          {
+            'id': 'u${n}l1',
+            'unit_number': n,
+            'number': 1,
+            'title': 'Lesson',
+            'status': status,
+            'intro': {'heading': 'H', 'body': 'B'},
+            'questions': <dynamic>[],
+          },
+        ],
+      };
+      final d = CurriculumData.fromJson({
+        'tracks': [
+          {
+            'number': 1,
+            'title': 'Beginner 1',
+            'units': [
+              unit(1, 'open', null),
+              unit(11, 'locked', {
+                'questions': 50,
+                'time_limit_seconds': 2250,
+                'pass_percent': 80,
+                'unit_count': 10,
+              }),
+            ],
+          },
+        ],
+      });
+      expect(d.units[0].skipTest, isNull);
+      expect(d.units[0].lessons.single.status, LessonStatus.open);
+      expect(d.units[1].id, 111);
+      expect(d.units[1].skipTest!.minCorrect, 40);
+      expect(d.units[1].skipTest!.minutes, 38);
+    });
+  });
+
   test('jawaban final tidak membawa benar/salah', () {
     final a = answerCheckFromJson({'hidden': true, 'answered': 1});
     expect(a.hidden, isTrue);
