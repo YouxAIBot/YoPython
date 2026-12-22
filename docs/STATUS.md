@@ -40,7 +40,7 @@ Di luar cakupan: AI assistant, menjalankan kode pemain di server, obrolan antar 
 | Kode | Status | Catatan |
 |---|---|---|
 | FR-U-01 | 🟡 | satu layar sambutan, bukan 2–3 slide |
-| FR-U-02, 03, 04, 05 | ✅ | email lupa kata sandi baru sampai Mailpit |
+| FR-U-02, 03, 04, 05 | ✅ | email lupa kata sandi lewat Gmail kalau diisi di `.env` root, selain itu Mailpit |
 | FR-U-06 | 🟡 | setelah daftar masuk ke Home, bukan langsung lesson pertama |
 | FR-U-10 s.d. 15 | ✅ | |
 | FR-U-20 s.d. 24 | ✅ | isian memakai pilihan jawaban, satu kotak |
@@ -108,9 +108,8 @@ Setiap baris dijaga test di `backend/tests/Feature/CelahTest.php`, jalankan deng
 - Petunjuk setelah dua kali salah di Tulis kode
 - Tanda mahkota untuk topik yang tamat
 - Uji coba 3–5 pemula dan perbaikannya
-- Lupa kata sandi ke email asli (SMTP)
 - Setelah MVP: kartu materi beranimasi, 2FA admin, hapus akun, backup harian, scan OWASP ZAP
 
 ## Perlu dites manual di HP
 
-Suara, animasi, lupa kata sandi lewat Mailpit, final berwaktu, Tulis kode, dan Perbaiki kode.
+Suara, animasi, lupa kata sandi lewat Gmail, final berwaktu, Tulis kode, dan Perbaiki kode.

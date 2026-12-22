@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 /**
  * Lupa kata sandi (FR-U-05) dengan kode 6 angka lewat email.
@@ -47,8 +48,7 @@ class PasswordResetController extends Controller
                 ['token' => Hash::make($code), 'created_at' => now()],
             );
             RateLimiter::clear('reset-verify:'.$email);
-            Mail::to($user->email)->send(new ResetCodeMail($user->name, $code, config('yopython.reset_code_minutes')));
-            Log::info('Kode reset kata sandi dikirim', ['user_id' => $user->id, 'ip' => $request->ip()]);
+            $this->sendCode($user, $code, $request->ip());
         }
 
         return response()->json([
@@ -95,6 +95,22 @@ class PasswordResetController extends Controller
         Log::info('Kata sandi diganti lewat kode reset', ['user_id' => $user->id, 'ip' => $request->ip()]);
 
         return response()->json(['message' => 'Kata sandi sudah diganti. Silakan masuk dengan kata sandi baru.']);
+    }
+
+    /**
+     * Dikirim SETELAH server menjawab. Mengirim lewat Gmail butuh beberapa detik dan bisa gagal; kalau ditunggu,
+     * lama dan jenis jawabannya membocorkan email mana yang terdaftar.
+     */
+    private function sendCode(User $user, string $code, ?string $ip): void
+    {
+        dispatch(function () use ($user, $code, $ip) {
+            try {
+                Mail::to($user->email)->send(new ResetCodeMail($user->name, $code, config('yopython.reset_code_minutes')));
+                Log::info('Kode reset kata sandi dikirim', ['user_id' => $user->id, 'ip' => $ip]);
+            } catch (TransportExceptionInterface $e) {
+                Log::error('Email kode reset gagal dikirim', ['user_id' => $user->id, 'error' => $e->getMessage()]);
+            }
+        })->afterResponse();
     }
 
     private function limit(string $key, int $max, int $seconds): void

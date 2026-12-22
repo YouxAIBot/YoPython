@@ -278,3 +278,30 @@ it('K-07: kesalahan umum yang disisipkan ke semua soal ketik asli dinilai salah 
         expect($n)->toBeGreaterThan(20, $nama);
     }
 });
+
+// ------------------------------------------------------------------ Email kode lupa kata sandi
+
+it('email kode dikirim setelah server menjawab, jadi lamanya tidak membocorkan email terdaftar', function () {
+    Mail::fake();
+    User::factory()->create(['email' => 'rina@email.com']);
+    $terkirimSaatMenjawab = null;
+    Event::listen(Illuminate\Foundation\Http\Events\RequestHandled::class, function () use (&$terkirimSaatMenjawab) {
+        $terkirimSaatMenjawab = Mail::sent(App\Mail\ResetCodeMail::class)->count();
+    });
+
+    $this->postJson('/api/auth/forgot-password', ['email' => 'rina@email.com'])->assertOk();
+    expect($terkirimSaatMenjawab)->toBe(0);
+    Mail::assertSent(App\Mail\ResetCodeMail::class, 1);
+});
+
+it('server email gagal: jawaban tetap sama, kesalahan dicatat tanpa kode', function () {
+    User::factory()->create(['email' => 'rina@email.com']);
+    config(['mail.default' => 'smtp', 'mail.mailers.smtp.host' => '127.0.0.1', 'mail.mailers.smtp.port' => 1]);   // tidak ada server di sini
+    Log::spy();
+
+    // Email tak terdaftar diminta dulu: di test, tugas "setelah menjawab" ikut diulang di request berikutnya.
+    $takTerdaftar = $this->postJson('/api/auth/forgot-password', ['email' => 'siapa@email.com'])->assertOk()->json();
+    expect($this->postJson('/api/auth/forgot-password', ['email' => 'rina@email.com'])->assertOk()->json())->toBe($takTerdaftar);
+    Log::shouldHaveReceived('error')->once()->withArgs(fn ($pesan, $data) => str_contains($pesan, 'gagal dikirim')
+        && ! preg_match('/\b\d{6}\b/', json_encode($data)));
+});

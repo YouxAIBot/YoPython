@@ -11,6 +11,10 @@ services:
       - APP_KEY=${APP_KEY}
       - DB_USERNAME=${DB_USERNAME}
       - DB_PASSWORD=${DB_PASSWORD}
+      # Email asli (Gmail): isi GMAIL_ADDRESS dan GMAIL_APP_PASSWORD di file .env sebelah file ini.
+      # Kalau kosong, email masuk ke Mailpit.
+      - GMAIL_ADDRESS=${GMAIL_ADDRESS:-}
+      - GMAIL_APP_PASSWORD=${GMAIL_APP_PASSWORD:-}
     volumes:
       - ./backend:/var/www/html
     depends_on:
@@ -49,7 +53,7 @@ services:
     volumes:
       - ./docker/db/conf.d:/etc/mysql/conf.d
       - ./docker/db/data:/var/lib/mysql
-  # Kotak surat palsu untuk development: semua email (misal kode lupa kata sandi) tertangkap di sini,
+  # Kotak surat palsu untuk development: kalau GMAIL_ADDRESS kosong, semua email tertangkap di sini,
   # tidak benar-benar terkirim. Buka http://127.0.0.1:8025 (hanya bisa dari laptop ini).
   mailpit:
     image: axllent/mailpit:latest

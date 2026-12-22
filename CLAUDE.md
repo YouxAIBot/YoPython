@@ -54,7 +54,7 @@ Pemilik: Firaas Ferdinal (Teknik Informatika, Universitas Esa Unggul).
 - Perintah backend: `docker compose exec php php artisan ...`
 - `docker/nginx/default.conf` berubah → `docker compose up -d --force-recreate nginx`
 - `docker/php/docker-entrypoint.sh` berubah → `docker compose build php`
-- `backend/.env` ditulis ulang setiap container start, jadi ubah di `docker-entrypoint.sh`.
+- `backend/.env` ditulis ulang setiap container start, jadi ubah di `docker-entrypoint.sh`. Rahasia (database, Gmail) hanya di `.env` root di WSL.
 
 ## 5. Aturan wajib
 

@@ -42,7 +42,7 @@ flowchart TD
 |---|---|---|---|---|---|---|
 | Daftar + target harian (FR-U-02..04) | `onboarding/welcome_screen`, `target_screen` (`dailyGoals`), `register_screen` | `register` | `POST /auth/register` | `AuthController::register` | `users`, `personal_access_tokens`, role `player` | `mendaftar, login`; `target harian hanya boleh` |
 | Login (FR-U-05) | `onboarding/register_screen` (`startWithLogin`) | `login` | `POST /auth/login` | `AuthController::login`; terkunci 15 menit setelah 5 gagal per email+IP | `personal_access_tokens` | `mengunci login`; `token login kedaluwarsa` |
-| Lupa kata sandi (FR-U-05) | `onboarding/forgot_password_screen` | `forgotPassword`, `resetPassword` | `POST /auth/forgot-password`, `/auth/reset-password` | `PasswordResetController`, `Mail/ResetCodeMail`, view `emails/reset-code*` | `password_reset_tokens` | `lupa kata sandi`; `kode lupa kata sandi kedaluwarsa` |
+| Lupa kata sandi (FR-U-05) | `onboarding/forgot_password_screen` | `forgotPassword`, `resetPassword` | `POST /auth/forgot-password`, `/auth/reset-password` | `PasswordResetController` (`sendCode` mengirim setelah server menjawab), `Mail/ResetCodeMail`, view `emails/reset-code*`; pilihan Gmail/Mailpit di `docker/php/docker-entrypoint.sh` | `password_reset_tokens` | `lupa kata sandi`; `kode lupa kata sandi kedaluwarsa`; `email kode dikirim`; `server email gagal` |
 | Buka aplikasi / sesi tersimpan | `start/splash_screen` (`_boot`) | `loadToken`, `me` | `GET /me` | `ProfileController::show` → `GS::profile` | `users` | `menolak akses tanpa token` |
 | Logout | `home/profile_screen` (`_logout`) | `logout` | `POST /auth/logout` | `AuthController::logout` | `personal_access_tokens` | - |
 

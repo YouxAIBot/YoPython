@@ -33,7 +33,8 @@ Semua perintah `php artisan` dijalankan di WSL dengan awalan `docker compose exe
 | Gejala | Biasanya | Cek |
 |---|---|---|
 | 429 saat login | terkunci setelah 5 gagal | tunggu 15 menit; saat development: `php artisan cache:clear` |
-| Email kode tidak datang ke Gmail | development memakai Mailpit | buka `http://127.0.0.1:8025` |
+| Email kode tidak datang ke Gmail | `GMAIL_ADDRESS` / `GMAIL_APP_PASSWORD` di `.env` root kosong, jadi email masuk Mailpit | `docker compose logs php` menampilkan "Email dikirim lewat Gmail" atau "Email masuk ke Mailpit" |
+| Sudah lewat Gmail tapi tetap tidak datang | App Password salah, port 465 diblokir jaringan, masuk spam, atau emailnya tidak terdaftar | cari `Email kode reset gagal dikirim` di `backend/storage/logs/laravel.log` |
 | Tiba-tiba harus login lagi | token 30 hari habis, kata sandi diganti, atau akun disuspend | `personal_access_tokens`, `users.suspended_at` |
 | Pemain tidak muncul di peringkat | disuspend, atau tidak punya role `player` | `GS::leaderboard` |
 

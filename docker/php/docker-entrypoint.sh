@@ -19,6 +19,25 @@ else
   echo "📄 Creating .env file with environment variables..."
 fi
 
+# Email: lewat Gmail kalau alamat dan App Password diisi, selain itu lewat Mailpit (kotak surat palsu).
+if [ -n "${GMAIL_ADDRESS}" ] && [ -n "${GMAIL_APP_PASSWORD}" ]; then
+  echo "📧 Email dikirim lewat Gmail."
+  MAIL_SCHEME=smtps        # port 465: terenkripsi sejak awal
+  MAIL_HOST=smtp.gmail.com
+  MAIL_PORT=465
+  MAIL_USERNAME="${GMAIL_ADDRESS}"
+  MAIL_PASSWORD="${GMAIL_APP_PASSWORD// /}"   # Google menampilkannya dengan spasi
+  MAIL_FROM_ADDRESS="${GMAIL_ADDRESS}"
+else
+  echo "📧 Email masuk ke Mailpit: http://127.0.0.1:8025"
+  MAIL_SCHEME=null
+  MAIL_HOST=mailpit
+  MAIL_PORT=1025
+  MAIL_USERNAME=null
+  MAIL_PASSWORD=null
+  MAIL_FROM_ADDRESS="no-reply@${PROJECT_NAME}.test"
+fi
+
 cat <<EOF > /var/www/html/.env
 APP_NAME="${PROJECT_NAME}"
 APP_ENV=local
@@ -74,14 +93,13 @@ REDIS_HOST=127.0.0.1
 REDIS_PASSWORD=null
 REDIS_PORT=6379
 
-# Email development lewat Mailpit (kotak surat palsu): buka http://127.0.0.1:8025
 MAIL_MAILER=smtp
-MAIL_SCHEME=null
-MAIL_HOST=mailpit
-MAIL_PORT=1025
-MAIL_USERNAME=null
-MAIL_PASSWORD=null
-MAIL_FROM_ADDRESS="no-reply@${PROJECT_NAME}.test"
+MAIL_SCHEME=${MAIL_SCHEME}
+MAIL_HOST=${MAIL_HOST}
+MAIL_PORT=${MAIL_PORT}
+MAIL_USERNAME=${MAIL_USERNAME}
+MAIL_PASSWORD=${MAIL_PASSWORD}
+MAIL_FROM_ADDRESS="${MAIL_FROM_ADDRESS}"
 MAIL_FROM_NAME="YoPython"
 
 AWS_ACCESS_KEY_ID=
