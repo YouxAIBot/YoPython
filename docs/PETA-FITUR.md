@@ -74,13 +74,16 @@ Menambah atau mengubah jenis soal menyentuh **semua** kolom di baris ini.
 | `fill` | Isi bagian kosong | `FillQuestion` | `fill_view` | `choice` | `correct_index` | `wrong_notes[choice]` |
 | `spot_bug` | Temukan bug | `SpotBugQuestion` | `spot_bug_view` | `line` + `choice` | `bug_line` + `correct_index` | `wrong_notes[choice]` |
 | `parsons` | Susun kode | `ParsonsQuestion` | `parsons_view` | `order` (indeks bank) | `answer` | `wrong_note` |
-| `write_code` | Tulis kode | `WriteCodeQuestion(fix: false)` | `write_code_view` | `code` | `accepted_answers` | `CodeHints`, cadangannya `wrong_note` |
-| `fix_code` | Perbaiki kode | `WriteCodeQuestion(fix: true)` | `write_code_view` | `code` | `accepted_answers` | `CodeHints`, cadangannya `wrong_note` |
+| `write_code` | Tulis kode | `WriteCodeQuestion(fix: false)` | `write_code_view` | `code` | `accepted_answers`, `CodeJudge` | `CodeHints`, cadangannya `wrong_note` |
+| `fix_code` | Perbaiki kode | `WriteCodeQuestion(fix: true)` | `write_code_view` | `code` | `accepted_answers`, `CodeJudge` | `CodeHints`, cadangannya `wrong_note` |
 
 Titik sambungnya: `Question::TYPES` → `GS::questionPayload` → `questionFromJson` → `buildQuestionView` (`question_views.dart`) → `GS::isCorrect` → `GS::solution` → `_solutionFromJson` → `_ReviewCard`. Di admin: `QuestionResource::fields` dan view `filament/question-preview`.
 
 - `parsons` dibandingkan dari **isi baris**, di server (`isCorrect`) dan di `parsons_view` (`_isRight`). Ubah keduanya bersamaan.
-- `write_code` dan `fix_code` dibandingkan lewat `CodeNormalizer::matches`. Kode pemain **tidak pernah dijalankan**.
+- `write_code` dan `fix_code` dinilai dua tahap: `CodeNormalizer::matches` (tulisannya sama dengan kunci), lalu `CodeJudge` (caranya beda tapi benar).
+- `CodeJudge` menerima kode apa pun, sepanjang apa pun, kalau **hasilnya sama dengan target** dan **instruksi soal diikuti**: variabel dan fungsi yang diminta ada dan dipakai (diuji dengan mengganti datanya), dan cara yang disebut soal (`for`, `memakai sum`, f-string) dipakai. Sebuah aturan hanya berlaku kalau semua `accepted_answers` memenuhinya.
+- Hasilnya dihitung `Services/MiniPython`, penerjemah kecil di PHP. Kode pemain **tidak pernah dijalankan** oleh Python. Langkah dan ukuran datanya dibatasi. Fitur yang tidak dikenal (`import`, `class`, `input`, ...) kembali ke pencocokan kunci. Test: `CodeJudgeTest`.
+- Target output tampil di bawah pertanyaan, di atas tempat menjawab.
 - `CodeHints` hanya menjelaskan, tidak menentukan benar/salah. Kesalahan umum baru ditambahkan di sana beserta satu baris di test `K-07`.
 
 ## C. Gamifikasi

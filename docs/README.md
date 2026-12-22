@@ -25,6 +25,7 @@ flowchart LR
     R[routes/api.php] --> C[Controllers/Api]
     C --> G[GameService]
     G --> CN[CodeNormalizer]
+    G --> CJ[CodeJudge + MiniPython]
     G --> E[Models]
     F[Filament /admin] --> E
     F --> PA[PlayerAdmin]

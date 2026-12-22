@@ -19,6 +19,13 @@
 
     <div style="font-size:18px;font-weight:600">{{ $question['prompt'] }}</div>
 
+    @isset($question['target_output'])
+        <div style="background:#f0fdf4;border-radius:10px;padding:10px 14px;display:flex;gap:12px">
+            <span style="font-size:13px;font-weight:600;color:#166534">Target output</span>
+            <span style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;white-space:pre">{{ $question['target_output'] }}</span>
+        </div>
+    @endisset
+
     @if ($question['type'] === 'parsons')
         @if (count($question['fixed_top']))
             <div style="{{ $codeBox }}">{{ implode("\n", $question['fixed_top']) }}</div>
@@ -39,7 +46,7 @@
             <div style="font-size:13px;color:#52525b">{{ $question['type'] === 'fix_code' ? 'Kode salah yang harus diperbaiki:' : 'Kode awal di editor:' }}</div>
             <div style="{{ $codeBox }}">{{ implode("\n", $question['starter']) }}</div>
         @endif
-        <div style="font-size:13px;color:#52525b">Jawaban yang diterima (spasi, kutip, dan komentar tidak berpengaruh):</div>
+        <div style="font-size:13px;color:#52525b">Contoh jawaban (kode lain juga benar kalau hasilnya sama dan instruksi soal diikuti):</div>
         @foreach ($record->accepted_answers ?? [] as $i => $answer)
             <div style="border-radius:10px;padding:10px 12px;{{ $i === 0 ? $ok : $idle }}">
                 <code style="white-space:pre-wrap">{{ $answer }}</code>
@@ -69,13 +76,6 @@
             @endforeach
         </div>
     @endif
-
-    @isset($question['target_output'])
-        <div style="background:#f0fdf4;border-radius:10px;padding:10px 14px;display:flex;gap:12px">
-            <span style="font-size:13px;font-weight:600;color:#166534">Target output</span>
-            <span style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;white-space:pre">{{ $question['target_output'] }}</span>
-        </div>
-    @endisset
 
     @if (filled($record->correct_note))
         <div style="font-size:13px;border-left:3px solid #16a34a;padding-left:10px">

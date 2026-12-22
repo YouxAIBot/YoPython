@@ -716,7 +716,7 @@ it('admin bisa membuat soal Tulis kode dan mem-preview-nya', function () {
 
     $q = App\Models\Question::where('type', 'write_code')->firstOrFail();
     expect($q->accepted_answers)->toBe(['print("Halo")', "print('Halo')"]);
-    $rm->mountTableAction('preview', $q)->assertSee('Jawaban yang diterima')->assertSee('contoh di aplikasi');
+    $rm->mountTableAction('preview', $q)->assertSee('Contoh jawaban')->assertSee('contoh di aplikasi');
     $undoFake();
 });
 

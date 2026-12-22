@@ -306,7 +306,11 @@ class GameService
     public function isCorrect(Question $q, array $given): bool
     {
         if ($q->isTyped()) {
-            return CodeNormalizer::matches((string) ($given['code'] ?? ''), $q->accepted_answers ?? []);
+            $code = (string) ($given['code'] ?? '');
+
+            // Tulisannya sama dengan kunci, atau caranya beda tapi hasil dan instruksinya terpenuhi.
+            return CodeNormalizer::matches($code, $q->accepted_answers ?? [])
+                || (CodeJudge::judge($code, $q)['ok'] ?? false);
         }
 
         if ($q->type === 'parsons') {

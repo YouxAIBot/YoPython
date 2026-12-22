@@ -6,7 +6,7 @@ use App\Models\Question;
 
 /**
  * Menjelaskan KENAPA kode yang diketik pemain salah (soal Tulis kode dan Perbaiki kode).
- * Hanya membaca teksnya, kode TIDAK pernah dijalankan. Dipanggil setelah jawaban dinilai salah,
+ * Kode TIDAK pernah diserahkan ke Python; hasilnya dihitung CodeJudge. Dipanggil setelah jawaban dinilai salah,
  * jadi kelas ini tidak menentukan benar/salah. Kalau kesalahannya tidak dikenali, dipakai catatan soal.
  */
 class CodeHints
@@ -19,7 +19,7 @@ class CodeHints
 
         return self::syntax($code)
             ?? self::compare($code, $accepted)
-            ?? self::hardCoded($code, $accepted, $q)
+            ?? self::judged($code, $q)
             ?? $q->wrong_note ?? '';
     }
 
@@ -105,34 +105,12 @@ class CodeHints
         return null;
     }
 
-    /** Target langsung dicetak tanpa memakai cara yang diminta soal, contoh print("membaca"). */
-    private static function hardCoded(string $code, array $accepted, Question $q): ?string
+    /** Alasan dari CodeJudge (hasil kodenya, error, atau instruksi yang belum diikuti), ditambah catatan soal. */
+    private static function judged(string $code, Question $q): ?string
     {
-        $printed = self::literalOutput($code);
-        if ($printed === null || $printed !== trim(str_replace("\r\n", "\n", (string) $q->target_output))) {
-            return null;
-        }
-        foreach ($accepted as $answer) {
-            if (self::literalOutput($answer) !== null) {
-                return null;   // soalnya memang hanya meminta mencetak teks
-            }
-        }
+        $note = CodeJudge::judge($code, $q)['note'] ?? '';
 
-        return trim('Hasilnya sudah sama dengan target, tapi caranya belum sesuai yang diminta soal. Jangan langsung mencetak hasilnya. '.$q->wrong_note);
-    }
-
-    /** Output kode yang isinya hanya print("teks") atau print(angka). Null kalau ada baris lain. */
-    private static function literalOutput(string $code): ?string
-    {
-        $out = [];
-        foreach (explode("\n", CodeNormalizer::normalize($code)) as $line) {
-            if (! preg_match('/^print\((?:"([^"\\\\]*)"|(-?\d+(?:\.\d+)?))\)$/', $line, $m)) {
-                return null;
-            }
-            $out[] = $m[2] ?? $m[1];
-        }
-
-        return implode("\n", $out);
+        return $note === '' ? null : trim($note.' '.$q->wrong_note);
     }
 
     /** Baris tanpa isi teks dan komentar, dan apakah semua kutipnya tertutup. @return array{string, bool} */

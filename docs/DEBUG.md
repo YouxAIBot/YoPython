@@ -44,7 +44,7 @@ Semua perintah `php artisan` dijalankan di WSL dengan awalan `docker compose exe
 
 | Gejala | Biasanya | Cek |
 |---|---|---|
-| Jawaban Tulis/Perbaiki kode benar tapi disalahkan | variasi itu belum ada di `accepted_answers` | jalankan kodenya di Python; kalau memang benar, tambah jawabannya; kalau soal spasi/kutip, `CodeNormalizer` |
+| Jawaban Tulis/Perbaiki kode benar tapi disalahkan | kodenya memakai fitur di luar `MiniPython`, atau tidak memakai cara yang disebut soal | baca alasannya di balasan `note`; cek `CodeJudge::judge($kode, $q)` di tinker (`null` = fitur belum dikenal); tambah jawabannya di `accepted_answers` atau fiturnya di `MiniPython` beserta contoh di `tests/fixtures/code_judge.json` |
 | Penjelasan salah tidak cocok dengan kesalahannya | pola `CodeHints` terlalu longgar | tambahkan kasusnya ke test `K-07`, lalu perbaiki |
 | Susun kode benar tapi merah | penilaian server dan tampilan berbeda | `GS::isCorrect` dan `parsons_view._isRight` harus sama-sama membandingkan isi baris |
 | Pilihan benar tidak cocok | indeks mulai dari 0, bukan 1 | `correct_index`, `bug_line` |

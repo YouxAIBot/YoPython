@@ -96,6 +96,7 @@ Setiap baris dijaga test di `backend/tests/Feature/CelahTest.php`, jalankan deng
 | K-07 | Penjelasan salah soal ketik hanya berisi kunci | `CodeHints` mengenali kutip, kurung, titik dua, `= -=`, `=` di `if`, huruf besar, indentasi, dan jawaban yang langsung dicetak |
 | K-13 | Kutip yang belum ditutup dinilai **benar** | `CodeNormalizer` tidak lagi melengkapi kutip |
 | K-14 | Email saat daftar tidak dibuktikan milik pendaftar | akun baru dibuat setelah kode 6 angka benar (`RegistrationTest.php`) |
+| K-15 | Kode yang benar tapi ditulis beda dari kunci disalahkan | `CodeJudge` menghitung hasilnya lewat `MiniPython` dan memeriksa instruksi soal (`CodeJudgeTest.php`) |
 
 ### Belum diperbaiki
 

@@ -107,7 +107,7 @@ class QuestionResource extends Resource
             Forms\Components\Repeater::make('accepted_answers')
                 ->label('Jawaban yang diterima')
                 ->simple(Forms\Components\Textarea::make('code')->rows(3)->required())
-                ->helperText('Spasi, tanda kutip \' atau ", baris kosong, dan komentar tidak berpengaruh. Tambahkan variasi lain yang juga benar, contoh f-string dan koma.')
+                ->helperText('Spasi, tanda kutip \' atau ", baris kosong, dan komentar tidak berpengaruh. Kode lain otomatis benar kalau hasilnya sama dan instruksi soal diikuti. Tambahkan variasi hanya kalau ada cara yang ikut dianggap benar walau tidak memakai cara yang disebut soal.')
                 ->addActionLabel('Tambah jawaban lain')
                 ->minItems(1)->defaultItems(1)->columnSpanFull()
                 ->visible($isWrite)->required($isWrite),

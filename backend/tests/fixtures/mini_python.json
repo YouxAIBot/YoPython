@@ -1,0 +1,1332 @@
+[
+ {
+  "code": "hobi = \"mem\" + \"baca\"\nprint(hobi)",
+  "result": "ok",
+  "output": "membaca\n"
+ },
+ {
+  "code": "def tampil(teks):\n    hasil = \"\"\n    for h in teks:\n        hasil += h\n    return hasil\nhobi = \"membaca\"\nprint(tampil(hobi))",
+  "result": "ok",
+  "output": "membaca\n"
+ },
+ {
+  "code": "print(*range(1,6), sep=\"\\n\")",
+  "result": "ok",
+  "output": "1\n2\n3\n4\n5\n"
+ },
+ {
+  "code": "print(\"\\n\".join(str(i) for i in range(1, 6)))",
+  "result": "ok",
+  "output": "1\n2\n3\n4\n5\n"
+ },
+ {
+  "code": "print([x*x for x in range(10) if x%2 if x>3], [(a,b) for a in \"ab\" for b in (1,2)])",
+  "result": "ok",
+  "output": "[25, 49, 81] [('a', 1), ('a', 2), ('b', 1), ('b', 2)]\n"
+ },
+ {
+  "code": "n=5\nf=1\nwhile True:\n    f*=n\n    n-=1\n    if n==1: break\nelse:\n    print(\"x\")\nprint(f)",
+  "result": "ok",
+  "output": "120\n"
+ },
+ {
+  "code": "def fib(n): return n if n<2 else fib(n-1)+fib(n-2)\nprint([fib(i) for i in range(12)])",
+  "result": "ok",
+  "output": "[0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89]\n"
+ },
+ {
+  "code": "a,b=7,3\na,b=b,a\nprint(a,b)\n(a,b),c=(1,2),3\nprint(a,b,c)",
+  "result": "ok",
+  "output": "3 7\n1 2 3\n"
+ },
+ {
+  "code": "def f(x, acc=[]):\n    acc.append(x)\n    return acc\nprint(f(1)); print(f(2))",
+  "result": "ok",
+  "output": "[1]\n[1, 2]\n"
+ },
+ {
+  "code": "x=5\ndef g():\n    global x\n    x+=1\ng(); g()\nprint(x)",
+  "result": "ok",
+  "output": "7\n"
+ },
+ {
+  "code": "def outer():\n    y=1\n    def inner(z): return y+z\n    return inner(5)\nprint(outer())",
+  "result": "ok",
+  "output": "6\n"
+ },
+ {
+  "code": "def h():\n    print(q)\n    q=1\nq=5\ntry: h()\nexcept NameError: print(\"ub\")",
+  "result": "ok",
+  "output": "ub\n"
+ },
+ {
+  "code": "def t():\n    try:\n        return 1\n    finally:\n        print(\"fin\")\nprint(t())",
+  "result": "ok",
+  "output": "fin\n1\n"
+ },
+ {
+  "code": "try:\n    try: int(\"a\")\n    except KeyError: print(\"no\")\n    finally: print(\"f\")\nexcept (TypeError, ValueError): print(\"yes\")\nelse: print(\"else\")",
+  "result": "ok",
+  "output": "f\nyes\n"
+ },
+ {
+  "code": "d={\"a\":1,\"b\":2}\nfor i,(k,v) in enumerate(d.items(),1): print(i,k,v)\nd.update({\"c\":3}); d[\"a\"]+=5; print(d, d.pop(\"b\"), list(d), sorted(d.values(),reverse=True), \"a\" in d)\nprint({1:\"x\",1.0:\"y\",True:\"z\"}, {(1,2):3}, {}, d.keys(), d.values(), d.items())",
+  "result": "ok",
+  "output": "1 a 1\n2 b 2\n{'a': 6, 'c': 3} 2 ['a', 'c'] [6, 3] True\n{1: 'z'} {(1, 2): 3} {} dict_keys(['a', 'c']) dict_values([6, 3]) dict_items([('a', 6), ('c', 3)])\n"
+ },
+ {
+  "code": "print(7//2,-7//2,7//-2,-7%3,7%-3,7.5//2,-7.5%2,2**-1,2**0.5,10/2,0.1+0.2,1e16,1e15,1.5e-7,123456789.123,-0.0,3*0.1)",
+  "result": "ok",
+  "output": "3 -4 -4 2 -2 3.0 0.5 0.5 1.4142135623730951 5.0 0.30000000000000004 1e+16 1000000000000000.0 1.5e-07 123456789.123 -0.0 0.30000000000000004\n"
+ },
+ {
+  "code": "print(f\"{3.14159:.2f}|{5:03d}|{1234567:,}|{1234567.891:,.2f}|{'a':>5}|{'a':<5}|{'a':^5}|{5:>4}|{0.256:.1%}|{-5:05d}|{2.5:.0f}|{3.5:.0f}|{5:*^7}|{'x'!r}|{{}}|{+5:+d}\")",
+  "result": "ok",
+  "output": "3.14|005|1,234,567|1,234,567.89|    a|a    |  a  |   5|25.6%|-0005|2|4|***5***|'x'|{}|+5\n"
+ },
+ {
+  "code": "print(round(2.5),round(3.5),round(2.675,2),round(1.005,2),round(12.3456,2),round(-2.5),round(7,2),round(1234.5678,1),round(0.5),round(1.15,1))",
+  "result": "ok",
+  "output": "2 4 2.67 1.0 12.35 -2 7 1234.6 0 1.1\n"
+ },
+ {
+  "code": "print(\"a,b,,c\".split(\",\"), \"  a b  \".split(), \"abc\"[::-1], \"abc\"[-2:], \"abcdef\"[1:5:2], \"abc\"[5:], [1,2,3][::-1], (1,2,3)[1:])",
+  "result": "ok",
+  "output": "['a', 'b', '', 'c'] ['a', 'b'] cba bc bd  [3, 2, 1] (2, 3)\n"
+ },
+ {
+  "code": "print(\"hello world\".title(), \"hELLO\".capitalize(), \"x\".center(6,\"-\"), \"ab\".center(5,\"*\"), \"7\".zfill(3), \"-7\".zfill(4), \"Halo\".find(\"z\"), \"a-b\".replace(\"-\",\"\"), \"AbC\".swapcase())",
+  "result": "ok",
+  "output": "Hello World Hello --x--- **ab* 007 -007 -1 ab aBc\n"
+ },
+ {
+  "code": "print(\"{} dan {}\".format(1,\"b\"), \"{0}{1}{0}\".format(\"a\",\"b\"), \"{x:.1f}\".format(x=2.25))",
+  "result": "ok",
+  "output": "1 dan b aba 2.2\n"
+ },
+ {
+  "code": "print(1<2<3, 1==1.0, \"a\"<\"b\", [1,2]<[1,3], None is None, not [], \"\" or \"k\", 0 and 5, 3 and 4, True+True, \"1\"==1)",
+  "result": "ok",
+  "output": "True True True True True True k 0 4 2 False\n"
+ },
+ {
+  "code": "print(\"it's\", [\"it's\"], ['a\"b'], [\"a\\nb\"], (1,), [None, True, 1.0], 'q\\tq')",
+  "result": "ok",
+  "output": "it's [\"it's\"] ['a\"b'] ['a\\nb'] (1,) [None, True, 1.0] q\tq\n"
+ },
+ {
+  "code": "nilai=[3,1,2]\nnilai.sort(); print(nilai); nilai.insert(1,9); nilai.reverse(); print(nilai, nilai.pop(), nilai.pop(0), nilai.index(9), nilai.count(1)); nilai.extend((4,5)); nilai += [6]; print(nilai, nilai*2, min(nilai), max(3,7), sum(nilai), 9 not in nilai)\nb=nilai; b.append(1); print(nilai, b[-1]); del_=nilai[:]; del_.clear(); print(nilai, del_)",
+  "result": "ok",
+  "output": "[1, 2, 3]\n[2, 9] 1 3 1 0\n[2, 9, 4, 5, 6] [2, 9, 4, 5, 6, 2, 9, 4, 5, 6] 2 7 26 False\n[2, 9, 4, 5, 6, 1] 1\n[2, 9, 4, 5, 6, 1] []\n"
+ },
+ {
+  "code": "m=[[1,2],[3,4]]\nprint(m[1][0], [r[0] for r in m], sum(sum(r) for r in m)); m[0][1]=9; print(m); print(list(zip([1,2],\"ab\")), any(x>3 for x in [1,5]), all([]))",
+  "result": "ok",
+  "output": "3 [1, 3] 10\n[[1, 9], [3, 4]]\n[(1, 'a'), (2, 'b')] True True\n"
+ },
+ {
+  "code": "print(\"a\",\"b\",sep=\"\",end=\"!\"); print(); print(\"x\", end=\"\"); print(\"y\")",
+  "result": "ok",
+  "output": "ab!\nxy\n"
+ },
+ {
+  "code": "x: int = 5\ndef f(a: int, b: str = \"z\") -> str: return b*a\nprint(f(3), f(b=\"q\", a=2), type(x), type(\"a\")==str, type(1.5), type([]), abs(-3), pow(2,5), divmod(7,2))",
+  "result": "ok",
+  "output": "zzz qq <class 'int'> True <class 'float'> <class 'list'> 3 32 (3, 1)\n"
+ },
+ {
+  "code": "for i in range(3):\n    for j in range(3):\n        if j==1: continue\n        if i==2: break\n        print(i,j)\nelse:\n    print(\"habis\")",
+  "result": "ok",
+  "output": "0 0\n0 2\n1 0\n1 2\nhabis\n"
+ },
+ {
+  "code": "s=\"\"\"baris\ndua\"\"\"\nprint(s, len(s), 'a' 'b', \"é\".upper(), len(\"é\"))\nprint((1 +\n  2))\nif 1: print(\"satu\")",
+  "result": "ok",
+  "output": "baris\ndua 9 ab É 1\n3\nsatu\n"
+ },
+ {
+  "code": "print([1,2][5])",
+  "result": "IndexError",
+  "output": ""
+ },
+ {
+  "code": "print({\"a\":1}[\"b\"])",
+  "result": "KeyError",
+  "output": ""
+ },
+ {
+  "code": "print(\"a\"+1)",
+  "result": "TypeError",
+  "output": ""
+ },
+ {
+  "code": "print(int(\"2.5\"))",
+  "result": "ValueError",
+  "output": ""
+ },
+ {
+  "code": "print(len(5))",
+  "result": "TypeError",
+  "output": ""
+ },
+ {
+  "code": "x=[1,2]; x.add(3)",
+  "result": "AttributeError",
+  "output": ""
+ },
+ {
+  "code": "def f(a): pass\nprint(f(1)); f()",
+  "result": "TypeError",
+  "output": "None\n"
+ },
+ {
+  "code": "(1,2)[0]=5",
+  "result": "TypeError",
+  "output": ""
+ },
+ {
+  "code": "a, b = 1, 2, 3",
+  "result": "ValueError",
+  "output": ""
+ },
+ {
+  "code": "for i in 5: print(i)",
+  "result": "TypeError",
+  "output": ""
+ },
+ {
+  "code": "i=10\n[i for i in range(3)]\nprint(i)",
+  "result": "ok",
+  "output": "10\n"
+ },
+ {
+  "code": "def prima(n):\n    if n < 2: return False\n    for i in range(2, int(n ** 0.5) + 1):\n        if n % i == 0: return False\n    return True\nprint(sum(p for p in range(200) if prima(p)))",
+  "result": "ok",
+  "output": "4227\n"
+ },
+ {
+  "code": "print(True and \"x\", 5 if False else 6, -2**2, 2**3**2, not 1==2, 10-2-3, 2*3%4)",
+  "result": "ok",
+  "output": "x 6 -4 512 True 5 2\n"
+ },
+ {
+  "code": "def a():\n  return\nprint(a(), print(\"z\"))",
+  "result": "ok",
+  "output": "z\nNone None\n"
+ },
+ {
+  "code": "x = 5;\nprint(x); print(\"0\" or \"b\", bool(\"0\"), bool(\"False\"), bool(0.0))",
+  "result": "ok",
+  "output": "5\n0 True True False\n"
+ },
+ {
+  "code": "print(\"kata\"[1:3].upper().replace(\"A\",\"o\") + str(1.0) + str(None))",
+  "result": "ok",
+  "output": "oT1.0None\n"
+ },
+ {
+  "code": "print(\"Selamat pagi\")",
+  "result": "ok",
+  "output": "Selamat pagi\n"
+ },
+ {
+  "code": "print(\"Python\")",
+  "result": "ok",
+  "output": "Python\n"
+ },
+ {
+  "code": "print(\"Belajar\")",
+  "result": "ok",
+  "output": "Belajar\n"
+ },
+ {
+  "code": "print(\"Halo\")",
+  "result": "ok",
+  "output": "Halo\n"
+ },
+ {
+  "code": "print(\"Satu\")\nprint(\"Dua\")",
+  "result": "ok",
+  "output": "Satu\nDua\n"
+ },
+ {
+  "code": "print(\"Halo\", \"Dunia\", sep=\", \")",
+  "result": "ok",
+  "output": "Halo, Dunia\n"
+ },
+ {
+  "code": "print(\"Halo,\", \"Dunia\")",
+  "result": "ok",
+  "output": "Halo, Dunia\n"
+ },
+ {
+  "code": "print(\"Halo, Dunia\")",
+  "result": "ok",
+  "output": "Halo, Dunia\n"
+ },
+ {
+  "code": "hobi = \"membaca\"\nprint(hobi)",
+  "result": "ok",
+  "output": "membaca\n"
+ },
+ {
+  "code": "kelas_favorit = \"TI\"\nprint(kelas_favorit)",
+  "result": "ok",
+  "output": "TI\n"
+ },
+ {
+  "code": "kota = \"Bogor\"\nkota = \"Depok\"\nprint(kota)",
+  "result": "ok",
+  "output": "Depok\n"
+ },
+ {
+  "code": "uang = 10000\nuang = uang - 2500\nprint(uang)",
+  "result": "ok",
+  "output": "7500\n"
+ },
+ {
+  "code": "uang = 10000\nuang -= 2500\nprint(uang)",
+  "result": "ok",
+  "output": "7500\n"
+ },
+ {
+  "code": "kota = \"Medan\"\nprint(kota)",
+  "result": "ok",
+  "output": "Medan\n"
+ },
+ {
+  "code": "umur = 19\nprint(umur)",
+  "result": "ok",
+  "output": "19\n"
+ },
+ {
+  "code": "nama_depan = \"Rina\"\nprint(nama_depan)",
+  "result": "ok",
+  "output": "Rina\n"
+ },
+ {
+  "code": "hewan = \"kucing\"\nprint(hewan)",
+  "result": "ok",
+  "output": "kucing\n"
+ },
+ {
+  "code": "skor = 15\nskor = skor + 10\nprint(skor)",
+  "result": "ok",
+  "output": "25\n"
+ },
+ {
+  "code": "skor = 15\nskor += 10\nprint(skor)",
+  "result": "ok",
+  "output": "25\n"
+ },
+ {
+  "code": "harga = 12000\njumlah = 3\ntotal = harga * jumlah\nprint(total)",
+  "result": "ok",
+  "output": "36000\n"
+ },
+ {
+  "code": "sapaan = \"Selamat pagi\"\nnama = \"Bayu\"\nprint(sapaan, nama)",
+  "result": "ok",
+  "output": "Selamat pagi Bayu\n"
+ },
+ {
+  "code": "sapaan = \"Selamat pagi\"\nnama = \"Bayu\"\nprint(sapaan + \" \" + nama)",
+  "result": "ok",
+  "output": "Selamat pagi Bayu\n"
+ },
+ {
+  "code": "nama = \"Rina\"\numur = 17\nprint(nama, umur)",
+  "result": "ok",
+  "output": "Rina 17\n"
+ },
+ {
+  "code": "a = 7\nb = 3\nc = a\na = b\nb = c\nprint(a, b)",
+  "result": "ok",
+  "output": "3 7\n"
+ },
+ {
+  "code": "a = 7\nb = 3\na, b = b, a\nprint(a, b)",
+  "result": "ok",
+  "output": "3 7\n"
+ },
+ {
+  "code": "panjang = 6\nlebar = 4\nprint(panjang * lebar)",
+  "result": "ok",
+  "output": "24\n"
+ },
+ {
+  "code": "panjang = 6\nlebar = 4\nluas = panjang * lebar\nprint(luas)",
+  "result": "ok",
+  "output": "24\n"
+ },
+ {
+  "code": "print(int(\"8\") + 2)",
+  "result": "ok",
+  "output": "10\n"
+ },
+ {
+  "code": "print(2 + int(\"8\"))",
+  "result": "ok",
+  "output": "10\n"
+ },
+ {
+  "code": "x = int(\"8\")\nprint(x + 2)",
+  "result": "ok",
+  "output": "10\n"
+ },
+ {
+  "code": "print(\"Nilai: \" + str(90))",
+  "result": "ok",
+  "output": "Nilai: 90\n"
+ },
+ {
+  "code": "print(\"Nilai:\", 90)",
+  "result": "ok",
+  "output": "Nilai: 90\n"
+ },
+ {
+  "code": "print(int(\"10\") + int(\"5\"))",
+  "result": "ok",
+  "output": "15\n"
+ },
+ {
+  "code": "print(10 + 5)",
+  "result": "ok",
+  "output": "15\n"
+ },
+ {
+  "code": "print(float(\"2.5\") * 3)",
+  "result": "ok",
+  "output": "7.5\n"
+ },
+ {
+  "code": "print(True)",
+  "result": "ok",
+  "output": "True\n"
+ },
+ {
+  "code": "print(type(3.0))",
+  "result": "ok",
+  "output": "<class 'float'>\n"
+ },
+ {
+  "code": "angka = \"8\"\nprint(int(angka) * 2)",
+  "result": "ok",
+  "output": "16\n"
+ },
+ {
+  "code": "angka = int(\"8\")\nprint(angka * 2)",
+  "result": "ok",
+  "output": "16\n"
+ },
+ {
+  "code": "tinggi = \"170\"\nprint(int(tinggi) + 5)",
+  "result": "ok",
+  "output": "175\n"
+ },
+ {
+  "code": "tinggi = \"170\"\ntinggi = int(tinggi)\nprint(tinggi + 5)",
+  "result": "ok",
+  "output": "175\n"
+ },
+ {
+  "code": "harga = \"2.5\"\njumlah = 3\nprint(\"Total:\", float(harga) * jumlah)",
+  "result": "ok",
+  "output": "Total: 7.5\n"
+ },
+ {
+  "code": "a = \"12\"\nb = \"8\"\nprint(int(a) + int(b))",
+  "result": "ok",
+  "output": "20\n"
+ },
+ {
+  "code": "print(type(2.5))",
+  "result": "ok",
+  "output": "<class 'float'>\n"
+ },
+ {
+  "code": "print(2 ** 10)",
+  "result": "ok",
+  "output": "1024\n"
+ },
+ {
+  "code": "print(pow(2, 10))",
+  "result": "ok",
+  "output": "1024\n"
+ },
+ {
+  "code": "print((80 + 90 + 70) / 3)",
+  "result": "ok",
+  "output": "80.0\n"
+ },
+ {
+  "code": "nilai = 85\nprint(nilai >= 80 and nilai <= 100)",
+  "result": "ok",
+  "output": "True\n"
+ },
+ {
+  "code": "nilai = 85\nprint(80 <= nilai and nilai <= 100)",
+  "result": "ok",
+  "output": "True\n"
+ },
+ {
+  "code": "print((70 + 90) / 2)",
+  "result": "ok",
+  "output": "80.0\n"
+ },
+ {
+  "code": "print(17 % 5)",
+  "result": "ok",
+  "output": "2\n"
+ },
+ {
+  "code": "print(2 ** 5)",
+  "result": "ok",
+  "output": "32\n"
+ },
+ {
+  "code": "nilai = 100\nprint(nilai == 100)",
+  "result": "ok",
+  "output": "True\n"
+ },
+ {
+  "code": "umur = 15\ntiket = True\nprint(umur >= 17 and tiket)",
+  "result": "ok",
+  "output": "False\n"
+ },
+ {
+  "code": "print(15 % 2 == 1)",
+  "result": "ok",
+  "output": "True\n"
+ },
+ {
+  "code": "print(15 % 2 != 0)",
+  "result": "ok",
+  "output": "True\n"
+ },
+ {
+  "code": "detik = 3725\nprint(detik // 3600)",
+  "result": "ok",
+  "output": "1\n"
+ },
+ {
+  "code": "tahun = 2024\nprint(tahun % 4 == 0)",
+  "result": "ok",
+  "output": "True\n"
+ },
+ {
+  "code": "a = 17\nb = 5\nprint(a // b, a % b)",
+  "result": "ok",
+  "output": "3 2\n"
+ },
+ {
+  "code": "print(14 % 2 == 0)",
+  "result": "ok",
+  "output": "True\n"
+ },
+ {
+  "code": "nama = \"Sari\"\nnilai = 95\nprint(f\"{nama} mendapat nilai {nilai}\")",
+  "result": "ok",
+  "output": "Sari mendapat nilai 95\n"
+ },
+ {
+  "code": "nama = \"Sari\"\nnilai = 95\nprint(nama, \"mendapat nilai\", nilai)",
+  "result": "ok",
+  "output": "Sari mendapat nilai 95\n"
+ },
+ {
+  "code": "jarak = 12.3456\nprint(round(jarak, 2))",
+  "result": "ok",
+  "output": "12.35\n"
+ },
+ {
+  "code": "nama = \"Bima\"\nprint(f\"Halo, {nama}!\")",
+  "result": "ok",
+  "output": "Halo, Bima!\n"
+ },
+ {
+  "code": "kota = \"Solo\"\nprint(f\"Asal: {kota}\")",
+  "result": "ok",
+  "output": "Asal: Solo\n"
+ },
+ {
+  "code": "pi = 3.14159\nprint(f\"{pi:.2f}\")",
+  "result": "ok",
+  "output": "3.14\n"
+ },
+ {
+  "code": "pi = 3.14159\nprint(round(pi, 2))",
+  "result": "ok",
+  "output": "3.14\n"
+ },
+ {
+  "code": "print(round(7.6))",
+  "result": "ok",
+  "output": "8\n"
+ },
+ {
+  "code": "harga = 5000\njumlah = 5\nprint(f\"Total: {harga * jumlah}\")",
+  "result": "ok",
+  "output": "Total: 25000\n"
+ },
+ {
+  "code": "a = 80\nb = 85\nrata = (a + b) / 2\nprint(f\"Rata-rata: {rata:.2f}\")",
+  "result": "ok",
+  "output": "Rata-rata: 82.50\n"
+ },
+ {
+  "code": "p = 7\nl = 3\nprint(f\"Luas = {p * l}\")",
+  "result": "ok",
+  "output": "Luas = 21\n"
+ },
+ {
+  "code": "p = 7\nl = 3\nprint(\"Luas =\", p * l)",
+  "result": "ok",
+  "output": "Luas = 21\n"
+ },
+ {
+  "code": "nilai = 11\nsks = 3\nprint(f\"IPK: {nilai / sks:.2f}\")",
+  "result": "ok",
+  "output": "IPK: 3.67\n"
+ },
+ {
+  "code": "suhu_c = 25\nprint(f\"{suhu_c} C = {suhu_c * 9 / 5 + 32} F\")",
+  "result": "ok",
+  "output": "25 C = 77.0 F\n"
+ },
+ {
+  "code": "harga = 15000\nprint(f\"Harga: Rp{harga}\")",
+  "result": "ok",
+  "output": "Harga: Rp15000\n"
+ },
+ {
+  "code": "harga = 15000\nprint(\"Harga: Rp\" + str(harga))",
+  "result": "ok",
+  "output": "Harga: Rp15000\n"
+ },
+ {
+  "code": "kota = \"Jakarta\"\nprint(len(kota))",
+  "result": "ok",
+  "output": "7\n"
+ },
+ {
+  "code": "nim = \"20240801011\"\nprint(nim[:4])",
+  "result": "ok",
+  "output": "2024\n"
+ },
+ {
+  "code": "nim = \"20240801011\"\nprint(nim[0:4])",
+  "result": "ok",
+  "output": "2024\n"
+ },
+ {
+  "code": "kota = \"bandung\"\nprint(kota.upper())",
+  "result": "ok",
+  "output": "BANDUNG\n"
+ },
+ {
+  "code": "email = \"rina@gmail.com\"\nprint(\"@\" in email)",
+  "result": "ok",
+  "output": "True\n"
+ },
+ {
+  "code": "kata = \"Python\"\nprint(kata[-1])",
+  "result": "ok",
+  "output": "n\n"
+ },
+ {
+  "code": "kata = \"Python\"\nprint(kata[5])",
+  "result": "ok",
+  "output": "n\n"
+ },
+ {
+  "code": "kata = \"Python\"\nprint(kata[:3])",
+  "result": "ok",
+  "output": "Pyt\n"
+ },
+ {
+  "code": "kata = \"Python\"\nprint(kata[0:3])",
+  "result": "ok",
+  "output": "Pyt\n"
+ },
+ {
+  "code": "nama = \"rina\"\nprint(nama.upper())",
+  "result": "ok",
+  "output": "RINA\n"
+ },
+ {
+  "code": "nama = \"  Budi  \"\nprint(\"[\" + nama.strip() + \"]\")",
+  "result": "ok",
+  "output": "[Budi]\n"
+ },
+ {
+  "code": "tgl = \"14.12.2026\"\nprint(tgl.replace(\".\", \"/\"))",
+  "result": "ok",
+  "output": "14/12/2026\n"
+ },
+ {
+  "code": "kampus = \"Universitas Esa Unggul\"\nprint(\"Esa\" in kampus)",
+  "result": "ok",
+  "output": "True\n"
+ },
+ {
+  "code": "kampus = \"Universitas Esa Unggul\"\nprint(\"esa\" in kampus.lower())",
+  "result": "ok",
+  "output": "True\n"
+ },
+ {
+  "code": "kalimat = \"saya suka python\"\nprint(kalimat.replace(\"python\", \"Python\").upper())",
+  "result": "ok",
+  "output": "SAYA SUKA PYTHON\n"
+ },
+ {
+  "code": "kalimat = \"saya suka python\"\nprint(kalimat.upper())",
+  "result": "ok",
+  "output": "SAYA SUKA PYTHON\n"
+ },
+ {
+  "code": "kata = \"nanas\"\nprint(len(kata) - len(kata.replace(\"a\", \"\")))",
+  "result": "ok",
+  "output": "2\n"
+ },
+ {
+  "code": "kata = \"nanas\"\nprint(kata.count(\"a\"))",
+  "result": "ok",
+  "output": "2\n"
+ },
+ {
+  "code": "tgl = \"2026-12-14\"\nprint(f\"Tahun {tgl[:4]} bulan {tgl[5:7]}\")",
+  "result": "ok",
+  "output": "Tahun 2026 bulan 12\n"
+ },
+ {
+  "code": "tgl = \"2026-12-14\"\nprint(\"Tahun\", tgl[:4], \"bulan\", tgl[5:7])",
+  "result": "ok",
+  "output": "Tahun 2026 bulan 12\n"
+ },
+ {
+  "code": "sapa = \"selamat pagi\"\nprint(sapa.replace(\"pagi\", \"malam\"))",
+  "result": "ok",
+  "output": "selamat malam\n"
+ },
+ {
+  "code": "nama = \"Firaas\"\numur = 21\nprint(f\"{nama} berumur {umur} tahun\")",
+  "result": "ok",
+  "output": "Firaas berumur 21 tahun\n"
+ },
+ {
+  "code": "nama = \"Firaas\"\numur = 21\nprint(nama, \"berumur\", umur, \"tahun\")",
+  "result": "ok",
+  "output": "Firaas berumur 21 tahun\n"
+ },
+ {
+  "code": "stok = 0\nif stok == 0:\n    print(\"Habis\")",
+  "result": "ok",
+  "output": "Habis\n"
+ },
+ {
+  "code": "stok = 0\nif stok < 1:\n    print(\"Habis\")",
+  "result": "ok",
+  "output": "Habis\n"
+ },
+ {
+  "code": "password = \"rahasia\"\nif password == \"rahasia\":\n    print(\"Masuk\")\nelse:\n    print(\"Ditolak\")",
+  "result": "ok",
+  "output": "Masuk\n"
+ },
+ {
+  "code": "suhu = 25\nif suhu < 20:\n    print(\"Dingin\")\nelif suhu < 30:\n    print(\"Hangat\")\nelse:\n    print(\"Panas\")",
+  "result": "ok",
+  "output": "Hangat\n"
+ },
+ {
+  "code": "umur = 20\ntinggi = 165\nif umur >= 12 and tinggi >= 140:\n    print(\"Boleh naik\")",
+  "result": "ok",
+  "output": "Boleh naik\n"
+ },
+ {
+  "code": "nilai = 66\nif nilai >= 60:\n    print(\"Lulus\")\nelse:\n    print(\"Remedial\")",
+  "result": "ok",
+  "output": "Lulus\n"
+ },
+ {
+  "code": "suhu = 35\nif suhu > 30:\n    print(\"Panas\")",
+  "result": "ok",
+  "output": "Panas\n"
+ },
+ {
+  "code": "nilai = 80\nif nilai >= 75:\n    print(\"Lulus\")",
+  "result": "ok",
+  "output": "Lulus\n"
+ },
+ {
+  "code": "x = 3\nif x % 2 == 0:\n    print(\"Genap\")\nelse:\n    print(\"Ganjil\")",
+  "result": "ok",
+  "output": "Ganjil\n"
+ },
+ {
+  "code": "n = 92\nif n >= 85:\n    print(\"A\")\nelif n >= 70:\n    print(\"B\")",
+  "result": "ok",
+  "output": "A\n"
+ },
+ {
+  "code": "stok = 0\nif stok > 0:\n    print(\"Ada\")\nprint(\"Selesai\")",
+  "result": "ok",
+  "output": "Selesai\n"
+ },
+ {
+  "code": "umur = 20\nsim = True\nif umur >= 17:\n    if sim:\n        print(\"Boleh menyetir\")",
+  "result": "ok",
+  "output": "Boleh menyetir\n"
+ },
+ {
+  "code": "umur = 20\nsim = True\nif umur >= 17 and sim:\n    print(\"Boleh menyetir\")",
+  "result": "ok",
+  "output": "Boleh menyetir\n"
+ },
+ {
+  "code": "kata = \"Python\"\nif kata == kata.lower():\n    print(\"Huruf kecil semua\")\nelse:\n    print(\"Ada huruf besar\")",
+  "result": "ok",
+  "output": "Ada huruf besar\n"
+ },
+ {
+  "code": "nilai = 85\nif nilai >= 85:\n    print(\"A\")\nelif nilai >= 70:\n    print(\"B\")\nelse:\n    print(\"C\")",
+  "result": "ok",
+  "output": "A\n"
+ },
+ {
+  "code": "tahun = 2024\nif tahun % 4 == 0 and (tahun % 100 != 0 or tahun % 400 == 0):\n    print(\"Kabisat\")\nelse:\n    print(\"Bukan\")",
+  "result": "ok",
+  "output": "Kabisat\n"
+ },
+ {
+  "code": "x = -4\nif x > 0:\n    print(\"Positif\")\nelif x < 0:\n    print(\"Negatif\")\nelse:\n    print(\"Nol\")",
+  "result": "ok",
+  "output": "Negatif\n"
+ },
+ {
+  "code": "for i in range(1, 6):\n    print(i)",
+  "result": "ok",
+  "output": "1\n2\n3\n4\n5\n"
+ },
+ {
+  "code": "for angka in range(1, 6):\n    print(angka)",
+  "result": "ok",
+  "output": "1\n2\n3\n4\n5\n"
+ },
+ {
+  "code": "for i in range(5):\n    print(i + 1)",
+  "result": "ok",
+  "output": "1\n2\n3\n4\n5\n"
+ },
+ {
+  "code": "n = 2\nwhile n <= 8:\n    print(n)\n    n = n + 2",
+  "result": "ok",
+  "output": "2\n4\n6\n8\n"
+ },
+ {
+  "code": "n = 2\nwhile n <= 8:\n    print(n)\n    n += 2",
+  "result": "ok",
+  "output": "2\n4\n6\n8\n"
+ },
+ {
+  "code": "n = 2\nwhile n < 10:\n    print(n)\n    n = n + 2",
+  "result": "ok",
+  "output": "2\n4\n6\n8\n"
+ },
+ {
+  "code": "for i in range(1, 11):\n    if i == 4:\n        break\n    print(i)",
+  "result": "ok",
+  "output": "1\n2\n3\n"
+ },
+ {
+  "code": "total = 0\nfor i in range(1, 101):\n    total = total + i\nprint(total)",
+  "result": "ok",
+  "output": "5050\n"
+ },
+ {
+  "code": "total = 0\nfor i in range(1, 101):\n    total += i\nprint(total)",
+  "result": "ok",
+  "output": "5050\n"
+ },
+ {
+  "code": "for i in range(1, 4):\n    print(f\"4 x {i} = {4 * i}\")",
+  "result": "ok",
+  "output": "4 x 1 = 4\n4 x 2 = 8\n4 x 3 = 12\n"
+ },
+ {
+  "code": "angka = 4\nfor i in range(1, 4):\n    print(f\"{angka} x {i} = {angka * i}\")",
+  "result": "ok",
+  "output": "4 x 1 = 4\n4 x 2 = 8\n4 x 3 = 12\n"
+ },
+ {
+  "code": "for i in range(1, 6):\n    print(i)",
+  "result": "ok",
+  "output": "1\n2\n3\n4\n5\n"
+ },
+ {
+  "code": "n = 1\nwhile n <= 3:\n    print(n)\n    n = n + 1",
+  "result": "ok",
+  "output": "1\n2\n3\n"
+ },
+ {
+  "code": "n = 1\nwhile n <= 3:\n    print(n)\n    n += 1",
+  "result": "ok",
+  "output": "1\n2\n3\n"
+ },
+ {
+  "code": "total = 0\nfor i in range(1, 6):\n    total = total + i\nprint(total)",
+  "result": "ok",
+  "output": "15\n"
+ },
+ {
+  "code": "total = 0\nfor i in range(1, 5):\n    total = total + i\nprint(total)",
+  "result": "ok",
+  "output": "10\n"
+ },
+ {
+  "code": "for i in range(1, 10):\n    if i == 4:\n        break\n    print(i)",
+  "result": "ok",
+  "output": "1\n2\n3\n"
+ },
+ {
+  "code": "for i in range(1, 4):\n    print(3 * i)",
+  "result": "ok",
+  "output": "3\n6\n9\n"
+ },
+ {
+  "code": "for i in range(3):\n    print(3 * (i + 1))",
+  "result": "ok",
+  "output": "3\n6\n9\n"
+ },
+ {
+  "code": "for i in range(3, 16, 3):\n    print(i)",
+  "result": "ok",
+  "output": "3\n6\n9\n12\n15\n"
+ },
+ {
+  "code": "for i in range(1, 16):\n    if i % 3 == 0:\n        print(i)",
+  "result": "ok",
+  "output": "3\n6\n9\n12\n15\n"
+ },
+ {
+  "code": "for i in range(1, 6):\n    print(i * 3)",
+  "result": "ok",
+  "output": "3\n6\n9\n12\n15\n"
+ },
+ {
+  "code": "for n in range(2, 10):\n    prima = True\n    for i in range(2, n):\n        if n % i == 0:\n            prima = False\n    if prima:\n        print(n, end=\" \")",
+  "result": "ok",
+  "output": "2 3 5 7 "
+ },
+ {
+  "code": "hasil = 1\nfor i in range(1, 6):\n    hasil = hasil * i\nprint(hasil)",
+  "result": "ok",
+  "output": "120\n"
+ },
+ {
+  "code": "hasil = 1\nfor i in range(2, 6):\n    hasil = hasil * i\nprint(hasil)",
+  "result": "ok",
+  "output": "120\n"
+ },
+ {
+  "code": "hasil = 1\nfor i in range(1, 6):\n    hasil *= i\nprint(hasil)",
+  "result": "ok",
+  "output": "120\n"
+ },
+ {
+  "code": "total = 0\nfor i in range(2, 11, 2):\n    total = total + i\nprint(total)",
+  "result": "ok",
+  "output": "30\n"
+ },
+ {
+  "code": "total = 0\nfor i in range(1, 11):\n    if i % 2 == 0:\n        total = total + i\nprint(total)",
+  "result": "ok",
+  "output": "30\n"
+ },
+ {
+  "code": "nilai = [80, 75, 90]\nprint(nilai[-1])",
+  "result": "ok",
+  "output": "90\n"
+ },
+ {
+  "code": "nilai = [80, 75, 90]\nprint(nilai[2])",
+  "result": "ok",
+  "output": "90\n"
+ },
+ {
+  "code": "angka = [1, 2, 3]\nangka.append(4)\nprint(angka)",
+  "result": "ok",
+  "output": "[1, 2, 3, 4]\n"
+ },
+ {
+  "code": "harga = [1000, 2500, 500]\nfor h in harga:\n    print(h * 2)",
+  "result": "ok",
+  "output": "2000\n5000\n1000\n"
+ },
+ {
+  "code": "skor = [60, 75, 90]\nprint(sum(skor) / len(skor))",
+  "result": "ok",
+  "output": "75.0\n"
+ },
+ {
+  "code": "harga = [15000, 20000, 10000]\nif sum(harga) > 40000:\n    print(\"Mahal\")\nelse:\n    print(\"Murah\")",
+  "result": "ok",
+  "output": "Mahal\n"
+ },
+ {
+  "code": "harga = [15000, 20000, 10000]\ntotal = sum(harga)\nif total > 40000:\n    print(\"Mahal\")\nelse:\n    print(\"Murah\")",
+  "result": "ok",
+  "output": "Mahal\n"
+ },
+ {
+  "code": "buah = [\"apel\"]\nbuah.append(\"jeruk\")\nprint(buah)",
+  "result": "ok",
+  "output": "['apel', 'jeruk']\n"
+ },
+ {
+  "code": "a = [10, 20, 30]\nprint(a[-1])",
+  "result": "ok",
+  "output": "30\n"
+ },
+ {
+  "code": "a = [10, 20, 30]\nprint(a[2])",
+  "result": "ok",
+  "output": "30\n"
+ },
+ {
+  "code": "nilai = [80, 85, 90]\nprint(sum(nilai))",
+  "result": "ok",
+  "output": "255\n"
+ },
+ {
+  "code": "nilai = [80, 85, 90]\nprint(nilai[0] + nilai[1] + nilai[2])",
+  "result": "ok",
+  "output": "255\n"
+ },
+ {
+  "code": "nilai = [80, 85, 90]\nprint(sum(nilai) / len(nilai))",
+  "result": "ok",
+  "output": "85.0\n"
+ },
+ {
+  "code": "nilai = [80, 85, 90]\nprint(sum(nilai) / 3)",
+  "result": "ok",
+  "output": "85.0\n"
+ },
+ {
+  "code": "nama = [\"ani\", \"budi\"]\nfor n in nama:\n    print(n.upper())",
+  "result": "ok",
+  "output": "ANI\nBUDI\n"
+ },
+ {
+  "code": "nilai = [80, 60, 90]\nlulus = []\nfor n in nilai:\n    if n >= 75:\n        lulus.append(n)\nprint(lulus)",
+  "result": "ok",
+  "output": "[80, 90]\n"
+ },
+ {
+  "code": "angka = [3, 8, 1, 9]\nprint(max(angka) - min(angka))",
+  "result": "ok",
+  "output": "8\n"
+ },
+ {
+  "code": "nilai = [80, 60, 90]\nlulus = []\nfor n in nilai:\n    if n >= 75:\n        lulus.append(n)\nprint(sum(lulus) / len(lulus))",
+  "result": "ok",
+  "output": "85.0\n"
+ },
+ {
+  "code": "kata = [\"aku\", \"suka\", \"python\"]\nfor k in kata:\n    print(k[0].upper() + k[1:])",
+  "result": "ok",
+  "output": "Aku\nSuka\nPython\n"
+ },
+ {
+  "code": "n = [4, 8, 6]\nprint(max(n))",
+  "result": "ok",
+  "output": "8\n"
+ },
+ {
+  "code": "def bintang():\n    print(\"***\")\nbintang()",
+  "result": "ok",
+  "output": "***\n"
+ },
+ {
+  "code": "def ucap(nama):\n    print(\"Selamat datang, \" + nama)\nucap(\"Sari\")",
+  "result": "ok",
+  "output": "Selamat datang, Sari\n"
+ },
+ {
+  "code": "def ucap(nama):\n    print(f\"Selamat datang, {nama}\")\nucap(\"Sari\")",
+  "result": "ok",
+  "output": "Selamat datang, Sari\n"
+ },
+ {
+  "code": "def rata(a, b):\n    return (a + b) / 2\nprint(rata(80, 90))",
+  "result": "ok",
+  "output": "85.0\n"
+ },
+ {
+  "code": "def ongkir(jarak, tarif=2000):\n    return jarak * tarif\nprint(ongkir(5))",
+  "result": "ok",
+  "output": "10000\n"
+ },
+ {
+  "code": "def diskon(harga):\n    return harga * 0.9\nprint(diskon(50000))",
+  "result": "ok",
+  "output": "45000.0\n"
+ },
+ {
+  "code": "def diskon(harga):\n    return harga - harga * 0.1\nprint(diskon(50000))",
+  "result": "ok",
+  "output": "45000.0\n"
+ },
+ {
+  "code": "def sapa():\n    print(\"Hai\")\nsapa()",
+  "result": "ok",
+  "output": "Hai\n"
+ },
+ {
+  "code": "def judul():\n    print(\"YoPython\")\njudul()",
+  "result": "ok",
+  "output": "YoPython\n"
+ },
+ {
+  "code": "def kuadrat(x):\n    return x * x\nprint(kuadrat(5))",
+  "result": "ok",
+  "output": "25\n"
+ },
+ {
+  "code": "def sapa(nama):\n    print(f\"Halo, {nama}\")\nsapa(\"Sari\")",
+  "result": "ok",
+  "output": "Halo, Sari\n"
+ },
+ {
+  "code": "def luas(p, l):\n    return p * l\nprint(luas(3, 4))",
+  "result": "ok",
+  "output": "12\n"
+ },
+ {
+  "code": "def luas(p, l=4):\n    return p * l\nprint(luas(3))",
+  "result": "ok",
+  "output": "12\n"
+ },
+ {
+  "code": "def tambah5(x):\n    return x + 5\nhasil = tambah5(5)\nprint(hasil)\nprint(hasil + 5)",
+  "result": "ok",
+  "output": "10\n15\n"
+ },
+ {
+  "code": "def maksimal(a, b):\n    if a > b:\n        return a\n    return b\nprint(maksimal(7, 12))",
+  "result": "ok",
+  "output": "12\n"
+ },
+ {
+  "code": "def maksimal(a, b):\n    if a > b:\n        return a\n    else:\n        return b\nprint(maksimal(7, 12))",
+  "result": "ok",
+  "output": "12\n"
+ },
+ {
+  "code": "def hitung_lulus(d):\n    jumlah = 0\n    for n in d:\n        if n >= 75:\n            jumlah = jumlah + 1\n    return jumlah\nprint(hitung_lulus([80, 90, 60, 75]))",
+  "result": "ok",
+  "output": "3\n"
+ },
+ {
+  "code": "def hitung_vokal(teks):\n    jumlah = 0\n    for h in teks:\n        if h in \"aiueo\":\n            jumlah = jumlah + 1\n    return jumlah\nprint(hitung_vokal(\"python itu seru\"))",
+  "result": "ok",
+  "output": "5\n"
+ },
+ {
+  "code": "def genap(n):\n    return n % 2 == 0\nprint(genap(10))",
+  "result": "ok",
+  "output": "True\n"
+ },
+ {
+  "code": "def genap(n):\n    if n % 2 == 0:\n        return True\n    return False\nprint(genap(10))",
+  "result": "ok",
+  "output": "True\n"
+ },
+ {
+  "code": "hp = {\"merek\": \"Xiaomi\", \"harga\": 2500000}\nprint(hp[\"merek\"])",
+  "result": "ok",
+  "output": "Xiaomi\n"
+ },
+ {
+  "code": "skor = {\"Budi\": 70}\nskor[\"Budi\"] = 95\nprint(skor[\"Budi\"])",
+  "result": "ok",
+  "output": "95\n"
+ },
+ {
+  "code": "harga = {\"nasi\": 5000, \"ayam\": 12000}\nprint(sum(harga.values()))",
+  "result": "ok",
+  "output": "17000\n"
+ },
+ {
+  "code": "warna = (\"merah\", \"hijau\", \"biru\")\nprint(warna[-1])",
+  "result": "ok",
+  "output": "biru\n"
+ },
+ {
+  "code": "warna = (\"merah\", \"hijau\", \"biru\")\nprint(warna[2])",
+  "result": "ok",
+  "output": "biru\n"
+ },
+ {
+  "code": "kontak = {\"Ani\": \"0812\"}\nkontak[\"Budi\"] = \"0857\"\nprint(kontak[\"Budi\"])",
+  "result": "ok",
+  "output": "0857\n"
+ },
+ {
+  "code": "harga = {\"kopi\": 8000}\nprint(harga[\"kopi\"])",
+  "result": "ok",
+  "output": "8000\n"
+ },
+ {
+  "code": "harga = {\"kopi\": 8000}\nprint(harga.get(\"teh\", 0))",
+  "result": "ok",
+  "output": "0\n"
+ },
+ {
+  "code": "nilai = {\"Ani\": 90}\nfor nama, n in nilai.items():\n    print(nama, n)",
+  "result": "ok",
+  "output": "Ani 90\n"
+ },
+ {
+  "code": "stok = {\"kopi\": 5}\nstok[\"kopi\"] = stok[\"kopi\"] - 1\nprint(stok[\"kopi\"])",
+  "result": "ok",
+  "output": "4\n"
+ },
+ {
+  "code": "stok = {\"kopi\": 5}\nstok[\"kopi\"] -= 1\nprint(stok[\"kopi\"])",
+  "result": "ok",
+  "output": "4\n"
+ },
+ {
+  "code": "t = (1, 2)\nt = t + (3,)\nprint(t)",
+  "result": "ok",
+  "output": "(1, 2, 3)\n"
+ },
+ {
+  "code": "t = (1, 2, 3)\nprint(t)",
+  "result": "ok",
+  "output": "(1, 2, 3)\n"
+ },
+ {
+  "code": "harga = {\"kopi\": 8000, \"teh\": 5000}\nprint(sum(harga.values()))",
+  "result": "ok",
+  "output": "13000\n"
+ },
+ {
+  "code": "harga = {\"buku\": 5000, \"pensil\": 2000}\nprint(harga[\"buku\"] * 3 + harga[\"pensil\"] * 2)",
+  "result": "ok",
+  "output": "19000\n"
+ },
+ {
+  "code": "nilai = {\"Budi\": [90, 85], \"Ani\": [80, 70]}\nterbaik = \"\"\nrata_terbaik = 0\nfor nama, d in nilai.items():\n    rata = sum(d) / len(d)\n    if rata > rata_terbaik:\n        terbaik = nama\n        rata_terbaik = rata\nprint(terbaik)",
+  "result": "ok",
+  "output": "Budi\n"
+ },
+ {
+  "code": "stok = {\"pensil\": 10}\ndef beli(barang, n):\n    stok[barang] = stok[barang] - n\n    return stok[barang]\nprint(beli(\"pensil\", 3))",
+  "result": "ok",
+  "output": "7\n"
+ },
+ {
+  "code": "stok = {\"pensil\": 10}\ndef beli(barang, n):\n    stok[barang] -= n\n    return stok[barang]\nprint(beli(\"pensil\", 3))",
+  "result": "ok",
+  "output": "7\n"
+ },
+ {
+  "code": "nilai = {\"mtk\": 80, \"ipa\": 90}\nprint(sum(nilai.values()) / len(nilai))",
+  "result": "ok",
+  "output": "85.0\n"
+ },
+ {
+  "code": "jarak = 150\nliter = 3\nprint(jarak / liter)",
+  "result": "ok",
+  "output": "50.0\n"
+ },
+ {
+  "code": "try:\n    print(int(\"sepuluh\"))\nexcept ValueError:\n    print(\"Harus angka\")",
+  "result": "ok",
+  "output": "Harus angka\n"
+ },
+ {
+  "code": "try:\n    n = int(\"sepuluh\")\n    print(n)\nexcept ValueError:\n    print(\"Harus angka\")",
+  "result": "ok",
+  "output": "Harus angka\n"
+ },
+ {
+  "code": "harga = {\"susu\": 7000}\njumlah = 3\nprint(harga[\"susu\"] * jumlah)",
+  "result": "ok",
+  "output": "21000\n"
+ },
+ {
+  "code": "def rata_rata(daftar):\n    return sum(daftar) / len(daftar)\nprint(rata_rata([70, 80, 90]))",
+  "result": "ok",
+  "output": "80.0\n"
+ },
+ {
+  "code": "try:\n    print(int(\"x\"))\nexcept ValueError:\n    print(\"Bukan angka\")",
+  "result": "ok",
+  "output": "Bukan angka\n"
+ },
+ {
+  "code": "try:\n    print(10 / 0)\nexcept ZeroDivisionError:\n    print(\"Tidak bisa\")",
+  "result": "ok",
+  "output": "Tidak bisa\n"
+ },
+ {
+  "code": "menit = 125\nprint(menit // 60, \"jam\", menit % 60, \"menit\")",
+  "result": "ok",
+  "output": "2 jam 5 menit\n"
+ },
+ {
+  "code": "harga = {\"roti\": 8000, \"susu\": 7000}\npesanan = [\"roti\", \"susu\", \"roti\"]\ntotal = 0\nfor p in pesanan:\n    total = total + harga[p]\nprint(total)",
+  "result": "ok",
+  "output": "23000\n"
+ },
+ {
+  "code": "def rata(d):\n    return sum(d) / len(d)\nif rata([70, 90]) >= 75:\n    print(\"Lulus\")",
+  "result": "ok",
+  "output": "Lulus\n"
+ },
+ {
+  "code": "total = 60000\nif total >= 50000:\n    total = total * 0.9\nprint(total)",
+  "result": "ok",
+  "output": "54000.0\n"
+ },
+ {
+  "code": "def bagi_aman(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return \"Error\"\nprint(bagi_aman(5, 0))",
+  "result": "ok",
+  "output": "Error\n"
+ },
+ {
+  "code": "data = [\"70\", \"abc\", \"90\"]\nnilai = []\nfor d in data:\n    try:\n        nilai.append(int(d))\n    except ValueError:\n        pass\nprint(sum(nilai) / len(nilai))",
+  "result": "ok",
+  "output": "80.0\n"
+ },
+ {
+  "code": "data = [\"70\", \"abc\", \"90\"]\nnilai = []\nfor d in data:\n    try:\n        nilai.append(int(d))\n    except ValueError:\n        continue\nprint(sum(nilai) / len(nilai))",
+  "result": "ok",
+  "output": "80.0\n"
+ },
+ {
+  "code": "def rapor(nilai):\n    lulus = []\n    for nama, n in nilai.items():\n        if n >= 75:\n            lulus.append(nama)\n    return lulus\nprint(rapor({\"Ani\": 80, \"Budi\": 60, \"Caca\": 90}))",
+  "result": "ok",
+  "output": "['Ani', 'Caca']\n"
+ },
+ {
+  "code": "belanja = [12000, 8000, 30000]\nif sum(belanja) >= 50000:\n    print(\"Gratis ongkir\")\nelse:\n    print(\"Bayar ongkir\")",
+  "result": "ok",
+  "output": "Gratis ongkir\n"
+ },
+ {
+  "code": "def hitung_lulus(daftar):\n    jumlah = 0\n    for n in daftar:\n        if n >= 75:\n            jumlah = jumlah + 1\n    return jumlah\nprint(hitung_lulus([80, 60, 75, 90]))",
+  "result": "ok",
+  "output": "3\n"
+ },
+ {
+  "code": "def hitung_lulus(daftar):\n    jumlah = 0\n    for n in daftar:\n        if n >= 75:\n            jumlah += 1\n    return jumlah\nprint(hitung_lulus([80, 60, 75, 90]))",
+  "result": "ok",
+  "output": "3\n"
+ }
+]

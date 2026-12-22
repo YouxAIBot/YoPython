@@ -65,12 +65,12 @@ Pemilik: Firaas Ferdinal (Teknik Informatika, Universitas Esa Unggul).
 - Login, daftar, dan lupa password wajib punya rate limit. Jangan melonggarkan batasnya.
 - Pemain hanya bisa membaca dan mengubah datanya sendiri.
 - **Kunci jawaban tidak pernah dikirim sebelum pemain menjawab.** Kolom `correct_index`, `bug_line`, `answer`, dan `accepted_answers` tidak boleh ada di `questionPayload`.
-- **Kode pemain tidak pernah dijalankan**, hanya dicocokkan lewat `CodeNormalizer`.
+- **Kode pemain tidak pernah dijalankan** oleh Python, `eval`, atau shell. Dicocokkan lewat `CodeNormalizer`, lalu hasilnya dihitung penerjemah mini (`CodeJudge` + `Services/MiniPython`). Fitur yang tidak dikenal harus melempar `Unsupported`, jangan ditebak.
 - Halaman admin baru wajib punya policy, lalu `shield:generate --all --panel=admin --option=permissions`.
 - Setiap aturan keamanan baru wajib punya feature test.
 
 ### Kode
-- **DRY:** pakai yang sudah ada (`GameService`, `CodeNormalizer`, `CodeHints`, `PlayerAdmin`, `PublishStatus`, `widgets/form_fields.dart`, `widgets/states.dart`).
+- **DRY:** pakai yang sudah ada (`GameService`, `CodeNormalizer`, `CodeJudge`, `CodeHints`, `PlayerAdmin`, `PublishStatus`, `widgets/form_fields.dart`, `widgets/states.dart`).
 - Logika game hanya di `GameService`. Controller tetap tipis. Flutter tidak menilai jawaban.
 - Angka aturan game hanya di `backend/config/yopython.php`.
 - Jangan mengganti library, framework, atau versi tanpa izin.

@@ -1,0 +1,402 @@
+{
+ "benar": [
+  {
+   "slug": "u3l1q6",
+   "code": "hobi = \"mem\" + \"baca\"\nprint(hobi)"
+  },
+  {
+   "slug": "u3l1q6",
+   "code": "def tampil(x):\n    print(x)\nhobi = \"membaca\"\ntampil(hobi)"
+  },
+  {
+   "slug": "u3l1q6",
+   "code": "hobi = \"membaca\"\nhasil = \"\"\nfor h in hobi:\n    hasil += h\nprint(hasil)"
+  },
+  {
+   "slug": "u3l3q6",
+   "code": "kota = \"Bogor\"\nlama = kota\nkota = \"Depok\"\nprint(kota)"
+  },
+  {
+   "slug": "u3l4q6",
+   "code": "uang = 10000\npotongan = 2500\nuang = uang - potongan\nprint(f\"{uang}\")"
+  },
+  {
+   "slug": "mix2aq7",
+   "code": "sapaan, nama = \"Selamat pagi\", \"Bayu\"\nprint(f\"{sapaan} {nama}\")"
+  },
+  {
+   "slug": "mix2bq7",
+   "code": "a = 7\nb = 3\nc = b\nb = a\na = c\nprint(a, b)"
+  },
+  {
+   "slug": "u3fq10",
+   "code": "panjang = 6\nlebar = 4\nluas = 0\nfor i in range(lebar):\n    luas += panjang\nprint(luas)"
+  },
+  {
+   "slug": "u2l7q6",
+   "code": "teks = \"8\"\nangka = int(teks)\nhasil = angka + 2\nprint(hasil)"
+  },
+  {
+   "slug": "mix3aq7",
+   "code": "tinggi = \"170\"\ntinggi = int(tinggi)\ntinggi += 5\nprint(tinggi)"
+  },
+  {
+   "slug": "u2fq10",
+   "code": "x = 2.5\nprint(type(x))"
+  },
+  {
+   "slug": "u4l2q6",
+   "code": "print(pow(2, 10))"
+  },
+  {
+   "slug": "u4l2q6",
+   "code": "x = 1\nfor _ in range(10):\n    x *= 2\nprint(x)"
+  },
+  {
+   "slug": "u4l3q6",
+   "code": "n = [80, 90, 70]\nprint(sum(n) / len(n))"
+  },
+  {
+   "slug": "u4l5q6",
+   "code": "nilai = 85\nif nilai >= 80 and nilai <= 100:\n    print(True)\nelse:\n    print(False)"
+  },
+  {
+   "slug": "u4fq12",
+   "code": "print(not 14 % 2)"
+  },
+  {
+   "slug": "u5l4q6",
+   "code": "jarak = 12.3456\nj = round(jarak, 2)\nprint(j)"
+  },
+  {
+   "slug": "mix5bq7",
+   "code": "suhu_c = 25\nf = suhu_c * 1.8 + 32\nprint(f\"{suhu_c} C = {f} F\")"
+  },
+  {
+   "slug": "u6l2q6",
+   "code": "nim = \"20240801011\"\nhasil = \"\"\nfor i in range(4):\n    hasil += nim[i]\nprint(hasil)"
+  },
+  {
+   "slug": "u6l4q6",
+   "code": "email = \"rina@gmail.com\"\nada = False\nfor h in email:\n    if h == \"@\":\n        ada = True\nprint(ada)"
+  },
+  {
+   "slug": "u6fq10",
+   "code": "sapa = \"selamat pagi\"\nprint(sapa[:8] + \"malam\")"
+  },
+  {
+   "slug": "mix6aq7",
+   "code": "kalimat = \"saya suka python\"\nprint(kalimat.upper())"
+  },
+  {
+   "slug": "b1ujianq20",
+   "code": "nama = \"Firaas\"\numur = 21\nprint(nama + \" berumur \" + str(umur) + \" tahun\")"
+  },
+  {
+   "slug": "u7l1q6",
+   "code": "stok = 0\nif not stok:\n    print(\"Habis\")"
+  },
+  {
+   "slug": "u7l1q6",
+   "code": "stok = 0\nif stok == 0:\n    print(\"Habis\")\nelse:\n    print(\"Ada\")"
+  },
+  {
+   "slug": "u7l3q6",
+   "code": "suhu = 25\nif suhu >= 30:\n    print(\"Panas\")\nelif suhu >= 20:\n    print(\"Hangat\")\nelse:\n    print(\"Dingin\")"
+  },
+  {
+   "slug": "u7l5q6",
+   "code": "nilai = 66\nprint(\"Lulus\" if nilai >= 60 else \"Remedial\")"
+  },
+  {
+   "slug": "mix7aq7",
+   "code": "kata = \"Python\"\nif kata.islower():\n    print(\"Huruf kecil semua\")\nelse:\n    print(\"Ada huruf besar\")"
+  },
+  {
+   "slug": "mix7bq7",
+   "code": "tahun = 2024\ndef kabisat(t):\n    if t % 400 == 0:\n        return True\n    if t % 100 == 0:\n        return False\n    return t % 4 == 0\nprint(\"Kabisat\" if kabisat(tahun) else \"Bukan\")"
+  },
+  {
+   "slug": "u7fq10",
+   "code": "x = -4\nif x == 0:\n    print(\"Nol\")\nelif x > 0:\n    print(\"Positif\")\nelse:\n    print(\"Negatif\")"
+  },
+  {
+   "slug": "u8l1q6",
+   "code": "for i in range(5):\n    print(i + 1)"
+  },
+  {
+   "slug": "u8l1q6",
+   "code": "print(\"\\n\".join(str(i) for i in range(1, 6)))"
+  },
+  {
+   "slug": "u8l2q6",
+   "code": "i = 0\nwhile True:\n    i += 2\n    print(i)\n    if i == 8:\n        break"
+  },
+  {
+   "slug": "u8l3q6",
+   "code": "for i in range(1, 11):\n    if i > 3:\n        break\n    print(i)"
+  },
+  {
+   "slug": "u8l4q6",
+   "code": "t = 0\nfor angka in range(100, 0, -1):\n    t += angka\nprint(t)"
+  },
+  {
+   "slug": "u8l4q6",
+   "code": "print(sum(i for i in range(101)))"
+  },
+  {
+   "slug": "mix8aq7",
+   "code": "n = 3\nwhile n <= 15:\n    print(n)\n    n += 3"
+  },
+  {
+   "slug": "mix8bq7",
+   "code": "f = 1\nfor i in [5, 4, 3, 2]:\n    f = f * i\nprint(f)"
+  },
+  {
+   "slug": "u8fq10",
+   "code": "print(sum(x for x in range(1, 11) if x % 2 == 0))"
+  },
+  {
+   "slug": "u9l1q6",
+   "code": "nilai = [80, 75, 90]\nterakhir = nilai[-1]\nprint(terakhir)"
+  },
+  {
+   "slug": "u9l3q6",
+   "code": "harga = [1000, 2500, 500]\ni = 0\nwhile i < len(harga):\n    print(harga[i] * 2)\n    i += 1"
+  },
+  {
+   "slug": "u9l4q6",
+   "code": "skor = [60, 75, 90]\nt = sum(skor)\nn = len(skor)\nprint(t / n)"
+  },
+  {
+   "slug": "mix9aq7",
+   "code": "angka = [3, 8, 1, 9]\nangka.sort()\nprint(angka[-1] - angka[0])"
+  },
+  {
+   "slug": "mix9bq7",
+   "code": "kata = [\"aku\", \"suka\", \"python\"]\nfor k in kata:\n    print(k[0].upper() + k[1:])"
+  },
+  {
+   "slug": "u9fq10",
+   "code": "n = [4, 8, 6]\nbesar = n[0]\nfor x in n:\n    if x > besar:\n        besar = x\nprint(besar)"
+  },
+  {
+   "slug": "u10l1q6",
+   "code": "def bintang():\n    print(\"*\" * 3)\nbintang()"
+  },
+  {
+   "slug": "u10l3q6",
+   "code": "def rata(a, b):\n    t = a + b\n    return t / 2\nhasil = rata(80, 90)\nprint(hasil)"
+  },
+  {
+   "slug": "u10l4q6",
+   "code": "def ongkir(jarak, tarif=2000):\n    total = 0\n    for _ in range(jarak):\n        total += tarif\n    return total\nprint(ongkir(5))"
+  },
+  {
+   "slug": "u10l5q6",
+   "code": "def diskon(harga):\n    potong = harga * 10 / 100\n    return harga - potong\nprint(diskon(50000))"
+  },
+  {
+   "slug": "mix10aq7",
+   "code": "def maksimal(a, b):\n    if a < b:\n        return b\n    else:\n        return a\nprint(maksimal(7, 12))"
+  },
+  {
+   "slug": "mix10bq7",
+   "code": "def hitung_vokal(teks):\n    return sum(1 for h in teks if h in \"aiueo\")\nprint(hitung_vokal(\"python itu seru\"))"
+  },
+  {
+   "slug": "u10fq12",
+   "code": "def genap(n):\n    if n % 2 == 0:\n        return True\n    return False\nprint(genap(10))"
+  },
+  {
+   "slug": "u11l1q6",
+   "code": "hp = {}\nhp[\"merek\"] = \"Xiaomi\"\nhp[\"harga\"] = 2500000\nprint(hp[\"merek\"])"
+  },
+  {
+   "slug": "u11l1q6",
+   "code": "hp = {\"merek\": \"Xiaomi\", \"harga\": 2500000}\nfor k, v in hp.items():\n    if k == \"merek\":\n        print(v)"
+  },
+  {
+   "slug": "u11l3q6",
+   "code": "harga = {\"nasi\": 5000, \"ayam\": 12000}\ntotal = 0\nfor k in harga:\n    total += harga[k]\nprint(total)"
+  },
+  {
+   "slug": "mix11aq7",
+   "code": "harga = {\"buku\": 5000, \"pensil\": 2000}\nbeli = {\"buku\": 3, \"pensil\": 2}\ntotal = 0\nfor b in beli:\n    total += harga[b] * beli[b]\nprint(total)"
+  },
+  {
+   "slug": "mix11bq7",
+   "code": "stok = {\"pensil\": 10}\ndef beli(barang, n):\n    sisa = stok[barang] - n\n    stok[barang] = sisa\n    return sisa\nprint(beli(\"pensil\", 3))"
+  },
+  {
+   "slug": "u12l1q6",
+   "code": "jarak = 150\nliter = 3\nkm = jarak / liter\nprint(km)"
+  },
+  {
+   "slug": "u12l2q6",
+   "code": "try:\n    int(\"sepuluh\")\nexcept ValueError:\n    print(\"Harus angka\")"
+  },
+  {
+   "slug": "u12l4q6",
+   "code": "def rata_rata(daftar):\n    t = 0\n    for x in daftar:\n        t += x\n    return t / len(daftar)\nprint(rata_rata([70, 80, 90]))"
+  },
+  {
+   "slug": "mix12aq7",
+   "code": "def bagi_aman(a, b):\n    if b == 0:\n        return \"Error\"\n    return a / b\nprint(bagi_aman(5, 0))"
+  },
+  {
+   "slug": "mix12bq7",
+   "code": "def rapor(nilai):\n    return [n for n in nilai if nilai[n] >= 75]\nprint(rapor({\"Ani\": 80, \"Budi\": 60, \"Caca\": 90}))"
+  },
+  {
+   "slug": "b2ujianq20",
+   "code": "def hitung_lulus(daftar):\n    return len([x for x in daftar if x >= 75])\nprint(hitung_lulus([80, 60, 75, 90]))"
+  },
+  {
+   "slug": "fix2q5",
+   "code": "skor = 15\nskor += 10\nprint(skor)"
+  },
+  {
+   "slug": "fix2q6",
+   "code": "harga = 12000\njumlah = 3\nprint(harga * jumlah)"
+  },
+  {
+   "slug": "fix4q1",
+   "code": "print((70 + 90) * 0.5)"
+  },
+  {
+   "slug": "fix8q3",
+   "code": "print(sum(range(1, 6)))"
+  },
+  {
+   "slug": "fix9q3",
+   "code": "nilai = [80, 85, 90]\nt = 0\nfor n in nilai:\n    t += n\nprint(t)"
+  },
+  {
+   "slug": "fix12q6",
+   "code": "total = 60000\nif total >= 50000:\n    total = total - total * 0.1\nprint(total)"
+  },
+  {
+   "slug": "fix10q6",
+   "code": "def tambah5(x):\n    return x + 5\nprint(tambah5(5))\nprint(tambah5(tambah5(5)))"
+  }
+ ],
+ "salah": [
+  {
+   "slug": "u3l1q6",
+   "code": "print(\"membaca\")"
+  },
+  {
+   "slug": "u3l1q6",
+   "code": "hobi = \"membaca\"\nprint(\"membaca\")"
+  },
+  {
+   "slug": "u3l1q6",
+   "code": "hobby = \"membaca\"\nprint(hobby)"
+  },
+  {
+   "slug": "u3l1q6",
+   "code": "hobi = \"membaca\"\nx = \"membaca\"\nprint(x)"
+  },
+  {
+   "slug": "u3l3q6",
+   "code": "kota = \"Depok\"\nprint(kota)"
+  },
+  {
+   "slug": "u3l4q6",
+   "code": "uang = 7500\nprint(uang)"
+  },
+  {
+   "slug": "u4l2q6",
+   "code": "print(1024)"
+  },
+  {
+   "slug": "u5fq10",
+   "code": "harga = 15000\nprint(f\"Harga: Rp15000\")"
+  },
+  {
+   "slug": "u6l2q6",
+   "code": "nim = \"20240801011\"\nprint(\"2024\")"
+  },
+  {
+   "slug": "u6l4q6",
+   "code": "email = \"rina@gmail.com\"\nprint(True)"
+  },
+  {
+   "slug": "u7l2q6",
+   "code": "password = \"rahasia\"\nprint(\"Masuk\")"
+  },
+  {
+   "slug": "u7l3q6",
+   "code": "suhu = 25\nif suhu < 30:\n    print(\"Hangat\")"
+  },
+  {
+   "slug": "u7l5q6",
+   "code": "nilai = 66\nif nilai > 60:\n    print(\"Lulus\")"
+  },
+  {
+   "slug": "u8l4q6",
+   "code": "print(5050)"
+  },
+  {
+   "slug": "u8l1q6",
+   "code": "print(1)\nprint(2)\nprint(3)\nprint(4)\nprint(5)"
+  },
+  {
+   "slug": "u8l2q6",
+   "code": "for i in range(2, 9, 2):\n    print(i)"
+  },
+  {
+   "slug": "u9l1q6",
+   "code": "nilai = [80, 75, 90]\nprint(90)"
+  },
+  {
+   "slug": "u9fq10",
+   "code": "n = [4, 8, 6]\nprint(n[1])"
+  },
+  {
+   "slug": "u10l3q6",
+   "code": "def rata(a, b):\n    return 85.0\nprint(rata(80, 90))"
+  },
+  {
+   "slug": "u10l3q6",
+   "code": "print((80 + 90) / 2)"
+  },
+  {
+   "slug": "u10l3q6",
+   "code": "def rata(a, b):\n    return a / 2 + b / 2\nprint(85.0)"
+  },
+  {
+   "slug": "u10fq12",
+   "code": "def genap(n):\n    return True\nprint(genap(10))"
+  },
+  {
+   "slug": "mix10aq7",
+   "code": "def maksimal(a, b):\n    if a > 0:\n        return b\nprint(maksimal(7, 12))"
+  },
+  {
+   "slug": "u8l2q6",
+   "code": "i = 2\nwhile i <= 8:\n    print(i)"
+  },
+  {
+   "slug": "b2ujianq20",
+   "code": "def hitung_lulus(daftar):\n    return 3\nprint(hitung_lulus([80, 60, 75, 90]))"
+  },
+  {
+   "slug": "fix12q6",
+   "code": "total = 60000\ntotal = total * 0.9\nprint(total)"
+  },
+  {
+   "slug": "u3l1q6",
+   "code": "hobi = \"menulis\"\nprint(hobi)"
+  },
+  {
+   "slug": "u3l1q6",
+   "code": "hobi = \"membaca\""
+  },
+  {
+   "slug": "u3l1q6",
+   "code": "hobi = \"membaca\"\nprint(hobbi)"
+  }
+ ]
+}

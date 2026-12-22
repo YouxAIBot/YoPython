@@ -320,6 +320,11 @@ class _QuizScreenState extends State<QuizScreen> {
               const SizedBox(height: 4),
               Text(q.prompt, style: AppText.h1),
               const SizedBox(height: 16),
+              // Hasil yang diminta soal, di atas tempat menjawab supaya terbaca sebelum mulai menulis.
+              if (q.targetOutput case final target?) ...[
+                OutputBox(target, label: 'Target output'),
+                const SizedBox(height: 16),
+              ],
               Shake(
                 trigger: wrongCount,
                 child: buildQuestionView(
@@ -330,10 +335,6 @@ class _QuizScreenState extends State<QuizScreen> {
                   onChanged: (a) => setState(() => answer = a),
                 ),
               ),
-              if (q.targetOutput case final target?) ...[
-                const SizedBox(height: 16),
-                OutputBox(target, label: 'Target output'),
-              ],
             ],
           ),
         ),
