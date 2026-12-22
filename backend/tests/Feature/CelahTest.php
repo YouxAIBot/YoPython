@@ -305,3 +305,31 @@ it('server email gagal: jawaban tetap sama, kesalahan dicatat tanpa kode', funct
     Log::shouldHaveReceived('error')->once()->withArgs(fn ($pesan, $data) => str_contains($pesan, 'gagal dikirim')
         && ! preg_match('/\b\d{6}\b/', json_encode($data)));
 });
+
+// ------------------------------------------------------------------ Domain email saat daftar
+
+it('daftar: domain yang tidak bisa menerima email ditolak', function (array|false $mx, bool $boleh) {
+    App\Rules\ReceivesEmail::$resolver = fn (string $domain) => $domain === 'blabla.com' ? $mx : throw new Exception("tidak terduga: $domain");
+    $res = $this->postJson('/api/auth/register', ['name' => 'Rina', 'email' => 'rina@BlaBla.com', 'password' => 'rahasia123']);
+
+    if ($boleh) {
+        $res->assertCreated();
+    } else {
+        $res->assertStatus(422)->assertJsonPath('errors.email.0', 'Domain blabla.com tidak bisa menerima email. Cek lagi penulisannya.');
+        expect(User::where('email', 'like', '%blabla%')->exists())->toBeFalse();
+    }
+})->with([
+    'punya server email' => [[['target' => 'mx.blabla.com']], true],
+    'tidak ada server email' => [[], false],
+    'menyatakan tidak menerima email (null MX)' => [[['target' => '.']], false],
+    'null MX versi PHP' => [[['target' => '']], false],
+    'DNS tidak terjangkau (laptop tanpa internet)' => [false, true],
+]);
+
+it('daftar: DNS tidak ditanya kalau bentuk emailnya sudah salah atau sudah terdaftar', function () {
+    App\Rules\ReceivesEmail::$resolver = fn () => throw new Exception('DNS tidak boleh dipanggil');
+    foreach (['bukan-email', 'admin@admin.com'] as $email) {
+        $this->postJson('/api/auth/register', ['name' => 'Rina', 'email' => $email, 'password' => 'rahasia123'])
+            ->assertStatus(422)->assertJsonValidationErrors('email');
+    }
+});

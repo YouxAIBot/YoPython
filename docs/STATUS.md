@@ -101,6 +101,7 @@ Setiap baris dijaga test di `backend/tests/Feature/CelahTest.php`, jalankan deng
 | K-09 | `APP_DEBUG=true` dan API lewat HTTP | dibutuhkan saat development | wajib diubah sebelum dipakai publik |
 | K-10 | Test Flutter baru mencakup pembacaan JSON (`mobile/test/models_test.dart`) | layar belum dites otomatis | widget test untuk `QuizScreen` |
 | K-11 | Alat pembuat dan pemeriksa soal belum ada di repo | butuh folder baru | masukkan ke repo |
+| K-14 | Email saat daftar belum dibuktikan milik pendaftar; `ngasal123@gmail.com` tetap lolos | mengubah alur daftar menjelang demo. Domain yang tidak bisa menerima email sudah ditolak (`ReceivesEmail`) | verifikasi kode 6 angka setelah demo |
 | K-12 | `/curriculum` mengirim semua soal setiap Home dimuat (±195 KB) | mengubah bentuk API, berisiko menjelang demo | kirim ringkasan saja |
 
 ## Rencana yang belum dibuat

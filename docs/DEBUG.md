@@ -32,6 +32,7 @@ Semua perintah `php artisan` dijalankan di WSL dengan awalan `docker compose exe
 
 | Gejala | Biasanya | Cek |
 |---|---|---|
+| "Domain ... tidak bisa menerima email" saat daftar | domain salah ketik atau tidak punya catatan MX | `docker compose exec php php -r 'var_dump(dns_get_record("DOMAIN", DNS_MX));'`; `false` berarti DNS mati dan pendaftaran tetap diizinkan |
 | 429 saat login | terkunci setelah 5 gagal | tunggu 15 menit; saat development: `php artisan cache:clear` |
 | Email kode tidak datang ke Gmail | `GMAIL_ADDRESS` / `GMAIL_APP_PASSWORD` di `.env` root kosong, jadi email masuk Mailpit | `docker compose logs php` menampilkan "Email dikirim lewat Gmail" atau "Email masuk ke Mailpit" |
 | Sudah lewat Gmail tapi tetap tidak datang | App Password salah, port 465 diblokir jaringan, masuk spam, atau emailnya tidak terdaftar | cari `Email kode reset gagal dikirim` di `backend/storage/logs/laravel.log` |

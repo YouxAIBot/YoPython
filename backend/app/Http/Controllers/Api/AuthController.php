@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Rules\ReceivesEmail;
 use App\Services\GameException;
 use App\Services\GameService;
 use Illuminate\Http\JsonResponse;
@@ -24,7 +25,7 @@ class AuthController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['bail', 'required', 'email', 'max:255', 'unique:users,email', new ReceivesEmail],
             'password' => ['required', 'string', Password::min(8)],
             'daily_target' => ['nullable', 'integer', 'in:10,20,50'], // XP per hari (FR-U-02)
             'device_name' => ['nullable', 'string', 'max:100'],
