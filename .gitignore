@@ -7,8 +7,9 @@ backend/node_modules/
 .idea/
 .vscode/
 .DS_Store
-# Environment files
+# Environment files (termasuk .env.example: tidak boleh ada file env apa pun di repo)
 .env
+.env.*
 backend/.env
 backup-sebelum-yopython-*/
 docker/nginx/ssl/

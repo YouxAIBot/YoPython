@@ -60,6 +60,7 @@ Pemilik: Firaas Ferdinal (Teknik Informatika, Universitas Esa Unggul).
 
 ### Keamanan
 - **`.env` tidak boleh terlihat** di layar, log, respons API, atau aplikasi. Jangan membaca isinya ke chat, jangan di-commit, jangan disalin ke `mobile/`.
+- **Tidak ada file `.env.*` di repo**, termasuk `.env.example`. Sebelum bilang aman, cari rahasia di semua file: `git grep -nE "(PASSWORD|SECRET|TOKEN|KEY)=.+"`.
 - Tidak ada rahasia (password, API key, token) di kode Flutter.
 - Login, daftar, dan lupa password wajib punya rate limit. Jangan melonggarkan batasnya.
 - Pemain hanya bisa membaca dan mengubah datanya sendiri.
